@@ -100,6 +100,13 @@ STATE_FILE = os.environ.get("PRISMATIC_CONSUMER_STATE_FILE") or str(
 )
 DEDUP_WINDOW_SEC = 60  # suppress duplicate spawns for same issue_id within 60s
 COLD_START_BACKOFF_SEC = 300  # on first start, ignore events older than 5 min
+# Startup-gate read retry: a transient SQLite read failure (busy/locked/IO) must
+# not be treated as "database identity unavailable" and fail the gate closed in
+# one shot — observed on Nov 27, where a single slow read at 4:54 AM failed the
+# gate and left the consumer processing nothing until the 9:23 AM restart. The
+# gate retries the DB read a bounded number of times before failing closed.
+GATE_READ_RETRIES = 3
+GATE_READ_RETRY_DELAY_SEC = 1.0
 SUPERVISOR_PATH = os.environ.get("PRISMATIC_SUPERVISOR_PATH") or str(
     ORCHESTRATOR_PROFILE_HOME / "scripts" / "agy_sandbox_event_supervisor.py"
 )
@@ -671,11 +678,20 @@ class CursorStateStore:
 
 def get_db_max_rowid_and_generation_readonly(
     db_path: str | None = None,
+    report_read_error: bool = False,
 ) -> tuple[int | None, str | None]:
     """Pure read-only query of MAX(rowid) and db_generation. Byte-for-byte mutates nothing.
 
     Returns (max_rowid, db_generation). If DB does not exist, events table is missing,
     or metadata/generation is missing/invalid, returns None for the missing component(s).
+
+    When ``report_read_error`` is True, a transient read failure (DB file exists but
+    the connection or query raises, or the connection is still open at cleanup)
+    re-raises the sqlite3.Error instead of being swallowed to (None, None). A missing
+    or symlinked DB file is still a soft (None, None) — it is a stable "no identity"
+    state, not a transient failure. This lets callers that need to distinguish
+    "read failed this once" from "identity genuinely absent" retry the former
+    without conflating it with the latter.
     """
     effective_db = DB_PATH if db_path is None else db_path
     canonical_db_path = get_canonical_path(effective_db)
@@ -698,8 +714,10 @@ def get_db_max_rowid_and_generation_readonly(
                     gen_str = str(row[0])
                     if validate_generation_format(gen_str):
                         db_gen = gen_str
-            except sqlite3.OperationalError:
-                pass
+            except sqlite3.OperationalError as gen_err:
+                if report_read_error:
+                    raise
+                _ = gen_err
 
             max_rowid = None
             try:
@@ -707,13 +725,23 @@ def get_db_max_rowid_and_generation_readonly(
                 row = cur.fetchone()
                 if row is not None:
                     max_rowid = int(row[0] or 0)
-            except sqlite3.OperationalError:
-                pass
+            except sqlite3.OperationalError as row_err:
+                if report_read_error:
+                    raise
+                _ = row_err
 
             return max_rowid, db_gen
         finally:
-            conn.close()
-    except sqlite3.Error:
+            try:
+                conn.close()
+            except sqlite3.Error as close_err:
+                if report_read_error:
+                    raise
+                _ = close_err
+    except sqlite3.Error as read_err:
+        if report_read_error:
+            raise
+        _ = read_err
         return None, None
 
 
@@ -1300,7 +1328,41 @@ def verify_startup_gate(
     effective_db = DB_PATH if db_path is None else db_path
     effective_state = STATE_FILE if state_file_path is None else state_file_path
     canonical_db_path = get_canonical_path(effective_db)
-    max_rowid, db_gen = get_db_max_rowid_and_generation_readonly(effective_db)
+
+    # Retry the read before failing closed. The November 27 incident: a single
+    # slow/transient SQLite read at startup failed the gate once and left the
+    # consumer processing nothing until the 9:23 AM restart. A transient read
+    # failure (report_read_error=True re-raises it) is retried a bounded number
+    # of times with a short delay between attempts before we give up. This is
+    # deliberately scoped to *transient read failures only*: a healthy DB whose
+    # identity is legitimately absent (missing DB / symlink / no valid
+    # generation) returns (None, None) without raising and is NOT retried — it
+    # fails closed immediately, as before. Genuine mismatches (path, generation,
+    # cursor ahead of max) are unaffected and still fail closed on the first pass.
+    max_rowid = None
+    db_gen = None
+    for attempt in range(1, GATE_READ_RETRIES + 1):
+        try:
+            max_rowid, db_gen = get_db_max_rowid_and_generation_readonly(
+                effective_db, report_read_error=True
+            )
+        except Exception as read_exc:
+            # A read that could not complete (e.g. "database is locked").
+            if attempt < GATE_READ_RETRIES:
+                print(
+                    f"[startup-gate] DB read failed ({read_exc!s}); "
+                    f"retrying read ({attempt}/{GATE_READ_RETRIES}) in "
+                    f"{GATE_READ_RETRY_DELAY_SEC}s"
+                )
+                time.sleep(GATE_READ_RETRY_DELAY_SEC)
+                continue
+            max_rowid, db_gen = None, None
+            break
+
+        # A successful read (no exception) means the DB is reachable. If it
+        # yields no identity, that is a *stable* condition (no valid
+        # generation), not a transient one — do not re-read a stable state.
+        break
 
     if max_rowid is None or db_gen is None:
         msg = f"[FAIL_CLOSED] Database error or identity unavailable: db_path={canonical_db_path!r}\nMARKER=PRISMATIC_DISPATCH_CURSOR_GENERATION_FAIL_CLOSED"
