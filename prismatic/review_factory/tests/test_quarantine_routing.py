@@ -6,7 +6,6 @@ network or credentials are ever touched. action_taken is always False.
 """
 
 import json
-import sys
 from pathlib import Path
 
 import pytest
@@ -20,6 +19,7 @@ from prismatic.review_factory.quarantine_routing import (
     RouteVerdict,
     route_candidate,
 )
+from prismatic.review_factory.tests.conftest import assert_module_imports_nothing
 
 SPEC = (
     Path(__file__).resolve().parent.parent / "spec" / "quarantine_routing_rules_v1.yaml"
@@ -486,8 +486,14 @@ def test_never_imports_action_paths():
         "prismatic.review_factory.merge_executor",
         "prismatic.review_factory.queue",
     ]
-    for mod in forbidden:
-        assert mod not in sys.modules, mod
+    # AST-based (order/process-state independent). A sys.modules check is
+    # wrong here: pytest loads the whole suite in one process, so an
+    # unrelated test (e.g. test_merge_executor / test_novelty) loading a
+    # forbidden module would taint the global and fail this test even
+    # though quarantine_routing itself never imports it.
+    assert_module_imports_nothing(
+        prismatic.review_factory.quarantine_routing, forbidden
+    )
 
 
 def test_route_candidate_convenience_wrapper(tmp_path):

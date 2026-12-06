@@ -6,7 +6,6 @@ network or credentials are ever touched.
 """
 
 import json
-import sys
 from pathlib import Path
 
 import pytest
@@ -24,6 +23,7 @@ from prismatic.review_factory.failure_diagnosis import (
     diagnose_deploy_failure,
     diagnose_watchdog_trip,
 )
+from prismatic.review_factory.tests.conftest import assert_module_imports_nothing
 
 SPEC = Path(__file__).resolve().parent.parent / "spec" / "diagnosis_signatures_v1.yaml"
 
@@ -380,8 +380,12 @@ def test_never_imports_action_paths():
         "prismatic.deploy",
         "prismatic.distributed_watchdog",
     ]
-    for mod in forbidden:
-        assert mod not in sys.modules, mod
+    # AST-based (order/process-state independent). A sys.modules check is
+    # wrong here: pytest loads the whole suite in one process, so an
+    # unrelated test (e.g. test_merge_executor) loading a forbidden module
+    # would taint the global and fail this test even though
+    # failure_diagnosis itself never imports it.
+    assert_module_imports_nothing(prismatic.review_factory.failure_diagnosis, forbidden)
 
 
 def test_error_text_truncated_in_jev_state(tmp_path, monkeypatch):
