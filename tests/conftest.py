@@ -183,3 +183,42 @@ def pytest_collection_modifyitems(session, config, items):
     if deselected:
         items[:] = [i for i in items if i not in deselected]
         config.hook.pytest_deselected(items=deselected)
+
+
+# ---------------------------------------------------------------------------
+# Hermetic credit tracker: no test may scan the host filesystem or read a
+# real credit ledger (t_5e3db56d diagnosis, t_e5557242 fix).
+#
+# dispatch_once constructs AIUltraCreditTracker unmocked, recursively scans
+# the real host /tmp via parse_media_artifacts, and — once the scanned media
+# exhausts the credit allocation — sleeps 5s per agent in the launch loop
+# (68 agents; single test measured 361.60s), which cancelled the signal
+# suite at the 30-minute CI timeout. Stub the seam session-wide:
+# dispatcher imports the class function-locally
+# (``from .credit_tracker import AIUltraCreditTracker``), so patching the
+# source-module attribute is the seam. Tests that explicitly test the
+# tracker itself (tests/test_credit_tracker*.py) are exempt.
+# ---------------------------------------------------------------------------
+
+
+class _StubAIUltraCreditTracker:
+    """No-op stand-in: scans nothing, never warns, never throttles."""
+
+    def __init__(self, *args, **kwargs):
+        pass
+
+    def parse_media_artifacts(self, *args, **kwargs):
+        return []
+
+    def evaluate_exhaustion_warning(self, *args, **kwargs):
+        return None
+
+
+@pytest.fixture(autouse=True)
+def _stub_ai_ultra_credit_tracker(request, monkeypatch):
+    if request.node.fspath.basename.startswith("test_credit_tracker"):
+        return
+    monkeypatch.setattr(
+        "prismatic.credit_tracker.AIUltraCreditTracker",
+        _StubAIUltraCreditTracker,
+    )
