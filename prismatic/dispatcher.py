@@ -3395,8 +3395,11 @@ def setup_pipeline_issues(max_issues: int = 20) -> list[dict[str, Any]]:
 def cleanup_stale_agy(max_age_minutes: int = 5) -> int:
     """Kill AGY processes older than *max_age_minutes*.
 
-    Scans the process table for ``agy`` processes and sends SIGTERM
-    to any that have been running longer than the threshold.
+    Scans the process table for processes whose executable/process
+    name is exactly ``agy`` and sends SIGTERM to any that have been
+    running longer than the threshold.  A process that merely
+    mentions ``agy`` in an argument (for example an rsync
+    ``--exclude 'agy_warm_cache/'``) is never matched.
 
     Args:
         max_age_minutes: Maximum allowed lifetime in minutes.
@@ -3411,20 +3414,26 @@ def cleanup_stale_agy(max_age_minutes: int = 5) -> int:
     try:
         # Use ps to find AGY processes with their start times
         result = _subprocess.run(
-            ["ps", "-eo", "pid,etime,args", "--no-headers"],
+            ["ps", "-eo", "pid,etime,comm,args", "--no-headers"],
             capture_output=True,
             text=True,
             timeout=10,
         )
 
         for line in result.stdout.splitlines():
-            if "agy" not in line.lower():
-                continue
-            parts = line.strip().split(None, 2)
-            if len(parts) < 3:
+            parts = line.strip().split(None, 3)
+            if len(parts) < 4:
                 continue
             pid_str = parts[0]
             etime_str = parts[1]
+            comm = parts[2]
+            argv0 = parts[3].split(None, 1)[0]
+            # Exact executable/process-name match only.  Never match
+            # a substring elsewhere in the command line: backup rsync
+            # was SIGTERMed every 5 minutes because its arguments
+            # contained --exclude 'agy_warm_cache/'.
+            if comm != "agy" and os.path.basename(argv0) != "agy":
+                continue
 
             # Parse elapsed time format: [[DD-]hh:]mm:ss
             age_seconds = _parse_etime(etime_str)
