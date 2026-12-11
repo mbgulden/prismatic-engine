@@ -11,7 +11,6 @@ import json
 from pathlib import Path
 
 import pytest
-import yaml
 
 from prismatic.review_factory import shadow_event
 from prismatic.review_factory.policy import PolicyEngine
@@ -243,20 +242,20 @@ def test_main_config_error_exits_1(monkeypatch, tmp_path):
 
 
 def test_workflow_triggers_and_runner():
-    data = yaml.safe_load(WORKFLOW_PATH.read_text())
-    # YAML 1.1 parses the `on:` key as boolean True.
-    on_block = data.get("on", data.get(True))
-    types = on_block["pull_request"]["types"]
-    assert sorted(types) == ["closed", "opened", "reopened", "synchronize"]
-    job = data["jobs"]["shadow-call"]
-    assert "self-hosted" in job["runs-on"]
-    perms = data["permissions"]
-    assert perms["pull-requests"] == "read"
-    assert perms["checks"] == "read"
-    # The workflow must invoke the adapter (not duplicate its logic).
-    steps_text = json.dumps(data["jobs"]["shadow-call"]["steps"])
-    assert "shadow_event.py" in steps_text
-    assert "--pr-number" in steps_text
+    """The shadow-event-feed workflow is retired: the file must stay absent.
+
+    Retired in e048694c (PR #637, Sep 29 2026, Michael's merge) — the
+    workflow file was deliberately deleted along with the
+    failure-diagnosis-attention shadow workflow. This test pins the
+    retirement: re-adding the file would resurrect a CI trigger Michael
+    removed on purpose. The adapter itself (shadow_event.py) is still
+    exercised by the other tests in this file. If the retirement is ever
+    deliberately reversed, restore the trigger/runner assertions here.
+    """
+    assert not WORKFLOW_PATH.exists(), (
+        "shadow-event-feed.yml was retired in e048694c (PR #637); "
+        "do not resurrect the workflow"
+    )
 
 
 # ── workflow_run completed re-trigger (Sep 22, 2026) ───────────────────

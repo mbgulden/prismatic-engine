@@ -126,9 +126,30 @@ def test_build_autonomy_section_all_none_never_raises():
 
 
 def test_collect_autonomy_inputs_trust_absent(monkeypatch):
-    monkeypatch.delitem(sys.modules, "prismatic.review_factory.trust", raising=False)
+    _block_trust_import(monkeypatch)
     result = collect_autonomy_inputs()
     assert result == {"unavailable": True, "reason": "trust_module_absent"}
+
+
+def _block_trust_import(monkeypatch):
+    """Prevent collect_autonomy_inputs from importing the real trust module.
+
+    The function does ``from prismatic.review_factory import trust`` inside a
+    try/except ImportError.  Simply deleting the ``sys.modules`` entry doesn't
+    help because the import machinery checks the package's ``__dict__`` first
+    (which caches a prior import), then falls back to the filesystem.
+
+    Setting ``sys.modules["prismatic.review_factory.trust"] = None`` blocks
+    the import *if* the package ``__dict__`` doesn't already hold a reference.
+    So we both set None in sys.modules AND clear the package attribute.
+    """
+    import prismatic.review_factory as rf  # noqa: PLC0417
+
+    # Clear any prior import cached on the package
+    monkeypatch.delattr(rf, "trust", raising=False)
+    # Block re-import — the import machinery returns ModuleNotFoundError when
+    # sys.modules[<name>] is None.
+    monkeypatch.setitem(sys.modules, "prismatic.review_factory.trust", None)
 
 
 def _stub_trust_module(tier_status, events, ledger_factory=None):
@@ -163,11 +184,9 @@ def test_collect_autonomy_inputs_with_stubbed_trust(monkeypatch):
         "not-a-dict",
         {"event_type": "tier_revoked", "ts": "t2", "from_tier": 1, "to_tier": 0},
     ]
-    monkeypatch.setitem(
-        sys.modules,
-        "prismatic.review_factory.trust",
-        _stub_trust_module(tier_status, events),
-    )
+    stub = _stub_trust_module(tier_status, events)
+    monkeypatch.setitem(sys.modules, "prismatic.review_factory.trust", stub)
+    monkeypatch.delattr(sys.modules["prismatic.review_factory"], "trust", raising=False)
     monkeypatch.setenv("PRISMATIC_AUTONOMY_ENABLED", "0")
     result = collect_autonomy_inputs()
     assert result["tier_status"] is tier_status
@@ -201,9 +220,9 @@ def test_collect_autonomy_inputs_ledger_constructor_failure(monkeypatch):
     def boom():
         raise RuntimeError("no db")
 
-    monkeypatch.setitem(
-        sys.modules, "prismatic.review_factory.trust", _stub_trust_module({}, [], boom)
-    )
+    stub = _stub_trust_module({}, [], boom)
+    monkeypatch.setitem(sys.modules, "prismatic.review_factory.trust", stub)
+    monkeypatch.delattr(sys.modules["prismatic.review_factory"], "trust", raising=False)
     result = collect_autonomy_inputs()
     assert result["unavailable"] is True
     assert "ledger_unavailable" in result["reason"]
