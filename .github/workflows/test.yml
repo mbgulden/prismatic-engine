@@ -85,6 +85,12 @@ jobs:
             tests/test_dashboard_ux_hardening.py \
             prismatic/quality/test_smoke.py
 
+      - name: Check for new hand-rolled retry loops
+        # Gardener-retry-helper guard: new retry needs must use the shared
+        # helpers (prismatic/fleet/db.py, prismatic/jev/resilience.py).
+        # Pure grep/bash, no dependencies.
+        run: bash scripts/check-no-new-retry-loops.sh
+
   contract-lint:
     name: "PR contract lint (structure only)"
     # WS3: every PR body must carry the contract sections (what changed /
