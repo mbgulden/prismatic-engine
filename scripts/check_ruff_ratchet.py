@@ -25,15 +25,20 @@ REQUIRED_RUFF = "0.16.9"
 
 def run_ruff_check() -> int:
     """Run ``ruff check --output-format=json`` over the scope dirs."""
-    result = subprocess.run(
-        ["python", "-m", "ruff", "check", "--output-format=json"] + list(SCOPES),
-        capture_output=True,
-        text=True,
-    )
+    try:
+        result = subprocess.run(
+            ["ruff", "check", "--output-format=json"] + list(SCOPES),
+            capture_output=True,
+            text=True,
+        )
+    except FileNotFoundError:
+        print("ruff check failed: 'ruff' binary not found on PATH", file=sys.stderr)
+        sys.exit(2)
     if result.returncode not in (0, 1):
         # ruff 0.16: 0 = no issues, 1 = issues found. Anything else is
-        # a tooling error (e.g. missing argument).
-        print(f"ruff check failed: {result.stderr}", file=sys.stderr)
+        # a tooling error (e.g. missing binary, missing argument).
+        err = result.stderr.strip() if result.stderr else "(no stderr)"
+        print(f"ruff check failed (rc={result.returncode}): {err}", file=sys.stderr)
         sys.exit(2)
     errors = json.loads(result.stdout) if result.stdout else []
     return len(errors)
@@ -41,18 +46,53 @@ def run_ruff_check() -> int:
 
 def run_ruff_format() -> int:
     """Run ``ruff format --check`` and count files needing reformat."""
-    result = subprocess.run(
-        ["python", "-m", "ruff", "format", "--check"] + list(SCOPES),
-        capture_output=True,
-        text=True,
-    )
+    try:
+        result = subprocess.run(
+            ["ruff", "format", "--check"] + list(SCOPES),
+            capture_output=True,
+            text=True,
+        )
+    except FileNotFoundError:
+        print("ruff format --check failed: 'ruff' binary not found on PATH", file=sys.stderr)
+        sys.exit(2)
     # ruff format --check returns 0 if clean, 1 if files would change.
-    # Parse stdout for "Would reformat: ..." lines.
+    # Any other return code is a tooling error (missing ruff, etc.)
+    if result.returncode not in (0, 1):
+        err = result.stderr.strip() if result.stderr else "(no stderr)"
+        print(
+            f"ruff format --check failed (rc={result.returncode}): {err}",
+            file=sys.stderr,
+        )
+        sys.exit(2)
+
+    # ruff 0.16 format --check summary line patterns:
+    #   "X files already formatted, Y would be reformatted"
+    #   "X files would be reformatted"  (if none already formatted)
+    #   "All files formatted"          (when everything is clean)
+    # Also per-file lines: "Would reformat: path/to/file.py"
     drift = 0
     for line in result.stdout.splitlines():
         stripped = line.strip()
-        if stripped.startswith("Would reformat:"):
+        # Summary line: "... N would be reformatted"
+        # or "..., N files already formatted, M would be reformatted"
+        # Extract the number before "would be reformatted"
+        # Pattern A: "N would be reformatted" — number precedes "would"
+        # Pattern B: "N files ... would be reformatted" — number precedes "files"
+        # We look for the last numeric token before "would be reformatted"
+        idx = stripped.find("would be reformatted")
+        if idx >= 0:
+            # Look backward from the start of "would" for a number
+            prefix = stripped[:idx]
+            tokens = prefix.split()
+            for t in reversed(tokens):
+                clean = t.rstrip(",")
+                if clean.isdigit():
+                    drift += int(clean)
+                    break
+        # Per-file line: "Would reformat: path/to/file.py"
+        elif stripped.startswith("Would reformat:"):
             drift += 1
+
     return drift
 
 
