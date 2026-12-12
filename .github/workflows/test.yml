@@ -85,6 +85,13 @@ jobs:
             tests/test_dashboard_ux_hardening.py \
             prismatic/quality/test_smoke.py
 
+      - name: Ruff drift ratchet gate
+        # Compares current lint/format drift against the committed baseline.
+        # Fails if drift increased. First run (no baseline) creates it and
+        # passes. Use --update-baseline to re-baseline after intentional
+        # reformatting (commit the updated baseline together with code).
+        run: python scripts/check_ruff_ratchet.py
+
   contract-lint:
     name: "PR contract lint (structure only)"
     # WS3: every PR body must carry the contract sections (what changed /
