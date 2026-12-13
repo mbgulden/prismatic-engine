@@ -2555,3 +2555,310 @@ def test_58_absent_to_present_race_preserves_descriptor_close_failure(
     finally:
         for fd in leaked_fds:
             orig_close(fd)
+
+
+# -----------------------------------------------------------------------------
+# Layer (a) vacuum empty-table guard (root cause 2026-11-15; fix 2026-11-18)
+# -----------------------------------------------------------------------------
+
+
+def test_59_vacuum_refuses_to_empty_events_table(tmp_path: Path) -> None:
+    """Adversarial case 1 (Layer a): all 5 rows processed and >24h old, zero
+    new events. Pre-fix vacuum deleted every row (table emptied, rowids later
+    restarted beneath the cursor). With the guard, the pass is refused:
+    >=1 row survives and the newest row is intact."""
+    db_path, gen = _setup_db_and_events(tmp_path, 5)
+    canon_db = consumer.get_canonical_path(str(db_path))
+    conn = sqlite3.connect(canon_db)
+    try:
+        # Age every event past the 24h vacuum horizon and mark processed.
+        conn.execute(
+            "UPDATE events SET processed = 1, ts = ? WHERE 1 = 1",
+            (time.time() - 90 * 86400,),
+        )
+        conn.commit()
+        assert conn.execute("SELECT COUNT(*) FROM events").fetchone()[0] == 5
+        newest_before = conn.execute("SELECT MAX(rowid) FROM events").fetchone()[0]
+        assert newest_before == 5
+    finally:
+        conn.close()
+
+    consumer.vacuum_processed(expected_generation=gen, db_path=canon_db)
+
+    conn = sqlite3.connect(canon_db)
+    try:
+        cnt = conn.execute("SELECT COUNT(*) FROM events").fetchone()[0]
+        assert cnt >= 1, (
+            f"vacuum emptied events: {cnt} rows remain (floor must be kept)"
+        )
+        rows = conn.execute(
+            "SELECT rowid, processed, ts FROM events ORDER BY rowid"
+        ).fetchall()
+        assert len(rows) == cnt
+        # The newest processed row must be the surviving floor, intact.
+        assert rows[-1][0] == newest_before, (
+            f"floor row {newest_before} was deleted; survivors={rows}"
+        )
+        assert rows[-1][1] == 1
+        # No unprocessed row was ever present, so nothing should be lost
+        # either: every surviving row is the pre-existing floor set.
+        assert all(r[1] == 1 for r in rows)
+    finally:
+        conn.close()
+
+
+def test_60_vacuum_keeps_floor_row_but_prunes_old_processed(tmp_path: Path) -> None:
+    """Floor-row-kept half of the Layer (a) spec: a vacuum pass that would
+    NOT empty the table deletes the old processed rows exactly as before,
+    but a pass that would empty it must keep the newest processed row.
+
+    Setup: 4 old processed rows (>24h) + 1 unprocessed row (fresh). The
+    normal pass deletes the 4 old processed rows (remainder is 1, the
+    unprocessed row) — proving the guard does not change normal deletion.
+    Then mark that row processed and age it; a second pass now would-empty,
+    so it must be refused with the floor (that same row) kept."""
+    db_path, gen = _setup_db_and_events(tmp_path, 5)
+    canon_db = consumer.get_canonical_path(str(db_path))
+    conn = sqlite3.connect(canon_db)
+    try:
+        now = time.time()
+        # Rows 1-4: processed, aged >24h. Row 5: fresh, unprocessed.
+        conn.execute(
+            "UPDATE events SET processed = 1, ts = ? WHERE rowid IN (1, 2, 3, 4)",
+            (now - 90 * 86400,),
+        )
+        conn.execute("UPDATE events SET processed = 0, ts = ? WHERE rowid = 5", (now,))
+        conn.commit()
+        assert conn.execute("SELECT COUNT(*) FROM events").fetchone()[0] == 5
+    finally:
+        conn.close()
+
+    # Pass 1: would leave row 5 (unprocessed) behind, so the events delete
+    # proceeds exactly as pre-fix: 4 old processed rows deleted.
+    consumer.vacuum_processed(expected_generation=gen, db_path=canon_db)
+    conn = sqlite3.connect(canon_db)
+    try:
+        rows = conn.execute(
+            "SELECT rowid, processed FROM events ORDER BY rowid"
+        ).fetchall()
+        assert rows == [(5, 0)], (
+            f"pass 1 should delete the 4 old processed rows, got {rows}"
+        )
+    finally:
+        conn.close()
+
+    # Age row 5 past the horizon and mark it processed: the next pass would
+    # leave 0 rows, so it must be refused with row 5 kept as the floor.
+    conn = sqlite3.connect(canon_db)
+    try:
+        conn.execute(
+            "UPDATE events SET processed = 1, ts = ? WHERE rowid = 5",
+            (time.time() - 90 * 86400,),
+        )
+        conn.commit()
+    finally:
+        conn.close()
+
+    consumer.vacuum_processed(expected_generation=gen, db_path=canon_db)
+    conn = sqlite3.connect(canon_db)
+    try:
+        rows = conn.execute(
+            "SELECT rowid, processed, ts FROM events ORDER BY rowid"
+        ).fetchall()
+        assert len(rows) == 1, f"would-empty pass must keep the floor row, got {rows}"
+        assert rows[0][0] == 5, "the floor must be the newest processed row (5)"
+        assert rows[0][1] == 1, "floor row content must be intact"
+    finally:
+        conn.close()
+
+
+# ---------------------------------------------------------------------------
+# BR-24: startup gate must retry a transient DB read before failing closed.
+# The November 27 incident: a single slow/transient SQLite read at startup
+# failed the gate once and left the consumer processing nothing until a
+# manual restart. The gate now re-reads (bounded attempts) before treating
+# "identity unavailable" as permanent.
+# ---------------------------------------------------------------------------
+
+
+def test_br24_transient_read_recovered_passes_without_retry_sleep(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """First read fails transiently, second succeeds -> gate PASSES (recovered).
+
+    Monkeypatches the readonly reader to fail once then return the real identity,
+    and asserts the gate retries the read and returns ok=True. Also proves the
+    retry actually happened (call_count == 2).
+    """
+    db_path, gen = _setup_db_and_events(tmp_path, 5)
+    state_file = tmp_path / "dispatch_consumer.rowid"
+    _write_valid_state(state_file, db_path, gen, 3)  # valid: rowid 3 <= 5
+
+    monkeypatch.setattr(consumer, "DB_PATH", str(db_path))
+    monkeypatch.setattr(consumer, "STATE_FILE", str(state_file))
+    monkeypatch.setattr(
+        consumer, "GATE_READ_RETRY_DELAY_SEC", 0.0, raising=False
+    )
+
+    call_count = {"n": 0}
+
+    def flaky_read(db_path_arg=None, report_read_error=False):
+        call_count["n"] += 1
+        if call_count["n"] == 1:
+            # Transient read failure: DB exists but the read could not complete.
+            raise sqlite3.OperationalError("database is locked")
+        return (3, gen)
+
+    monkeypatch.setattr(
+        consumer, "get_db_max_rowid_and_generation_readonly", flaky_read
+    )
+
+    is_ok, msg, _ = consumer.verify_startup_gate(str(db_path), str(state_file))
+    assert is_ok is True, f"transient read recovered but gate failed: {msg}"
+    assert call_count["n"] == 2, (
+        f"expected the gate to retry the read (2 calls), got {call_count['n']}"
+    )
+
+
+def test_br24_persistent_read_failure_still_fails_closed(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Every read fails -> gate FAILS CLOSED (no behavior change for real failures).
+
+    Monkeypatches the readonly reader to always raise and asserts the gate
+    retries the bounded number of times, then fails closed with the canonical
+    marker — it must NOT pass a genuinely unavailable identity.
+    """
+    db_path, gen = _setup_db_and_events(tmp_path, 5)
+    state_file = tmp_path / "dispatch_consumer.rowid"
+    _write_valid_state(state_file, db_path, gen, 3)
+
+    monkeypatch.setattr(consumer, "DB_PATH", str(db_path))
+    monkeypatch.setattr(consumer, "STATE_FILE", str(state_file))
+    monkeypatch.setattr(
+        consumer, "GATE_READ_RETRY_DELAY_SEC", 0.0, raising=False
+    )
+
+    call_count = {"n": 0}
+
+    def always_fails(db_path_arg=None, report_read_error=False):
+        call_count["n"] += 1
+        raise sqlite3.OperationalError("database is locked")
+
+    monkeypatch.setattr(
+        consumer, "get_db_max_rowid_and_generation_readonly", always_fails
+    )
+
+    is_ok, msg, _ = consumer.verify_startup_gate(str(db_path), str(state_file))
+    assert is_ok is False, "persistent read failure must not pass the gate"
+    assert "PRISMATIC_DISPATCH_CURSOR_GENERATION_FAIL_CLOSED" in msg
+    # Bounded retries: exactly GATE_READ_RETRIES attempts, no more.
+    assert call_count["n"] == consumer.GATE_READ_RETRIES, (
+        f"expected {consumer.GATE_READ_RETRIES} read attempts, got {call_count['n']}"
+    )
+
+
+def test_br24_genuine_mismatch_does_not_retry(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A genuine cursor-ahead mismatch fails closed on the FIRST read — no retry.
+
+    The retry is scoped to a *transient read failure* only. A healthy DB whose
+    state genuinely disagrees (cursor ahead of max) is a real failure, not a
+    flaky read; the gate must not waste retries re-reading a valid identity.
+    """
+    db_path, gen = _setup_db_and_events(tmp_path, 5)
+    state_file = tmp_path / "dispatch_consumer.rowid"
+    _write_valid_state(state_file, db_path, gen, 10)  # rowid 10 > 5 -> mismatch
+
+    monkeypatch.setattr(consumer, "DB_PATH", str(db_path))
+    monkeypatch.setattr(consumer, "STATE_FILE", str(state_file))
+
+    call_count = {"n": 0}
+    real_read = consumer.get_db_max_rowid_and_generation_readonly
+
+    def counting_read(db_path_arg=None, report_read_error=False):
+        call_count["n"] += 1
+        return real_read(db_path_arg, report_read_error=report_read_error)
+
+    monkeypatch.setattr(
+        consumer, "get_db_max_rowid_and_generation_readonly", counting_read
+    )
+
+    is_ok, msg, _ = consumer.verify_startup_gate(str(db_path), str(state_file))
+    assert is_ok is False
+    assert "PRISMATIC_DISPATCH_CURSOR_GENERATION_FAIL_CLOSED" in msg
+    assert call_count["n"] == 1, (
+        f"genuine mismatch must not retry the read, got {call_count['n']} reads"
+    )
+
+
+def test_br24_healthy_db_missing_identity_does_not_retry_sleep(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A healthy DB whose generation is simply absent is NOT a transient failure.
+
+    Regression for the over-retry design flaw: the gate must not treat "read
+    succeeded but no valid identity" as a transient read error and burn
+    GATE_READ_RETRY_DELAY_SEC sleeps re-reading a stable state. It reads once
+    and fails closed (or, for the cursor check path, proceeds) without the
+    retry delay.
+    """
+    # A DB with events but NO dispatch_consumer_meta/generation row: the
+    # readonly read succeeds (returns max_rowid) but db_generation is None.
+    db_path = tmp_path / "metadata_missing.sqlite"
+    conn = sqlite3.connect(db_path)
+    try:
+        consumer.ensure_schema(conn)
+        for i in range(1, 4):
+            payload = json.dumps({"type": "Issue", "data": {"identifier": f"BR24-{i}"}})
+            conn.execute(
+                "INSERT INTO events (dedup_key, topic, payload_json, ts, processed) "
+                "VALUES (?, ?, ?, ?, 0)",
+                (f"br24-{i}", "update", payload, time.time()),
+            )
+        conn.commit()
+    finally:
+        conn.close()
+
+    state_file = tmp_path / "dispatch_consumer.rowid"
+    # No valid state file -> the gate will hit the "identity unavailable" branch.
+
+    monkeypatch.setattr(consumer, "DB_PATH", str(db_path))
+    monkeypatch.setattr(consumer, "STATE_FILE", str(state_file))
+
+    # Record the wall-clock cost so we can prove no retry delay was applied.
+    sleeps = []
+    real_sleep = time.sleep
+
+    def spy_sleep(seconds):
+        sleeps.append(seconds)
+        real_sleep(0)
+
+    monkeypatch.setattr(consumer.time, "sleep", spy_sleep)
+    call_count = {"n": 0}
+    real_read = consumer.get_db_max_rowid_and_generation_readonly
+
+    def counting_read(db_path_arg=None, report_read_error=False):
+        call_count["n"] += 1
+        return real_read(db_path_arg, report_read_error=report_read_error)
+
+    monkeypatch.setattr(
+        consumer, "get_db_max_rowid_and_generation_readonly", counting_read
+    )
+
+    is_ok, msg, _ = consumer.verify_startup_gate(str(db_path), str(state_file))
+    # No valid identity (generation missing) -> gate fails closed.
+    assert is_ok is False
+    assert "PRISMATIC_DISPATCH_CURSOR_GENERATION_FAIL_CLOSED" in msg
+    # The decisive assertion: a healthy read that yields no identity must NOT
+    # trigger the transient-retry sleep. (report_read_error only re-raises on a
+    # real read error, so a clean read of a metadata-missing DB returns
+    # (max_rowid, None) without raising — the gate must not retry-sleep on it.)
+    assert sleeps == [], (
+        f"healthy no-identity read must not retry-sleep, but slept {sleeps}"
+    )
