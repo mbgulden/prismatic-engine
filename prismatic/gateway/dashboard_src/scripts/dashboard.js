@@ -733,7 +733,7 @@
                 truthSetText("truth-trust-detail", "");
                 truthSetDot("truth-trust-dot", "nodata");
             } else {
-                truthSetText("truth-trust-ledger", "Tier " + trust.current_tier + " · " + trust.event_count + " events");
+                truthSetText("truth-trust-ledger", "Autonomy tier " + (trust.autonomy_tier ?? trust.current_tier) + " · " + trust.event_count + " events");
                 truthSetText("truth-trust-detail",
                     "rollbacks 30d: " + trust.rollback_count_30d +
                     " · revocations 30d: " + trust.revocation_count_30d +
