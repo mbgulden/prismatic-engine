@@ -139,6 +139,42 @@ def _tmp_alert_log_for_all_tests(tmp_path, monkeypatch):
     monkeypatch.setenv("PRISMATIC_ALERT_LOG", str(tmp_path / "alerts.log"))
 
 
+@pytest.fixture(autouse=True)
+def _tmp_agy_completed_work_state(tmp_path, monkeypatch):
+    """Scope AGY completed-work state to tmp for every test.
+
+    Parallel-interference root cause (Dec 13, 2026 signal run, -n8 loadfile):
+    ``tests/api/test_dispatch_gateway.py`` sets ``PRISMATIC_STATE_DIR`` to the
+    shared persistent ``/tmp/prismatic-api-test-state`` at import time, and
+    xdist collection imports it in every worker. AGY tests that pass an
+    explicit DB path but no ``evidence_dir`` then defaulted their evidence
+    root (and, for ingest-by-default callers, their DB) into that one shared
+    directory. Deterministic completed-work ids collide across workers and
+    across runs there: the directory held thousands of stale empty bundle
+    dirs, so ``retain_completed_work_evidence`` saw ``bundle_dir.exists()``
+    and read a manifest that was not there (35 failures across
+    test_agy_completed_work / test_agy_merge_backlog / test_agy_pending_hold
+    / test_agy_limited_overnight_runner; all pass standalone serial, where
+    the dispatch-gateway module is never collected).
+
+    ``default_db_path()`` / ``default_evidence_dir()`` /
+    ``default_executor_runs_state_path()`` read these env vars at call time,
+    so per-test tmp values isolate every default-path caller, including
+    subprocess CLI tests that inherit ``os.environ``. Tests that set their
+    own values with monkeypatch compose: their later setenv wins.
+    """
+    monkeypatch.setenv(
+        "PRISMATIC_AGY_COMPLETED_WORK_DB", str(tmp_path / "agy_completed_work.db")
+    )
+    monkeypatch.setenv(
+        "PRISMATIC_AGY_COMPLETED_WORK_EVIDENCE_DIR",
+        str(tmp_path / "agy-completed-work-evidence"),
+    )
+    monkeypatch.setenv(
+        "PRISMATIC_AGY_EXECUTOR_RUNS_STATE", str(tmp_path / "agy_executor_runs.json")
+    )
+
+
 # ---------------------------------------------------------------------------
 # WS2 true-green signal: --quarantine-mode={signal,extended}
 #
