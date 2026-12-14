@@ -8,6 +8,7 @@ silently redeploying stale code.
 
 import os
 import subprocess
+from pathlib import Path
 
 import pytest
 
@@ -65,7 +66,32 @@ def two_commit_env(tmp_path):
 
 
 class _StubGatewayRedeployer:
+    """Gateway double that flips fake live links naming ``pr_sha``.
+
+    The receiver's SHA verification (deploy hardening) reads the live
+    ``current``/``venv_current`` links off disk after a redeploy, so a
+    stub that reports success without flipping them is a stale-link
+    deploy and correctly fails. Mirror the real redeployer's links.
+    """
+
+    def __init__(self, root):
+        pris = Path(root) / ".prismatic"
+        self.current_link = pris / "current"
+        self.venv_link = pris / "venv_current"
+
     def redeploy(self, pr_sha="", repo=None, dry_run=False, repo_config=None):
+        pris = self.current_link.parent
+        live_rel = pris / "releases" / f"prismatic-engine-{pr_sha}"
+        live_venv = pris / "venvs" / f"prismatic-engine-{pr_sha}"
+        live_rel.mkdir(parents=True, exist_ok=True)
+        live_venv.mkdir(parents=True, exist_ok=True)
+        for link, target in (
+            (self.current_link, live_rel),
+            (self.venv_link, live_venv),
+        ):
+            if link.is_symlink() or link.exists():
+                link.unlink()
+            link.symlink_to(target)
         return GatewayDeployResult(
             success=True, skipped=True, reason="test-stub", pr_sha=pr_sha
         )
@@ -82,7 +108,9 @@ def _make_pipeline(env):
         health_checker=PostDeployHealthChecker(),
         transitioner=LinearDeployTransitioner(dry_run=True),
         store=DeployManifestStore(db_path=env["db_file"]),
-        gateway_redeployer=_StubGatewayRedeployer(),
+        gateway_redeployer=_StubGatewayRedeployer(
+            env["versions_dir"].parent / "gw-live"
+        ),
     )
 
 

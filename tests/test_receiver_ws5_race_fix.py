@@ -102,10 +102,12 @@ class _FakeRunner:
     fails instead of silently passing.
     """
 
-    def __init__(self, tmp_path):
+    def __init__(self, tmp_path, release_prefix="widgets"):
         self.dry_run = False
-        self.release_symlink = tmp_path / "releases" / "widgets"
-        self.release_prefix = "widgets"
+        # Like production, the runner is built with the default (routed)
+        # repo's release prefix; the gadgets test passes its own.
+        self.release_prefix = release_prefix
+        self.release_symlink = tmp_path / "releases" / release_prefix
 
     def deploy(self, source_repo, pr_sha, branch="main"):
         proc = _git_ok(
@@ -122,11 +124,17 @@ class _FakeRunner:
             f"{self.release_prefix}-{pr_sha[:12]}"
         )
         version_dir.mkdir(parents=True, exist_ok=True)
+        # Bookkeeping symlink swap, like AtomicDeployRunner: the
+        # receiver's SHA verification reads this link off disk.
+        if self.release_symlink.is_symlink() or self.release_symlink.exists():
+            self.release_symlink.unlink()
+        self.release_symlink.symlink_to(version_dir)
         return True, version_dir, ""
 
 
 class _FakeHealth:
-    def check(self, version_dir, release_symlink, dry_run=False):
+    def check(self, version_dir, release_symlink, dry_run=False,
+              require_http=False):
         return {"passed": True, "checks": {}, "details": {}}
 
 
@@ -140,22 +148,57 @@ class _FakeRedeployResult:
     success = True
     rolled_back = False
 
+    def __init__(self, pr_sha=""):
+        self.pr_sha = pr_sha
+
     def to_dict(self):
-        return {"skipped": False, "success": True, "rolled_back": False}
+        return {
+            "skipped": False,
+            "success": True,
+            "rolled_back": False,
+            "pr_sha": self.pr_sha,
+        }
 
 
 class _FakeRedeployer:
+    """Flips fake live links naming the deployed SHA, like the real
+    GatewayRedeployer (suffixed link names for non-default prefixes),
+    so the receiver's SHA verification reads a consistent pair.
+    """
+
+    def __init__(self, tmp_path):
+        self._pris = tmp_path / ".prismatic"
+        self.current_link = self._pris / "current"
+        self.venv_link = self._pris / "venv_current"
+
     def redeploy(self, **kwargs):
-        return _FakeRedeployResult()
+        pr_sha = kwargs.get("pr_sha", "")
+        repo_config = kwargs.get("repo_config")
+        prefix = repo_config.release_prefix if repo_config else "widgets"
+        suffix = "" if prefix == "prismatic-engine" else f"-{prefix}"
+        self.current_link = self._pris / f"current{suffix}"
+        self.venv_link = self._pris / f"venv_current{suffix}"
+        live_rel = self._pris / "releases" / f"{prefix}-{pr_sha}"
+        live_venv = self._pris / "venvs" / f"{prefix}-{pr_sha}"
+        live_rel.mkdir(parents=True, exist_ok=True)
+        live_venv.mkdir(parents=True, exist_ok=True)
+        for link, target in (
+            (self.current_link, live_rel),
+            (self.venv_link, live_venv),
+        ):
+            if link.is_symlink() or link.exists():
+                link.unlink()
+            link.symlink_to(target)
+        return _FakeRedeployResult(pr_sha=pr_sha)
 
 
-def _make_pipeline(env, **overrides):
+def _make_pipeline(env, release_prefix="widgets", **overrides):
     kwargs = dict(
         source_repo=env["mirror"],
-        deploy_runner=_FakeRunner(env["tmp"]),
+        deploy_runner=_FakeRunner(env["tmp"], release_prefix=release_prefix),
         health_checker=_FakeHealth(),
         transitioner=_FakeTransitions(),
-        gateway_redeployer=_FakeRedeployer(),
+        gateway_redeployer=_FakeRedeployer(env["tmp"]),
         mirror_repo=env["mirror"],
         store=DeployManifestStore(db_path=env["tmp"] / "deploy_records.json"),
     )
@@ -242,7 +285,7 @@ class TestRaceFixed:
         monkeypatch.setattr(DeployReceiverPipeline, "refresh_repo_mirror", spy)
 
         env = {"tmp": tmp_path, "mirror": gadgets_mirror}
-        pipeline = _make_pipeline(env)
+        pipeline = _make_pipeline(env, release_prefix="gadgets")
         record = pipeline.process_deploy(_payload("acme/gadgets", gadgets_tip))
 
         assert record.success is True, record.failure_reason
