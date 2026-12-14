@@ -170,6 +170,9 @@ class TestAlertEvaluator:
             "failure_rate": 0.0,
             "total_agent_runs": 10,
             "failed_agent_runs": 0,
+            "pending_queue_depth": 0,
+            "stale_queue_depth": 0,
+            "stale_queue_oldest_age_sec": 0,
         }
         return collector
 
@@ -208,6 +211,9 @@ class TestAlertEvaluator:
             "failure_rate": 0.0,
             "total_agent_runs": 10,
             "failed_agent_runs": 0,
+            "pending_queue_depth": 0,
+            "stale_queue_depth": 0,
+            "stale_queue_oldest_age_sec": 0,
         }
 
         triggered = evaluator.evaluate(hours=1)
@@ -228,6 +234,9 @@ class TestAlertEvaluator:
             "failure_rate": 0.0,
             "total_agent_runs": 0,  # Zero runs = stall
             "failed_agent_runs": 0,
+            "pending_queue_depth": 0,
+            "stale_queue_depth": 0,
+            "stale_queue_oldest_age_sec": 0,
         }
 
         triggered = evaluator.evaluate(hours=1)
@@ -247,6 +256,9 @@ class TestAlertEvaluator:
             "failure_rate": 0.0,
             "total_agent_runs": 10,
             "failed_agent_runs": 0,
+            "pending_queue_depth": 0,
+            "stale_queue_depth": 0,
+            "stale_queue_oldest_age_sec": 0,
         }
 
         triggered = evaluator.evaluate(hours=1)
@@ -267,6 +279,9 @@ class TestAlertEvaluator:
             "failure_rate": 0.0,
             "total_agent_runs": 0,
             "failed_agent_runs": 0,
+            "pending_queue_depth": 0,
+            "stale_queue_depth": 0,
+            "stale_queue_oldest_age_sec": 0,
         }
 
         triggered = evaluator.evaluate(hours=1)
