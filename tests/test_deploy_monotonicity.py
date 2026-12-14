@@ -97,6 +97,15 @@ class _StubGatewayRedeployer:
         )
 
 
+class _StubHealthChecker:
+    """Hermetic health double: the real checker probes localhost:9000,
+    which times out under parallel CI load and is not what these
+    monotonicity tests exercise."""
+
+    def check(self, version_dir=None, release_symlink=None, dry_run=False, require_http=False):
+        return {"passed": True, "checks": {"stub": True}, "details": {}}
+
+
 def _make_pipeline(env):
     runner = AtomicDeployRunner(
         versions_dir=env["versions_dir"],
@@ -105,7 +114,7 @@ def _make_pipeline(env):
     return DeployReceiverPipeline(
         source_repo=env["source_repo"],
         deploy_runner=runner,
-        health_checker=PostDeployHealthChecker(),
+        health_checker=_StubHealthChecker(),
         transitioner=LinearDeployTransitioner(dry_run=True),
         store=DeployManifestStore(db_path=env["db_file"]),
         gateway_redeployer=_StubGatewayRedeployer(
