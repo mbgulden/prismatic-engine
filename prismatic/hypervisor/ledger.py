@@ -141,7 +141,8 @@ class HypervisorLedger:
         self._init_db()
 
     def _get_connection(self) -> sqlite3.Connection:
-        conn = sqlite3.connect(str(self.db_path), check_same_thread=False)
+        conn = sqlite3.connect(str(self.db_path), check_same_thread=False, timeout=30)
+        conn.execute("PRAGMA busy_timeout=30000;")
         try:
             journal_mode = conn.execute("PRAGMA journal_mode=WAL;").fetchone()
             if not journal_mode or str(journal_mode[0]).upper() != "WAL":

@@ -170,7 +170,7 @@ def test_harness_automatically_finalizes_without_status_poll(tmp_path: Path):
     run_dir = Path(task["runtime"]) / run_id
     record_path = run_dir / "harness-run.json"
     slot_path = Path(task["runtime"]) / "active-slots" / "slot-0.json"
-    deadline = time.monotonic() + 5
+    deadline = time.monotonic() + 30
     record = json.loads(record_path.read_text())
     while record["state"] == "running" and time.monotonic() < deadline:
         time.sleep(0.1)
