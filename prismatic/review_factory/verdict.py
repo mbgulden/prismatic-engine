@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import json
 import os
+import sys
 import uuid
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -347,6 +348,56 @@ def _canonical_deterministic(det: dict[str, Any]) -> str:
 # ─────────────────────────────────────────────────────────────────────
 
 
+def _verdict_dedupe_payload(verdict: Verdict) -> dict[str, Any]:
+    """Identity of a verdict emission for dedupe: same artifact, same
+    deterministic outcome, same final, same supersedes link. Timestamps
+    and the minted verdict_id are excluded — they are what made every
+    re-emission look new."""
+    return {
+        "artifact_id": verdict.artifact_id,
+        "deterministic_verdict": verdict.deterministic_verdict,
+        "receipt_ids": list(verdict.deterministic_receipt_ids),
+        "final": verdict.final,
+        "supersedes": verdict.supersedes,
+        "judgment_decision": (verdict.judgment or {}).get("decision"),
+    }
+
+
+def route_verdict_through_dedupe(verdict: Verdict) -> bool:
+    """Flag-gated dedupe routing (plan item 1, advisory first).
+
+    Default off: returns True (legacy behavior). With
+    PRISMATIC_DEDUPE_VERDICTS=1 the emission routes through the dedupe
+    store (PRISMATIC_SIGNAL_STORE, default prismatic_state/signals.db);
+    a re-emission returns False. Store failures fail open with a stderr
+    note: advisory wiring never blocks a verdict.
+    """
+    if os.environ.get("PRISMATIC_DEDUPE_VERDICTS") != "1":
+        return True
+    try:
+        from prismatic.attribution import Attribution
+        from prismatic.signals import SignalEvent, SignalStore
+
+        store = SignalStore(
+            os.environ.get("PRISMATIC_SIGNAL_STORE", "prismatic_state/signals.db")
+        )
+        try:
+            _, created = store.emit(
+                SignalEvent(
+                    source="review_factory",
+                    type="verdict",
+                    attribution=Attribution(scope="system", subsystem="review_factory"),
+                    payload=_verdict_dedupe_payload(verdict),
+                )
+            )
+        finally:
+            store.close()
+        return created
+    except Exception as exc:  # advisory: never block verdicts
+        print(f"verdict dedupe store unavailable: {exc}", file=sys.stderr)
+        return True
+
+
 def decide(
     artifact: ReviewArtifact,
     *,
@@ -420,6 +471,10 @@ def decide(
         supersedes=supersedes,
     )
     validate_verdict(verdict.to_dict())
+    if not route_verdict_through_dedupe(verdict):
+        for existing in verdicts_for_artifact(verdict.artifact_id):
+            if _verdict_dedupe_payload(existing) == _verdict_dedupe_payload(verdict):
+                return existing
     store_verdict(verdict)
     return verdict
 
