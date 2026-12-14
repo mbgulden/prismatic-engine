@@ -2,7 +2,7 @@
 
 [![nightly full suite](https://github.com/mbgulden/prismatic-engine/actions/workflows/nightly-full-suite.yml/badge.svg?branch=main)](https://github.com/mbgulden/prismatic-engine/actions/workflows/nightly-full-suite.yml) [![ci-queue-janitor](https://github.com/mbgulden/prismatic-engine/actions/workflows/ci-queue-janitor.yml/badge.svg?branch=main)](https://github.com/mbgulden/prismatic-engine/actions/workflows/ci-queue-janitor.yml) [![post-merge deploy](https://github.com/mbgulden/prismatic-engine/actions/workflows/post-merge-deploy.yml/badge.svg?branch=main)](https://github.com/mbgulden/prismatic-engine/actions/workflows/post-merge-deploy.yml)
 
-**Local-first agent orchestration, plugin governance, and artifact provenance for teams building with AI agents.**
+**Local-first agent orchestration and artifact provenance for teams building with AI agents. Alpha, advisory-first: see "What this is / is not" below for exactly what runs daily today and what is still gated.**
 
 Prismatic Engine gives you a small, inspectable control plane for agent work:
 
@@ -15,6 +15,49 @@ Prismatic Engine gives you a small, inspectable control plane for agent work:
 
 Prismatic is still alpha, but the public path below is designed to work from a clean checkout without Michael-specific infrastructure.
 
+## What this is / is not (pitch honesty, measured Dec 12, 2026)
+
+Safe to say today: **independent verdicts on ~90% of fleet completions, a
+hash-chained tool-call audit ledger, a local-first core, and signed merge
+receipts that exist and verify.**
+
+Not safe to say yet, and not claimed here: signed proof-of-done for everyday
+work, provider-neutral `BLOCKED`, harness-agnostic in production, plugin
+governance in daily use, dashboard receipt counts, or earned autonomy beyond
+advisory. Each of those has a named gate in the strengthening program plan
+(§3 item specs, §5 scoreboard); public copy is updated only when a gate
+passes, not before.
+
+Measured Dec 12, 2026 (the baselines this section is held to): 94% of signals
+carried `task_id=SYSTEM` attribution, run receipts 0 ever in the daily
+workflow, 14 real-repo merge receipts ever (newest Oct 22), ~988/day
+`WEBHOOK_AUTH_FAILED` noise, and a dashboard that claimed 887 receipts while
+its receipts endpoint was empty. **Dashboard numbers are not citable until
+the item 3 gate passes** (dashboard reconciles exactly to store queries, zero
+fabricated values). **Providers: GitHub + local git only until the T5 gate**
+(conformance suite green on local/GitLab/Forgejo/GitHub adapters, with an
+outage drill yielding `BLOCKED`, never PASS, on each). `BLOCKED` is not a
+verdict today; the verdict set is CLEAN / REPAIR / REJECT / ESCALATE.
+
+### Claims table
+
+Every claim below maps to a mechanism and a named test file, or is downgraded
+to its gate. A claim without a test file does not belong in this README.
+
+| Claim | Status (Dec 12, 2026) | Mechanism | Named test |
+|---|---|---|---|
+| Hash-chained signal / tool-call audit ledger | Live daily (16,664 events/24h); attribution weak (94% `SYSTEM`) until item 1 gate (≥99% attributed over 7d) | signal ledger + attribution triple | `tests/test_signals_dedupe.py`, `tests/test_attribution.py` |
+| Independent verdicts on completions | Live, advisory/report-only; ~82–92% coverage, unsigned NullJudge floor, ~2.2× duplicate emission until item 1 dedupe gate | review factory verdicts | `tests/test_telemetry_attribution.py` |
+| Signed merge receipts exist and verify | Built and wired; 14 real-repo receipts ever, recent flow synthetic; 100%-of-driver-merges claim waits for item 3 gate | Ed25519 merge receipts over canonical JSON | `tests/test_merge_receipt.py`, `tests/test_canonical.py` |
+| Signed run receipts / proof-of-done | Explicit-issue only; 0 ever in daily workflow; everyday proof-of-done waits for item 2 gate (≥95% of completions signed+verifiable over 7d) | `prismatic receipt issue/verify`, explicit unsigned state | `tests/test_run_receipt.py` |
+| Provider-neutral, outage = `BLOCKED` never PASS | Not true yet: GitHub adapter only, no `BLOCKED` verdict; copy says GitHub + local git only until T5 gate | provider interface + conformance suite (planned, item 8) | `tests/test_github_provider.py`, `tests/test_receipt_validator.py` |
+| Harness-agnostic JSON envelope | Spike: 12 tests, no production caller; waits for item 9 gate (one real external harness, signed receipt) | `cli_json` envelope | `tests/test_cli_json.py` |
+| Plugin governance | Built and wired (catalog, load gates, policy), unused in daily work (2 jobs ever, 2026-07-14); waits for item 10 gate (one job class weekly through the gates) | plugin catalog + load gate + policy | `tests/test_plugin_policy.py`, `tests/test_plugin_load_gate.py`, `tests/test_plugin_jobs.py` |
+| Earned autonomy / trust ledger | Ledger writes daily; tier promotion is proposal-only, T1 unarmed, no tier promotion without a named human; gating is phased (report-only first) | append-only trust ledger | `tests/test_trust_ledger.py` |
+| Dashboard numbers | Not citable: fabricated figures found Dec 12 (887 claimed vs empty endpoint); citable only after item 3 gate | dashboard truth pass (item 3) | `tests/test_agent_signal_stream_dashboard.py` |
+| Local-first core | Mostly true: core stores are local SQLite/JSONL; GitHub and other cloud edges are optional integrations | local stores, optional provider edges | `tests/test_plugin_artifacts.py` |
+
+
 ## Review Factory
 
 Prismatic's verification core. Agent work is checked against evidence before it is accepted — never taken on the agent's word.
@@ -23,7 +66,7 @@ Prismatic's verification core. Agent work is checked against evidence before it 
 - **Replayable verdicts:** re-running the deterministic layer from the stored artifact must reproduce the verdict byte-identically. Judgments are recorded once, never re-run, and can never downgrade a deterministic verdict.
 - **Hollow-proof detection:** screens for stub code (missing integration imports), circular proof (tests that validate a stub against itself), and dead imports (imported, never called).
 - **Risk-tiered proof requirements:** focused tests at the low tier; failure, recovery, and rollback evidence at the highest.
-- **Harness-agnostic:** adapters for Claude Code, Codex, Gemini CLI, GitHub pull requests, Hermes, and kanban task handoffs.
+- **Harness adapters (spike, not production harness-agnostic):** adapter code exists for Claude Code, Codex, Gemini CLI, GitHub pull requests, Hermes, and kanban task handoffs, and a JSON envelope spike has tests (`tests/test_cli_json.py`), but no real external harness runs through the envelope in daily work yet. That claim waits for the item 9 gate (plan §3): one real harness completing real work through the envelope with a signed receipt.
 - **Trust ledger:** append-only outcome record; autonomy promotions are proposals until a named human approves.
 
 Status: in production on the author's fleet in an advisory role, with agreement tallied against human verdicts before any gating promotion.
