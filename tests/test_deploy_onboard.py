@@ -33,6 +33,7 @@ def iso_env(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     monkeypatch.delenv("PRISMATIC_DEPLOY_REPOS_FILE", raising=False)
     monkeypatch.delenv("PRISMATIC_DEPLOY_REPOS", raising=False)
+    monkeypatch.delenv("PRISMATIC_STATE_DIR", raising=False)
     return tmp_path
 
 

@@ -289,6 +289,12 @@ def _scan_loader(tmp_path, monkeypatch, config=None):
 
 
 def test_scan_registers_router_but_starts_disabled(tmp_path, monkeypatch):
+    # Other test modules import the real swarmrouter at collection time
+    # (e.g. test_chaos_swarm_100), so sys.modules may already hold it before
+    # this test runs. Remove it first (monkeypatch restores it afterwards)
+    # so the assertion below proves the scan itself never imports it.
+    monkeypatch.delitem(sys.modules, "swarmrouter", raising=False)
+    monkeypatch.delitem(sys.modules, "swarmrouter.routing", raising=False)
     loader = _scan_loader(
         tmp_path,
         monkeypatch,

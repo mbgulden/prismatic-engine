@@ -1,10 +1,11 @@
 """Integration test suite for live streaming, swarmlock elasticity, and DAG topology event sourcing."""
 
+import json
+
 import pytest
 from starlette.testclient import TestClient
 
 from prismatic.gateway.server import app
-from prismatic.hypervisor.ledger import get_hypervisor_ledger
 
 
 @pytest.fixture
@@ -12,7 +13,36 @@ def client():
     return TestClient(app)
 
 
-def test_swarmlock_acquire_and_release_schema_elasticity(client):
+@pytest.fixture
+def hermetic_lock_registry(tmp_path, monkeypatch):
+    # Hermetic lock registry: the gateway resolves the registry from
+    # $PRISMATIC_HOME/.antigravity/swarm_locks.json, which on the box is
+    # the real shared registry. Point it at tmp and seed a legacy
+    # swarm.js entry (file: key, ISO timestamps, long expired) -- that
+    # shape used to crash every acquire with float<str in _prune.
+    monkeypatch.setenv("PRISMATIC_HOME", str(tmp_path))
+    registry_dir = tmp_path / ".antigravity"
+    registry_dir.mkdir()
+    (registry_dir / "swarm_locks.json").write_text(
+        json.dumps(
+            {
+                "file:prismatic/lock.py": {
+                    "lease_id": "legacy-lease",
+                    "resource": "prismatic/lock.py",
+                    "holder": "ned",
+                    "created_at": "2026-09-14T22:03:32.334Z",
+                    "expires_at": "2026-09-14T22:33:32.334Z",
+                    "ttl_seconds": 1800,
+                    "metadata": {"source": "swarm.js"},
+                }
+            }
+        ),
+        encoding="utf-8",
+    )
+    yield tmp_path
+
+
+def test_swarmlock_acquire_and_release_schema_elasticity(client, hermetic_lock_registry):
     # 1. Acquire with interceptor payload schema (paths, owner, ttl)
     acquire_payload = {
         "paths": ["prismatic/gateway/server.py", "prismatic/lock.py"],
