@@ -1,4 +1,14 @@
-# Run receipts — signed proof-of-done
+# Run receipts — explicit, signed when a key is configured
+
+> **Status (pitch honesty, Dec 12, 2026): explicit-issue only, not everyday
+> proof-of-done.** Run receipts measured 0 ever in the daily workflow on
+> Dec 12; no automatic emission is wired into run paths, and without a
+> configured key a receipt is issued explicitly UNSIGNED. The claim "signed
+> proof-of-done for everyday work" waits for the item 2 gate in the
+> strengthening program plan (§3/§5): ≥95% of completions carrying a signed,
+> verifiable run receipt over 7 days. Named test: `tests/test_run_receipt.py`.
+> Dashboard run-receipt figures are likewise not citable until the item 3
+> dashboard-truth gate passes.
 
 A **run receipt** is the receipt an agent hands the user when a run finishes:
 what it did, what it *actually verified* (exact commands and exit codes),
