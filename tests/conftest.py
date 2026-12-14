@@ -46,6 +46,19 @@ import os
 import sys
 from pathlib import Path
 
+import os as _os
+import tempfile as _tempfile
+# Hermetic git: the self-hosted runner's global git config sets
+# core.hooksPath to a production guard that blocks pushes to main, which
+# breaks tests that push to a local bare origin (test_janitor_gc). Point
+# git at an empty global config for the whole test session; tests that
+# need identity set it repo-locally.
+_os.environ.setdefault(
+    "GIT_CONFIG_GLOBAL",
+    _os.path.join(_tempfile.mkdtemp(prefix="pe-test-gitconfig-"), "gitconfig"),
+)
+_os.environ.setdefault("GIT_CONFIG_NOSYSTEM", "1")
+
 import pytest
 from fastapi.testclient import TestClient
 
