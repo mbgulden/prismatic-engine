@@ -4,6 +4,7 @@ import hashlib
 import json
 import subprocess
 import sys
+import sysconfig
 from pathlib import Path
 
 import pytest
@@ -243,7 +244,7 @@ def test_executable_wrapper_failure_is_sanitized_and_has_no_stdout(tmp_path):
         input=json.dumps(request),
         text=True,
         capture_output=True,
-        env={"PATH": "/usr/bin:/bin"},
+        env={"PATH": "/usr/bin:/bin", "PYTHONPATH": sysconfig.get_paths()["purelib"]},
         check=False,
     )
 
