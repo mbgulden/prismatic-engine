@@ -713,7 +713,15 @@
         }
 
         async function loadTruthPanels() {
-            // Run receipts (proof-of-done)
+            truthSetText("truth-status-line", "Loading…");
+            let data = null;
+            try {
+                const res = await fetch("/api/gateway/truth");
+                if (!res.ok) throw new Error("http_" + res.status);
+                data = await res.json();
+            } catch (error) {
+                console.error("loadTruthPanels error:", error);
+                // Run receipts (proof-of-done)
             const runrcpt = p.run_receipts;
             if (truthNoData(runrcpt)) {
                 truthSetText("truth-run-receipts", "no data");
@@ -733,15 +741,7 @@
                     runrcpt.unsigned_count > 0 ? "warn" : (rdone ? "ok" : "warn"));
             }
 
-            truthSetText("truth-status-line", "Loading…");
-            let data = null;
-            try {
-                const res = await fetch("/api/gateway/truth");
-                if (!res.ok) throw new Error("http_" + res.status);
-                data = await res.json();
-            } catch (error) {
-                console.error("loadTruthPanels error:", error);
-                truthSetText("truth-status-line", "Live data unavailable");
+            truthSetText("truth-status-line", "Live data unavailable");
                 return;
             }
             const p = (data && data.panels) || {};
