@@ -25,8 +25,84 @@ from swarmlock import (
     RenewRequest,
     SyncSwarmlock,
 )
+from swarmlock.backends.file import FileBackend
 
 logger = logging.getLogger("prismatic.core.locking")
+
+
+def _coerce_epoch(value: Any) -> float:
+    """Coerce a registry timestamp to epoch seconds.
+
+    The shared registry is also written by the legacy swarm.js locker,
+    which stores ISO-8601 strings ("2026-09-14T22:33:32.334Z") where the
+    swarmlock FileBackend expects epoch floats. Its _prune compares
+    ``now < expires_at`` and raises TypeError on a string, which made
+    every acquire fail while any legacy entry (even long-expired) sat in
+    the file. Unparseable values become 0.0 so the entry prunes as stale.
+    """
+    if isinstance(value, (int, float)):
+        return float(value)
+    if isinstance(value, str):
+        try:
+            return float(value)
+        except ValueError:
+            pass
+        try:
+            from datetime import datetime
+
+            return datetime.fromisoformat(value.replace("Z", "+00:00")).timestamp()
+        except ValueError:
+            return 0.0
+    return 0.0
+
+
+def _normalize_registry_data(data: Any) -> Dict[str, Any]:
+    """Normalize legacy swarm.js registry entries to the backend schema.
+
+    Legacy shape: keys are "file:<resource>" and created_at/expires_at are
+    ISO strings. Backend shape: keys are the bare resource and timestamps
+    are epoch floats. On a key collision the later expiry wins.
+    """
+    if isinstance(data, list):
+        items = [
+            ((e.get("resource") or e.get("filePath")), e)
+            for e in data
+            if isinstance(e, dict)
+        ]
+    elif isinstance(data, dict):
+        items = list(data.items())
+    else:
+        return {}
+    normalized: Dict[str, Any] = {}
+    for key, entry in items:
+        if not isinstance(entry, dict):
+            continue
+        resource = entry.get("resource") or entry.get("filePath") or key
+        if not isinstance(resource, str) or not resource:
+            continue
+        if resource.startswith("file:"):
+            resource = resource[len("file:"):]
+        entry = dict(entry)
+        entry["resource"] = resource
+        entry["created_at"] = _coerce_epoch(entry.get("created_at"))
+        entry["expires_at"] = _coerce_epoch(entry.get("expires_at"))
+        try:
+            entry["ttl_seconds"] = float(entry.get("ttl_seconds", 300))
+        except (TypeError, ValueError):
+            entry["ttl_seconds"] = 300.0
+        existing = normalized.get(resource)
+        if existing is None or entry["expires_at"] >= existing["expires_at"]:
+            normalized[resource] = entry
+    return normalized
+
+
+class _LegacyTolerantFileBackend(FileBackend):
+    """FileBackend that normalizes legacy swarm.js entries on every read,
+    so a legacy entry written after manager construction cannot crash
+    acquire/release/renew/status with a float<str comparison."""
+
+    def _read_data(self) -> Dict[str, Any]:
+        return _normalize_registry_data(super()._read_data())
 
 # Default values if not provided
 PRISMATIC_HOME = os.environ.get("PRISMATIC_HOME", "/home/ubuntu")
@@ -104,26 +180,14 @@ class SwarmLockManager:
         self._lock_file_path.parent.mkdir(parents=True, exist_ok=True)
         DEFAULT_AUDIT_LOG_DIR.mkdir(parents=True, exist_ok=True)
 
-        # Normalize registry file to dict format if it was previously an empty or legacy list
-        if self._lock_file_path.exists():
-            try:
-                import json
-                content = self._lock_file_path.read_text(encoding="utf-8")
-                if content.strip():
-                    parsed = json.loads(content)
-                    if isinstance(parsed, list):
-                        dict_data = {}
-                        for item in parsed:
-                            if isinstance(item, dict):
-                                res = item.get("resource") or item.get("filePath")
-                                if res:
-                                    dict_data[res] = item
-                        self._lock_file_path.write_text(json.dumps(dict_data, indent=2), encoding="utf-8")
-            except Exception:
-                pass
-
-        # Delegate storage and lock mechanics to Swarmlock FileBackend
-        self._sw = SyncSwarmlock(backend="file", registry_file=str(self._lock_file_path))
+        # Delegate storage and lock mechanics to the Swarmlock FileBackend,
+        # wrapped so legacy swarm.js registry entries (list form, "file:"
+        # keys, ISO timestamps) normalize on read instead of crashing it.
+        self._sw = SyncSwarmlock(
+            backend=_LegacyTolerantFileBackend(
+                registry_file=str(self._lock_file_path)
+            )
+        )
 
     @classmethod
     def _record_audit_event(cls, event_type: str, resource: str, agent_id: str, **kwargs: Any) -> None:

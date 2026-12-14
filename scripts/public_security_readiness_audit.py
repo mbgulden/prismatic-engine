@@ -59,6 +59,7 @@ SKIP_DIRS = {
     "node_modules",
     "prismatic_state",
     "worktrees",
+    ".prismatic_worktrees",
 }
 
 REQUIRED_DOC_MARKERS = {
@@ -87,7 +88,13 @@ def _iter_public_text_files(root: Path = REPO_ROOT) -> list[Path]:
     for path in root.rglob("*"):
         if not path.is_file():
             continue
-        if any(part in SKIP_DIRS for part in path.relative_to(root).parts):
+        # Skip vendored/nested trees: any virtualenv (.venv, .venv-ci, ...)
+        # or nested checkout is not public repo content, and scanning it
+        # flags secret-like strings inside third-party packages.
+        if any(
+            part in SKIP_DIRS or part.startswith(".venv")
+            for part in path.relative_to(root).parts
+        ):
             continue
         if path.name in {".env"}:
             continue

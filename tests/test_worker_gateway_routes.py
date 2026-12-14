@@ -1,5 +1,7 @@
 """Integration tests for Gateway Worker Routes and execution."""
 
+import os
+
 import pytest
 from fastapi.testclient import TestClient
 from prismatic.gateway.server import app
@@ -14,9 +16,15 @@ def _agy_harness_available() -> bool:
     return AgyHarnessRunner().is_available()
 
 
+# The two tests below execute a real AGY model call: binary presence alone
+# does not make them pass (host account eligibility/quota/network decide),
+# so they are live-environment tests under the repo's existing opt-in
+# convention (see test_cron_runtime_export_contract.py). Without the opt-in
+# they failed on any host with the binary installed but an ineligible
+# account, including in the parallel signal suite.
 requires_agy_harness = pytest.mark.skipif(
-    not _agy_harness_available(),
-    reason="requires the AGY CLI binary on the host",
+    os.environ.get("PRISMATIC_RUN_LIVE_TESTS") != "1" or not _agy_harness_available(),
+    reason="live AGY execution; set PRISMATIC_RUN_LIVE_TESTS=1 with an eligible AGY account",
 )
 
 
