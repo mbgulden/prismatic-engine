@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import subprocess
 import sys
 import site
@@ -244,7 +245,11 @@ def test_executable_wrapper_failure_is_sanitized_and_has_no_stdout(tmp_path):
         input=json.dumps(request),
         text=True,
         capture_output=True,
-        env={"PATH": "/usr/bin:/bin", "PYTHONPATH": ":".join(site.getsitepackages() + [site.getusersitepackages()])},
+        env={
+            "PATH": "/usr/bin:/bin",
+            "PYTHONPATH": ":".join(site.getsitepackages() + [site.getusersitepackages()]),
+            **{k: os.environ[k] for k in ("LD_LIBRARY_PATH", "PYTHONHOME") if k in os.environ},
+        },
         check=False,
     )
 
