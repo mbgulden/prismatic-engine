@@ -1,5 +1,20 @@
 # Provider-Neutral Receipt Validation & Attestation (GRO-4208 / GRO-4209 / PNV-4 / PNV-5)
 
+> **Status (pitch honesty, Dec 12, 2026): built and tested as a schema/validator
+> layer; not provider-neutral in production.** Only a GitHub provider adapter
+> exists in daily use, and there is no `BLOCKED` verdict yet (the verdict set is
+> CLEAN / REPAIR / REJECT / ESCALATE). Public copy therefore says **GitHub +
+> local git only until the T5 gate** in the strengthening program plan (§3
+> item 8, §5 scoreboard): a provider interface with local/GitLab/Forgejo/GitHub
+> adapters passing one conformance suite, and an outage drill yielding
+> `BLOCKED`, never PASS, on each adapter. The validator below is the mechanism
+> that gate will build on; its named tests are
+> `tests/test_receipt_validator.py`,
+> `tests/test_provider_neutral_verification_schemas.py`, and
+> `tests/test_provider_neutral_receipt_store.py`. Do not cite this page as
+> proof of provider neutrality or of a signed receipt on every merge until
+> that gate passes.
+
 ## Overview
 
 The Provider-Neutral Receipt Validation & Attestation module (`prismatic.verification.receipt_validator` and `prismatic.verification.attestation`) provides an independent, fail-closed verification layer sitting between clean-room execution outputs and merge decisions.
