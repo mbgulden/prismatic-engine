@@ -157,7 +157,7 @@ def test_safe_rollback_exact_complete_removes_when_prestate_absent(state_path):
     store.snapshot_prestate()  # ABSENT
     store.write_atomic(b"v2")
     outcome = store.safe_rollback(b"v2")
-    assert outcome is CursorOutcome.EXACT_ROLLBACK_COMPLETE
+    assert outcome == CursorOutcome.EXACT_ROLLBACK_COMPLETE
     assert not os.path.exists(state_path)
 
 
@@ -167,7 +167,7 @@ def test_safe_rollback_exact_complete_restores_prior_bytes(state_path):
     store.snapshot_prestate()  # PRESENT v1
     store.write_atomic(b"v2")
     outcome = store.safe_rollback(b"v2")
-    assert outcome is CursorOutcome.EXACT_ROLLBACK_COMPLETE
+    assert outcome == CursorOutcome.EXACT_ROLLBACK_COMPLETE
     assert Path(state_path).read_bytes() == b"v1"
 
 
@@ -179,7 +179,7 @@ def test_safe_rollback_contender_state_preserved(state_path):
     Path(state_path).write_bytes(b"v3")
     os.chmod(state_path, 0o600)
     outcome = store.safe_rollback(b"v2")
-    assert outcome is CursorOutcome.CONTENDER_STATE_PRESERVED
+    assert outcome == CursorOutcome.CONTENDER_STATE_PRESERVED
     assert Path(state_path).read_bytes() == b"v3"
 
 
@@ -202,7 +202,7 @@ def test_safe_rollback_no_mutation_when_lock_contended(state_path):
     try:
         assert ready.wait(timeout=15), "child never acquired the lock"
         outcome = store.safe_rollback(b"v2")
-        assert outcome is CursorOutcome.NO_MUTATION_FAIL_CLOSED
+        assert outcome == CursorOutcome.NO_MUTATION_FAIL_CLOSED
         assert Path(state_path).read_bytes() == b"v2"
     finally:
         proc.terminate()
@@ -220,6 +220,6 @@ def test_safe_rollback_recovery_when_snapshot_fails(state_path, monkeypatch):
 
     monkeypatch.setattr(store, "snapshot_prestate", boom)
     outcome = store.safe_rollback(b"v2")
-    assert outcome is CursorOutcome.RECOVERY_REQUIRED_BACKUPS_RETAINED
+    assert outcome == CursorOutcome.RECOVERY_REQUIRED_BACKUPS_RETAINED
     # failed rollback leaves the written bytes in place for manual recovery
     assert Path(state_path).read_bytes() == b"v2"
