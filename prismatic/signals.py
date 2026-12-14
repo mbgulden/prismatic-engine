@@ -7,11 +7,21 @@ duplicating it (kills duplicate verdict emission). The store migration
 is additive: a new ``signals`` table; pre-existing tables are untouched.
 Synthetic rows carry ``synthetic=1`` and are excluded from production
 counts.
+
+Aggregated events (K04) reuse the same identity: the payload is the
+stable identity of the aggregate (for example source + reason + time
+window), while the mutable state lives outside the hashed payload --
+``count`` is a column incremented on every re-emission and
+``metadata_json`` carries first/last-seen bookkeeping. That keeps the
+dedupe key and ``payload_hash`` stable while the row still answers
+"how many, since when, most recently when".
 """
 
 from __future__ import annotations
 
+import json
 import sqlite3
+import threading
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -35,10 +45,18 @@ CREATE TABLE IF NOT EXISTS signals (
     payload_json TEXT NOT NULL DEFAULT '{}',
     payload_hash TEXT NOT NULL,
     synthetic INTEGER NOT NULL DEFAULT 0,
-    created_at INTEGER NOT NULL
+    created_at INTEGER NOT NULL,
+    count INTEGER NOT NULL DEFAULT 1,
+    metadata_json TEXT NOT NULL DEFAULT '{}'
 );
 CREATE UNIQUE INDEX IF NOT EXISTS uq_signals_dedupe_key ON signals(dedupe_key);
 """
+
+# Additive columns for stores created before aggregation existed.
+_ADDITIVE_COLUMNS = {
+    "count": "INTEGER NOT NULL DEFAULT 1",
+    "metadata_json": "TEXT NOT NULL DEFAULT '{}'",
+}
 
 
 @dataclass(frozen=True)
@@ -72,9 +90,45 @@ class SignalStore:
         self.path = Path(path).expanduser()
         if str(self.path) != ":memory:":
             self.path.parent.mkdir(parents=True, exist_ok=True)
-        self._db = sqlite3.connect(str(self.path))
+        self._lock = threading.Lock()
+        self._db = sqlite3.connect(
+            str(self.path), timeout=30.0, check_same_thread=False
+        )
+        self._db.execute("PRAGMA busy_timeout = 30000")
+        # Advisory store, not the audit ledger: WAL + NORMAL keeps
+        # per-event aggregate increments off the fsync path while
+        # still serializing writers across processes.
+        self._db.execute("PRAGMA journal_mode = WAL")
+        self._db.execute("PRAGMA synchronous = NORMAL")
         self._db.executescript(SCHEMA)
+        self._migrate_additive_columns()
         self._db.commit()
+
+    def _migrate_additive_columns(self) -> None:
+        existing = {row[1] for row in self._db.execute("PRAGMA table_info(signals)")}
+        for column, declaration in _ADDITIVE_COLUMNS.items():
+            if column not in existing:
+                self._db.execute(
+                    f"ALTER TABLE signals ADD COLUMN {column} {declaration}"
+                )
+
+    def _insert_params(self, event: SignalEvent, created_at: int) -> tuple[Any, ...]:
+        attr = event.attribution
+        return (
+            event.dedupe_key,
+            event.source,
+            event.type,
+            attr.task_id,
+            attr.run_id,
+            attr.profile,
+            attr.scope,
+            attr.subsystem,
+            event.seq,
+            canonical_json(event.payload),
+            payload_hash(event.payload),
+            1 if event.synthetic else 0,
+            created_at,
+        )
 
     def emit(self, event: SignalEvent, *, strict: bool = True) -> tuple[int, bool]:
         """Insert ``event``; return (row_id, created).
@@ -84,39 +138,107 @@ class SignalStore:
         task-scoped events — rejected loudly, never stored as SYSTEM.
         """
         event.attribution.validate(strict=strict)
-        attr = event.attribution
-        cursor = self._db.execute(
-            "INSERT INTO signals (dedupe_key, source, type, task_id, run_id,"
-            " profile, scope, subsystem, seq, payload_json, payload_hash,"
-            " synthetic, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)"
-            " ON CONFLICT(dedupe_key) DO NOTHING",
-            (
-                event.dedupe_key,
-                event.source,
-                event.type,
-                attr.task_id,
-                attr.run_id,
-                attr.profile,
-                attr.scope,
-                attr.subsystem,
-                event.seq,
-                canonical_json(event.payload),
-                payload_hash(event.payload),
-                1 if event.synthetic else 0,
-                int(time.time()),
-            ),
-        )
-        self._db.commit()
-        row = self._db.execute(
-            "SELECT id FROM signals WHERE dedupe_key = ?", (event.dedupe_key,)
-        ).fetchone()
-        return int(row[0]), cursor.rowcount == 1
+        with self._lock:
+            cursor = self._db.execute(
+                "INSERT INTO signals (dedupe_key, source, type, task_id, run_id,"
+                " profile, scope, subsystem, seq, payload_json, payload_hash,"
+                " synthetic, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)"
+                " ON CONFLICT(dedupe_key) DO NOTHING",
+                self._insert_params(event, int(time.time())),
+            )
+            self._db.commit()
+            row = self._db.execute(
+                "SELECT id FROM signals WHERE dedupe_key = ?",
+                (event.dedupe_key,),
+            ).fetchone()
+            return int(row[0]), cursor.rowcount == 1
+
+    def emit_aggregated(
+        self,
+        event: SignalEvent,
+        *,
+        strict: bool = True,
+        now: float | None = None,
+        metadata: dict[str, Any] | None = None,
+    ) -> tuple[int, int, bool]:
+        """Upsert ``event`` as an aggregate; return (row_id, count, created).
+
+        The first emission creates the row with ``count = 1``; every
+        re-emission of the same derived dedupe key increments ``count``
+        on that same row instead of adding a row. ``metadata`` is merged
+        into ``metadata_json`` on each emission, except ``first_*`` keys,
+        which keep their first-seen value. ``first_seen_at`` /
+        ``last_seen_at`` are maintained automatically. The identity
+        payload (and therefore the dedupe key and payload hash) never
+        changes after creation.
+
+        The read-modify-write runs under ``BEGIN IMMEDIATE`` so
+        concurrent processes sharing the store file serialize instead
+        of losing increments.
+        """
+        event.attribution.validate(strict=strict)
+        seen_at = int(now if now is not None else time.time())
+        incoming: dict[str, Any] = dict(metadata or {})
+        incoming.setdefault("first_seen_at", seen_at)
+        incoming["last_seen_at"] = seen_at
+        # Validate metadata through the canonicalizer before opening a
+        # transaction, so a bad value cannot leave a partial write.
+        canonical_json(incoming)
+        with self._lock:
+            self._db.execute("BEGIN IMMEDIATE")
+            try:
+                cursor = self._db.execute(
+                    "INSERT INTO signals (dedupe_key, source, type, task_id,"
+                    " run_id, profile, scope, subsystem, seq, payload_json,"
+                    " payload_hash, synthetic, created_at, count,"
+                    " metadata_json)"
+                    " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,1,?)"
+                    " ON CONFLICT(dedupe_key) DO NOTHING",
+                    (
+                        *self._insert_params(event, seen_at),
+                        canonical_json(incoming),
+                    ),
+                )
+                created = cursor.rowcount == 1
+                if not created:
+                    row = self._db.execute(
+                        "SELECT metadata_json FROM signals WHERE dedupe_key = ?",
+                        (event.dedupe_key,),
+                    ).fetchone()
+                    merged: dict[str, Any] = {}
+                    if row and row[0]:
+                        try:
+                            parsed = json.loads(row[0])
+                        except (TypeError, ValueError):
+                            parsed = {}
+                        if isinstance(parsed, dict):
+                            merged = parsed
+                    for key, value in incoming.items():
+                        if key.startswith("first_") and key in merged:
+                            continue
+                        merged[key] = value
+                    self._db.execute(
+                        "UPDATE signals SET count = count + 1,"
+                        " metadata_json = ? WHERE dedupe_key = ?",
+                        (canonical_json(merged), event.dedupe_key),
+                    )
+                row = self._db.execute(
+                    "SELECT id, count FROM signals WHERE dedupe_key = ?",
+                    (event.dedupe_key,),
+                ).fetchone()
+                self._db.commit()
+            except Exception:
+                self._db.rollback()
+                raise
+            return int(row[0]), int(row[1]), created
 
     def count(self, *, production_only: bool = True) -> int:
         sql = "SELECT COUNT(*) FROM signals"
         if production_only:
             sql += " WHERE synthetic = 0"
-        return int(self._db.execute(sql).fetchone()[0])
+        with self._lock:
+            return int(self._db.execute(sql).fetchone()[0])
 
     def close(self) -> None:
-        self._db.close()
+        with self._lock:
+            self._db.close()
