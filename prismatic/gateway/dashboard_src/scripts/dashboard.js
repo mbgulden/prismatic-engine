@@ -721,7 +721,7 @@
                 data = await res.json();
             } catch (error) {
                 console.error("loadTruthPanels error:", error);
-            truthSetText("truth-status-line", "Live data unavailable");
+                truthSetText("truth-status-line", "Live data unavailable");
                 return;
             }
             const p = (data && data.panels) || {};
@@ -797,21 +797,21 @@
             // Run receipts (proof-of-done)
             const runrcpt = p.run_receipts;
             if (truthNoData(runrcpt)) {
-            truthSetText("truth-run-receipts", "no data");
-            truthSetText("truth-runrcpt-detail", "");
-            truthSetDot("truth-runrcpt-dot", "nodata");
+                truthSetText("truth-run-receipts", "no data");
+                truthSetText("truth-runrcpt-detail", "");
+                truthSetDot("truth-runrcpt-dot", "nodata");
             } else {
-            const rlatest = runrcpt.latest || {};
-            const rdone = rlatest.done_gate_result === "done";
-            truthSetText("truth-run-receipts",
-                runrcpt.done_count + " done / " + runrcpt.not_done_count + " not done");
-            truthSetText("truth-runrcpt-detail",
-                "signed: " + runrcpt.signed_count + "/" + runrcpt.receipt_count +
-                "\nlatest: " + (rlatest.agent_name || "—") + " · " +
-                (rlatest.verification_status || "—") + " · " +
-                (rdone ? "DONE" : "NOT DONE"));
-            truthSetDot("truth-runrcpt-dot",
-                runrcpt.unsigned_count > 0 ? "warn" : (rdone ? "ok" : "warn"));
+                const rlatest = runrcpt.latest || {};
+                const rdone = rlatest.done_gate_result === "done";
+                truthSetText("truth-run-receipts",
+                    runrcpt.done_count + " done / " + runrcpt.not_done_count + " not done");
+                truthSetText("truth-runrcpt-detail",
+                    "signed: " + runrcpt.signed_count + "/" + runrcpt.receipt_count +
+                    "\nlatest: " + (rlatest.agent_name || "—") + " · " +
+                    (rlatest.verification_status || "—") + " · " +
+                    (rdone ? "DONE" : "NOT DONE"));
+                truthSetDot("truth-runrcpt-dot",
+                    runrcpt.unsigned_count > 0 ? "warn" : (rdone ? "ok" : "warn"));
             }
 
             truthSetText("truth-status-line", "Live · updated " + new Date().toLocaleTimeString());
