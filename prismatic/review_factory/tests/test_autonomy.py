@@ -255,6 +255,16 @@ def test_check_graduation_lazy_imports_trust(monkeypatch):
 
     stub.TrustLedger = StubLedger
     monkeypatch.setitem(sys.modules, "prismatic.review_factory.trust", stub)
+    # BR-33: sys.modules alone does not stub a `from package import name`
+    # once another suite file has imported the real module -- the parent
+    # package already carries the real module as an attribute and the
+    # from-import binds that attribute without consulting sys.modules.
+    # Patch the parent attribute too so the lazy import binds the stub
+    # regardless of suite order. (Function-level import: this module
+    # still never imports trust itself at module level.)
+    import prismatic.review_factory
+
+    monkeypatch.setattr(prismatic.review_factory, "trust", stub, raising=False)
     assert autonomy.check_graduation() == "stub-proposal"
 
 

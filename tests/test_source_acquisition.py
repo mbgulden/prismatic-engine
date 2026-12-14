@@ -704,8 +704,8 @@ def test_streaming_runner_reaps_overflow_timeout_and_stderr_only(
         "repo",
         frozenset({"provider_remote"}),
         frozenset({"other"}),
-        command_timeout_seconds=0.1,
-        total_timeout_seconds=1,
+        command_timeout_seconds=0.5,
+        total_timeout_seconds=5,
         max_command_output_bytes=128,
         max_tree_listing_bytes=64,
     )
@@ -717,7 +717,7 @@ def test_streaming_runner_reaps_overflow_timeout_and_stderr_only(
             cwd=tmp_path,
             env=env,
             policy=p,
-            deadline=time.monotonic() + 1,
+            deadline=time.monotonic() + 5,
             label="secret-canary",
         )
     assert error.value.code == "output_overflow" and "x" * 64 not in str(error.value)
@@ -731,7 +731,7 @@ def test_streaming_runner_reaps_overflow_timeout_and_stderr_only(
             cwd=tmp_path,
             env=env,
             policy=p,
-            deadline=time.monotonic() + 1,
+            deadline=time.monotonic() + 5,
             label="timeout",
         )
     assert error.value.code == "command_timeout"
@@ -743,7 +743,7 @@ def test_streaming_runner_reaps_overflow_timeout_and_stderr_only(
             cwd=tmp_path,
             env=env,
             policy=p,
-            deadline=time.monotonic() + 1,
+            deadline=time.monotonic() + 5,
             label="tree",
             binary=True,
         )

@@ -10,6 +10,7 @@ no mirror refresh.
 """
 
 import subprocess
+from pathlib import Path
 
 import pytest
 
@@ -68,11 +69,28 @@ class _RecordingHealthChecker:
 class _RecordingGatewayRedeployer:
     """Gateway redeployer double that records whether it was invoked."""
 
-    def __init__(self):
+    def __init__(self, root):
         self.calls = 0
+        pris = Path(root) / ".prismatic"
+        self.current_link = pris / "current"
+        self.venv_link = pris / "venv_current"
 
     def redeploy(self, pr_sha="", repo=None, dry_run=False, repo_config=None):
         self.calls += 1
+        # Flip fake live links naming pr_sha, like the real redeployer:
+        # the receiver's SHA verification reads them off disk.
+        pris = self.current_link.parent
+        live_rel = pris / "releases" / f"prismatic-engine-{pr_sha}"
+        live_venv = pris / "venvs" / f"prismatic-engine-{pr_sha}"
+        live_rel.mkdir(parents=True, exist_ok=True)
+        live_venv.mkdir(parents=True, exist_ok=True)
+        for link, target in (
+            (self.current_link, live_rel),
+            (self.venv_link, live_venv),
+        ):
+            if link.is_symlink() or link.exists():
+                link.unlink()
+            link.symlink_to(target)
         return GatewayDeployResult(
             success=True, skipped=True, reason="test-stub", pr_sha=pr_sha
         )
@@ -80,7 +98,7 @@ class _RecordingGatewayRedeployer:
 
 def _make_pipeline(env, runner_dry_run=False, mirror_repo=None):
     health = _RecordingHealthChecker()
-    gateway = _RecordingGatewayRedeployer()
+    gateway = _RecordingGatewayRedeployer(env["versions_dir"].parent / "gw-live")
     transitioner = LinearDeployTransitioner(
         dry_run=True,
         store=LinearTransitionsStore(db_path=env["transitions_db"]),
