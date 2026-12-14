@@ -291,7 +291,17 @@ def test_success_emits_no_gateway_alerts(gw_home, alert_log):
 
 
 class _StubGatewayRedeployer:
-    def __init__(self, success=True, skipped=True, reason="stub", rolled_back=False):
+    """Gateway double reporting the deployed SHA and flipping live links.
+
+    The receiver's SHA verification compares the bookkeeping/live links
+    against the SHA the redeployer reports, so the stub must report the
+    ``pr_sha`` it was asked to deploy (not a fixed placeholder) and flip
+    fake ``current``/``venv_current`` links naming it, like the real
+    redeployer. ``home`` roots the fake ``~/.prismatic`` tree.
+    """
+
+    def __init__(self, success=True, skipped=True, reason="stub",
+                 rolled_back=False, home=None):
         self._res = GatewayDeployResult(
             success=success,
             skipped=skipped,
@@ -299,8 +309,29 @@ class _StubGatewayRedeployer:
             pr_sha="t" * 40,
             rolled_back=rolled_back,
         )
+        self.current_link = None
+        self.venv_link = None
+        if home is not None:
+            pris = Path(home) / ".prismatic"
+            self.current_link = pris / "current"
+            self.venv_link = pris / "venv_current"
 
     def redeploy(self, pr_sha="", repo=None, dry_run=False, repo_config=None):
+        if pr_sha:
+            self._res.pr_sha = pr_sha
+            if self.current_link is not None:
+                pris = self.current_link.parent
+                live_rel = pris / "releases" / f"prismatic-engine-{pr_sha}"
+                live_venv = pris / "venvs" / f"prismatic-engine-{pr_sha}"
+                live_rel.mkdir(parents=True, exist_ok=True)
+                live_venv.mkdir(parents=True, exist_ok=True)
+                for link, target in (
+                    (self.current_link, live_rel),
+                    (self.venv_link, live_venv),
+                ):
+                    if link.is_symlink() or link.exists():
+                        link.unlink()
+                    link.symlink_to(target)
         return self._res
 
 
@@ -351,7 +382,7 @@ def _make_pipeline(tmp_path, gateway_redeployer):
 
 
 def test_process_deploy_success_emits_info(tmp_path, alert_log):
-    pipeline = _make_pipeline(tmp_path, _StubGatewayRedeployer())
+    pipeline = _make_pipeline(tmp_path, _StubGatewayRedeployer(home=tmp_path))
     record = pipeline.process_deploy(
         {"pr_sha": pipeline.test_head_sha, "pr_number": 7, "pr_title": "alert test"}
     )
@@ -369,7 +400,8 @@ def test_process_deploy_rollback_emits_critical(tmp_path, alert_log):
     pipeline = _make_pipeline(
         tmp_path,
         _StubGatewayRedeployer(
-            success=False, skipped=False, reason="boom", rolled_back=True
+            success=False, skipped=False, reason="boom", rolled_back=True,
+            home=tmp_path,
         ),
     )
     record = pipeline.process_deploy(
@@ -385,7 +417,7 @@ def test_process_deploy_rollback_emits_critical(tmp_path, alert_log):
 
 
 def test_dry_run_emits_nothing(tmp_path, alert_log):
-    pipeline = _make_pipeline(tmp_path, _StubGatewayRedeployer())
+    pipeline = _make_pipeline(tmp_path, _StubGatewayRedeployer(home=tmp_path))
     record = pipeline.process_deploy({"pr_sha": "f" * 40, "dry_run": True})
     assert record.success is True
     assert event_names(alert_log) == [], "dry-run must keep zero side effects"

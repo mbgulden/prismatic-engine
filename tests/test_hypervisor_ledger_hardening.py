@@ -204,14 +204,21 @@ def test_duplicate_event_id_fails_closed(ledger):
     assert len(ledger.list_events(limit=10)) == 1
 
 
-def test_default_db_path_has_no_hardcoded_home(monkeypatch):
-    """The default path must never point at another user's home directory."""
+def test_default_db_path_has_no_hardcoded_home(monkeypatch, tmp_path):
+    """The default path must never point at another user's home directory.
+
+    Pin HOME to a tmp dir: merely deleting HOME is not enough, because
+    os.path.expanduser("~") then falls back to the passwd entry -- which
+    legitimately is /home/ubuntu when the suite runs as the ubuntu user.
+    """
     monkeypatch.delenv("PRISMATIC_STATE_DIR", raising=False)
     monkeypatch.delenv("PRISMATIC_HOME", raising=False)
-    monkeypatch.delenv("HOME", raising=False)
+    monkeypatch.setenv("HOME", str(tmp_path))
     path = _get_default_ledger_db()
-    assert path.name == "hypervisor_ledger.db"
-    assert "ubuntu" not in str(path)
+    # Exact-path equality is the proof: no hardcoded home can produce it.
+    # (A substring check for the CI username would false-positive on
+    # /tmp/pytest-of-<user>/... tmp paths.)
+    assert path == tmp_path / ".prismatic" / "db" / "hypervisor_ledger.db"
 
 
 def test_default_db_path_honors_prismatic_state_dir(monkeypatch, tmp_path):

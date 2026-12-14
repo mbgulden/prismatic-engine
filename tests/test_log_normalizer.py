@@ -32,7 +32,28 @@ def test_dld_hash_is_upper_hex_64_chars() -> None:
     assert dld_hash.isupper()
 
 
-def test_verify_packet_file(tmp_path: Path) -> None:
+def test_verify_packet_file(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    # verify_packet_file replays via CleanRoomRunner, which runs a full
+    # clean-room verification (minutes, recursive suite). Stub that seam:
+    # this test covers packet parsing + result mapping, not clean-room.
+    from types import SimpleNamespace
+
+    import prismatic.quality.clean_room as clean_room
+
+    class _StubRunner:
+        def __init__(self, repo_root=None):
+            pass
+
+        def run_clean_room_verification(self, cleanup=True):
+            return SimpleNamespace(
+                raw_log="480 passed in 7.15s\n",
+                deterministic_log_sha256="AE473A0E9D07771D4CC50D6FBF946BFD51E7FF5BFA746C393A4CBD9EFA326E72",
+                status="PASS",
+                candidate_head="a" * 40,
+                candidate_tree="b" * 40,
+            )
+
+    monkeypatch.setattr(clean_room, "CleanRoomRunner", _StubRunner)
     # Create mock packet
     packet = {
         "TASK_ID": "GRO-4361",
