@@ -90,6 +90,26 @@ PROMOTION_FREEZE_DAYS = 7  # tier revocation freezes promotion for 7 days
 
 TRUST_LEDGER_MIRROR_NAME = "trust-ledger.jsonl"
 
+# Synthetic CLI smoke rows (artifact_id prefix) are quarantined: they stay
+# in the append-only store for audit, never deleted, but tier math,
+# streaks, rollback counts, and the promotion clock ignore them (K11).
+QUARANTINE_ARTIFACT_PREFIXES = ("cli-test",)
+
+
+def is_quarantined(event: Mapping[str, Any]) -> bool:
+    """True for synthetic rows excluded from all tier math (K11)."""
+    artifact = str(event.get("artifact_id") or "")
+    if artifact.startswith(QUARANTINE_ARTIFACT_PREFIXES):
+        return True
+    judgment = event.get("judgment") or {}
+    if not isinstance(judgment, Mapping):
+        return False
+    if judgment.get("synthetic"):
+        return True
+    # The 23 live cli-test pairs are t1_armed/t1_disarmed roundtrips
+    # recorded with approver "cli-test" and no artifact_id.
+    return str(judgment.get("approver") or "").startswith(QUARANTINE_ARTIFACT_PREFIXES)
+
 
 def _default_audit_dir() -> Path:
     """Resolve the audit dir: ``$PRISMATIC_AUDIT_DIR`` else ``~/.prismatic/audit``."""
@@ -556,8 +576,12 @@ class TrustLedger:
         agreed_pauses_trailing_30 = 0
         recent_pauses: list[bool] = []  # most recent 30 pause_resolved, oldest first
         freeze_until: Optional[datetime] = None
+        quarantined_count = 0
 
         for ev in self.events():
+            if is_quarantined(ev):
+                quarantined_count += 1
+                continue
             etype = ev["event_type"]
             ts = _parse_ts(ev["ts"])
             in_window = ts is not None and ts >= window_start
@@ -569,9 +593,19 @@ class TrustLedger:
                     current_tier = to_tier
             elif etype == "tier_revoked":
                 to_tier = judgment.get("to_tier", ev["tier_at_event"])
+                from_tier = judgment.get("from_tier", current_tier)
+                # Promotion-clock rule (K11): only a real demotion
+                # (from_tier > to_tier) freezes promotion. Rollback
+                # churn at autonomy_tier 0 revokes to 0 and must not
+                # re-freeze the clock.
+                demoted = (
+                    isinstance(from_tier, int)
+                    and isinstance(to_tier, int)
+                    and from_tier > to_tier
+                )
                 if to_tier in TIERS:
                     current_tier = to_tier
-                if ts is not None:
+                if demoted and ts is not None:
                     candidate = ts + timedelta(days=PROMOTION_FREEZE_DAYS)
                     if freeze_until is None or candidate > freeze_until:
                         freeze_until = candidate
@@ -600,6 +634,11 @@ class TrustLedger:
 
         return {
             "current_tier": current_tier,
+            # K11 naming: this is the earned-autonomy tier, distinct
+            # from a job's risk_tier. current_tier stays as the legacy
+            # alias for existing consumers.
+            "autonomy_tier": current_tier,
+            "quarantined_event_count": quarantined_count,
             "consecutive_clean_by_class": streaks,
             "rollback_count_30d": rollback_count_30d,
             "pause_precision": pause_precision,
@@ -676,6 +715,73 @@ class TrustLedger:
             "evidence": evidence,
             "requires_michael": True,
             "rationale": rationale,
+        }
+
+    # ── mirror reconciliation (K11) ───────────────────────────────
+
+    def reconcile_mirror(self) -> dict[str, Any]:
+        """Compare DB (authoritative) with the JSONL mirror, read-only.
+
+        Every delta is classified, never silently absorbed:
+        ``mirror_only`` / ``db_only`` event ids, ``duplicate_mirror``
+        ids, ``malformed_mirror_lines`` count, plus quarantine counts
+        on both sides. ``in_sync`` is True only with zero deltas.
+        """
+        db_events = self.events()
+        db_ids = [ev["event_id"] for ev in db_events]
+        mirror_ids: list[str] = []
+        malformed = 0
+        if self._mirror_path.exists():
+            for line in self._mirror_path.read_text(
+                encoding="utf-8", errors="replace"
+            ).splitlines():
+                if not line.strip():
+                    continue
+                try:
+                    row = json.loads(line)
+                    mirror_ids.append(str(row["event_id"]))
+                except (ValueError, KeyError, TypeError):
+                    malformed += 1
+        seen: set[str] = set()
+        duplicates: list[str] = []
+        for eid in mirror_ids:
+            if eid in seen and eid not in duplicates:
+                duplicates.append(eid)
+            seen.add(eid)
+        mirror_only = sorted(seen - set(db_ids))
+        db_only = sorted(set(db_ids) - seen)
+        return {
+            "db_count": len(db_ids),
+            "mirror_count": len(mirror_ids),
+            "mirror_only": mirror_only,
+            "db_only": db_only,
+            "duplicate_mirror": sorted(duplicates),
+            "malformed_mirror_lines": malformed,
+            "quarantined_db_count": sum(1 for ev in db_events if is_quarantined(ev)),
+            "in_sync": not (mirror_only or db_only or duplicates or malformed),
+        }
+
+    def rebuild_mirror(self) -> dict[str, Any]:
+        """Rewrite the mirror deterministically from the DB.
+
+        Backs up any existing mirror first (never deletes data);
+        output order is the ledger order, keys sorted, so two rebuilds
+        of the same DB are byte-identical.
+        """
+        backup = None
+        if self._mirror_path.exists():
+            stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+            backup_path = self._mirror_path.with_suffix(f".jsonl.bak-{stamp}")
+            backup_path.write_bytes(self._mirror_path.read_bytes())
+            backup = str(backup_path)
+        lines = [json.dumps(ev, sort_keys=True) for ev in self.events()]
+        self._mirror_path.write_text(
+            "\n".join(lines) + ("\n" if lines else ""), encoding="utf-8"
+        )
+        return {
+            "rebuilt_count": len(lines),
+            "backup": backup,
+            "reconcile": self.reconcile_mirror(),
         }
 
     # ── event-bus wiring ─────────────────────────────────────────────
