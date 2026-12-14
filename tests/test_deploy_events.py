@@ -117,18 +117,30 @@ def bridge_server(tmp_path, monkeypatch):
 
 
 class StubRunner:
-    def __init__(self, tmp_path):
+    """Mirrors AtomicDeployRunner: ``<prefix>-<sha12>`` version dir plus
+    the bookkeeping symlink swap the receiver's SHA verification reads.
+    The routed repo in this file is acme/widgets (prefix ``widgets``).
+    """
+
+    def __init__(self, tmp_path, release_prefix="widgets"):
         self.dry_run = False
-        self.release_symlink = tmp_path / "releases" / "prismatic-engine"
+        self.release_prefix = release_prefix
+        self.versions_dir = tmp_path / "versions"
+        self.release_symlink = tmp_path / "releases" / release_prefix
 
     def deploy(self, source_repo, pr_sha, branch="main"):
-        d = Path(source_repo) / "versions" / f"prismatic-engine-{pr_sha[:8]}"
+        d = self.versions_dir / f"{self.release_prefix}-{pr_sha[:12]}"
         d.mkdir(parents=True, exist_ok=True)
+        self.release_symlink.parent.mkdir(parents=True, exist_ok=True)
+        if self.release_symlink.is_symlink() or self.release_symlink.exists():
+            self.release_symlink.unlink()
+        self.release_symlink.symlink_to(d)
         return True, d, ""
 
 
 class StubHealth:
-    def check(self, version_dir=None, release_symlink=None, dry_run=False):
+    def check(self, version_dir=None, release_symlink=None, dry_run=False,
+              require_http=False):
         return {"passed": True, "checks": {}, "details": {}}
 
 
@@ -146,10 +158,40 @@ class StubStore:
 
 
 class StubRedeployer:
-    def __init__(self, result):
+    """Gateway double that flips fake live links naming the deployed SHA.
+
+    ``home`` roots a fake ``~/.prismatic``; on a successful redeploy the
+    ``current``/``venv_current`` links (suffixed per repo prefix, like
+    GatewayRedeployer) are flipped to ``<prefix>-<sha>`` so the
+    receiver's SHA verification reads a consistent pair off disk.
+    """
+
+    def __init__(self, result, home=None):
         self._result = result
+        self._pris = Path(home) / ".prismatic" if home is not None else None
+        self.current_link = None
+        self.venv_link = None
 
     def redeploy(self, pr_sha, repo, dry_run=False, repo_config=None):
+        if self._pris is not None and self._result.success:
+            prefix = (
+                repo_config.release_prefix if repo_config else "prismatic-engine"
+            )
+            sha = self._result.pr_sha or pr_sha
+            suffix = "" if prefix == "prismatic-engine" else f"-{prefix}"
+            self.current_link = self._pris / f"current{suffix}"
+            self.venv_link = self._pris / f"venv_current{suffix}"
+            live_rel = self._pris / "releases" / f"{prefix}-{sha}"
+            live_venv = self._pris / "venvs" / f"{prefix}-{sha}"
+            live_rel.mkdir(parents=True, exist_ok=True)
+            live_venv.mkdir(parents=True, exist_ok=True)
+            for link, target in (
+                (self.current_link, live_rel),
+                (self.venv_link, live_venv),
+            ):
+                if link.is_symlink() or link.exists():
+                    link.unlink()
+                link.symlink_to(target)
         return self._result
 
 
@@ -334,7 +376,7 @@ def test_pipeline_success_emits_started_then_succeeded(
 ):
     monkeypatch.setenv("PRISMATIC_ALERT_LOG", str(tmp_path / "alerts.log"))
     gw_res = GatewayDeployResult(success=True, pr_sha="b" * 40, reason="ok")
-    pipeline, repo_cfg = _local_pipeline(tmp_path, StubRedeployer(gw_res))
+    pipeline, repo_cfg = _local_pipeline(tmp_path, StubRedeployer(gw_res, home=tmp_path))
 
     record = pipeline.process_deploy(_payload(), repo_config=repo_cfg)
 
@@ -355,13 +397,13 @@ def test_pipeline_success_emits_started_then_succeeded(
     assert succeeded["payload"]["repo"] == "acme/widgets"
     assert succeeded["payload"]["success"] is True
     assert succeeded["payload"]["duration_ms"] >= 0
-    assert succeeded["payload"]["version_dir"] == "prismatic-engine-" + "b" * 8
+    assert succeeded["payload"]["version_dir"] == "widgets-" + "b" * 12
 
 
 def test_pipeline_dry_run_emits_nothing(tmp_path, monkeypatch, bridge_server):
     monkeypatch.setenv("PRISMATIC_ALERT_LOG", str(tmp_path / "alerts.log"))
     gw_res = GatewayDeployResult(success=True, pr_sha="b" * 40)
-    pipeline, repo_cfg = _local_pipeline(tmp_path, StubRedeployer(gw_res))
+    pipeline, repo_cfg = _local_pipeline(tmp_path, StubRedeployer(gw_res, home=tmp_path))
 
     record = pipeline.process_deploy(_payload(dry_run=True), repo_config=repo_cfg)
 

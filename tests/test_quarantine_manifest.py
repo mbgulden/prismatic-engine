@@ -75,6 +75,7 @@ def test_quarantined_ids_are_collected():
     for e in data["entries"]:
         node_id = e["id"]
         rel_path, _, test_name = node_id.partition("::")
+        test_name = test_name.rsplit("::", 1)[-1]
         path = REPO_ROOT / rel_path
         if not path.exists():
             stale.append(node_id)
