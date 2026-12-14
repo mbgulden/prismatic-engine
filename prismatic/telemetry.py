@@ -59,6 +59,7 @@ RETENTION_DEDUP_LOG = int(os.environ.get("PRISMATIC_RETENTION_DEDUP_LOG", "14"))
 RETENTION_DURABLE_EVENTS = int(
     os.environ.get("PRISMATIC_RETENTION_DURABLE_EVENTS", "30")
 )
+RETENTION_FILE_ACCESS = int(os.environ.get("PRISMATIC_RETENTION_FILE_ACCESS", "90"))
 
 
 class TelemetryCollector:
@@ -494,6 +495,48 @@ class TelemetryCollector:
         }
         self._push("pipeline_action", event)
 
+    def record_file_access(
+        self, event: dict[str, Any] | None, *, enabled: bool | None = None
+    ) -> bool:
+        """Push a file-access reason+hash event (K05, default-off).
+
+        Returns True when queued. Flag off (the default) or an unsafe
+        event (absolute path) queues nothing and returns False. The
+        reason is re-scanned here so a token-shaped value is redacted
+        before store even if the caller skipped the build-time scan.
+        Content is never accepted -- hashes only.
+        """
+        from prismatic.file_access import file_access_enabled, sanitize_reason
+
+        if event is None:
+            return False
+        if enabled is None:
+            enabled = file_access_enabled()
+        if not enabled:
+            return False
+        path = str(event.get("path", ""))
+        if not path or path.startswith("/") or ".." in path.split("/"):
+            return False
+        reason, redactions = sanitize_reason(str(event.get("reason", "")))
+        queued = {
+            "task_id": event.get("task_id", ""),
+            "run_id": event.get("run_id", ""),
+            "profile": event.get("profile", ""),
+            "op": event.get("op", ""),
+            "tool": event.get("tool", ""),
+            "path": path,
+            "path_sha256": event.get("path_sha256", ""),
+            "reason": reason,
+            "reason_redactions": redactions
+            + int(event.get("reason_redactions", 0) or 0),
+            "pre_hash": event.get("pre_hash"),
+            "post_hash": event.get("post_hash"),
+            "event_hash": event.get("event_hash", ""),
+            "created_at": datetime.now(timezone.utc).isoformat(),
+        }
+        self._push("file_access", queued)
+        return True
+
     def get_dashboard_data(self, hours: int = 24) -> dict[str, Any]:
         """Query recent telemetry for dashboard display.
 
@@ -852,6 +895,7 @@ class TelemetryCollector:
             "durable_events": ("timestamp", RETENTION_DURABLE_EVENTS),
             # GRO-3121: wakeup-empty cycle metric
             "telemetry_wakeup_empty": ("created_at", RETENTION_LOOP_EVENTS),
+            "telemetry_file_access": ("created_at", RETENTION_FILE_ACCESS),
         }
 
         try:
@@ -1161,6 +1205,30 @@ class TelemetryCollector:
                         ),
                     )
 
+                elif event_type == "file_access":
+                    conn.execute(
+                        """INSERT INTO telemetry_file_access
+                           (task_id, run_id, profile, op, tool, path,
+                            path_sha256, reason, reason_redactions,
+                            pre_hash, post_hash, event_hash, created_at)
+                           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                        (
+                            data.get("task_id", ""),
+                            data.get("run_id", ""),
+                            data.get("profile", ""),
+                            data.get("op", ""),
+                            data.get("tool", ""),
+                            data.get("path", ""),
+                            data.get("path_sha256", ""),
+                            data.get("reason", ""),
+                            data.get("reason_redactions", 0),
+                            data.get("pre_hash"),
+                            data.get("post_hash"),
+                            data.get("event_hash", ""),
+                            data.get("created_at", ""),
+                        ),
+                    )
+
                 conn.commit()
             except Exception:
                 pass  # Telemetry failures must never crash the dispatcher
@@ -1375,6 +1443,29 @@ class TelemetryCollector:
                     ON telemetry_wakeup_empty(agent, created_at);
                 CREATE INDEX IF NOT EXISTS idx_wakeup_empty_time
                     ON telemetry_wakeup_empty(created_at);
+
+                CREATE TABLE IF NOT EXISTS telemetry_file_access (
+                    id                INTEGER PRIMARY KEY AUTOINCREMENT,
+                    task_id           TEXT,
+                    run_id            TEXT,
+                    profile           TEXT,
+                    op                TEXT NOT NULL,
+                    tool              TEXT,
+                    path              TEXT NOT NULL,
+                    path_sha256       TEXT NOT NULL,
+                    reason            TEXT,
+                    reason_redactions INTEGER DEFAULT 0,
+                    pre_hash          TEXT,
+                    post_hash         TEXT,
+                    event_hash        TEXT,
+                    created_at        TEXT NOT NULL
+                );
+                CREATE INDEX IF NOT EXISTS idx_file_access_path_sha
+                    ON telemetry_file_access(path_sha256, created_at);
+                CREATE INDEX IF NOT EXISTS idx_file_access_run
+                    ON telemetry_file_access(run_id, created_at);
+                CREATE INDEX IF NOT EXISTS idx_file_access_post_hash
+                    ON telemetry_file_access(post_hash);
             """)
             # ── Phase 4.4 migration: add client_id/project_id to credit_ledger ──
             try:
