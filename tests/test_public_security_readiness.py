@@ -46,6 +46,17 @@ def test_secret_scan_includes_private_key_pem_files(tmp_path: Path) -> None:
     ]
 
 
+def test_secret_scan_ignores_virtualenv_dirs(tmp_path: Path) -> None:
+    audit = _load_audit_module()
+    venv = tmp_path / ".venv-ci" / "lib"
+    venv.mkdir(parents=True)
+    (venv / "pkg.py").write_text(
+        'token = "sk' + "-" + 'publicsecurityexamplevalue123456"\n',
+        encoding="utf-8",
+    )
+    assert audit.scan_for_raw_secrets(tmp_path) == []
+
+
 def test_cors_defaults_are_local_only_and_wildcard_is_rejected(monkeypatch) -> None:
     monkeypatch.delenv("PRISMATIC_CORS_ORIGINS", raising=False)
     defaults = server._configured_cors_origins()
