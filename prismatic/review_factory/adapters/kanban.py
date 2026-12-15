@@ -707,9 +707,16 @@ def _marker(kv: KanbanVerdict) -> str:
 
 
 def already_posted(task: KanbanTask, kv: KanbanVerdict) -> bool:
-    """True if a comment already carries this task's VERDICT marker."""
+    """True if a comment already carries this task's VERDICT marker.
+
+    Line-anchored: a marker quoted inside another comment (e.g. a review
+    noting the adapter's own post failed, t_d949398b) is not the receipt
+    comment and must not block posting the real one.
+    """
     marker = _marker(kv)
-    return any(marker in c for c in task.comments)
+    return any(
+        line.startswith(marker) for c in task.comments for line in c.splitlines()
+    )
 
 
 def post_comment(task_id: str, line: str) -> None:
