@@ -182,6 +182,11 @@ def test_harness_automatically_finalizes_without_status_poll(tmp_path: Path):
     assert record["verification_status"] == "pending"
     assert record["completed_at"] is not None
     assert (run_dir / "process-result.json").is_file()
+    # Slot release can lag the completed record write under load; poll
+    # within the same deadline instead of asserting instant removal
+    # (signal flake 2026-12-15, #687).
+    while slot_path.exists() and time.monotonic() < deadline:
+        time.sleep(0.1)
     assert not slot_path.exists()
     receipt = json.loads((run_dir / "launch-receipt.json").read_text())
     session_deadline = time.monotonic() + 2
