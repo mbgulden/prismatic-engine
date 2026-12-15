@@ -21,13 +21,16 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import os
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from prismatic.attribution import Attribution  # noqa: E402
-from prismatic.file_access import emit_file_access, file_access_enabled  # noqa: E402
+# NOTE: prismatic imports are deferred into main() after the enabled
+# check. The disabled-by-default path must stay stdlib-only so wiring
+# this script into a cron/subagent body is safe in a bare environment
+# (no installed prismatic dependencies) before the flag is turned on.
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -54,10 +57,17 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
 
-    enabled = True if args.enable else file_access_enabled()
+    # Same flag semantics as prismatic.file_access.file_access_enabled,
+    # inlined so the disabled path needs no prismatic imports.
+    enabled = args.enable or os.environ.get(
+        "PRISMATIC_FILE_ACCESS_EVENTS", ""
+    ).strip().lower() in {"1", "true", "yes", "on"}
     if not enabled:
         print("disabled (PRISMATIC_FILE_ACCESS_EVENTS off); no event emitted")
         return 0
+
+    from prismatic.attribution import Attribution
+    from prismatic.file_access import emit_file_access
 
     post_hash = None
     target = Path(args.path)
