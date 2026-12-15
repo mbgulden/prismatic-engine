@@ -8,10 +8,12 @@ from pathlib import Path
 
 from fastapi.testclient import TestClient
 
+from prismatic import pwp_integration
 from prismatic.gateway import server
 from prismatic.pwp_integration import (
     PWP_PLUGIN_ID,
     PWPIntegrationStore,
+    cli_status,
     contract_version,
     connect_pwp,
     disconnect_pwp,
@@ -53,6 +55,16 @@ def test_pwp_integration_status_contract(monkeypatch, tmp_path: Path) -> None:
     assert not [
         b for b in payload["production_blockers"] if b["severity"] == "blocking"
     ]
+
+
+def test_pwp_cli_status_timeout_is_blocker_not_crash(monkeypatch) -> None:
+    def _timeout(*args, **kwargs):
+        raise subprocess.TimeoutExpired(cmd=args[0], timeout=kwargs.get("timeout", 20))
+
+    monkeypatch.setattr(pwp_integration.subprocess, "run", _timeout)
+    status = cli_status()
+    assert status["ok"] is False
+    assert "probe failed" in status["error"]
 
 
 def test_pwp_connect_disconnect_state_is_durable(monkeypatch, tmp_path: Path) -> None:

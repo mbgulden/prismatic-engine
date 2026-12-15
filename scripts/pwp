@@ -11,21 +11,30 @@ if str(REPO_ROOT) in sys.path:
     sys.path.remove(str(REPO_ROOT))
 sys.path.insert(0, str(REPO_ROOT))
 
-from prismatic.shipped_plugins.pwp.oauth_credentials import main as credentials_main  # noqa: E402
-from prismatic.shipped_plugins.pwp.theme_diff import main as theme_diff_main  # noqa: E402
-from prismatic.shipped_plugins.pwp.theme_validator import main as theme_validate_main  # noqa: E402
-from prismatic.shipped_plugins.pwp.site_crawler import main as site_crawl_main  # noqa: E402
-
-
 def main(argv: list[str] | None = None) -> int:
+    # Branch imports stay lazy: cli_status() probes this shim with no args
+    # expecting the usage text, and importing the plugin modules (which pull
+    # in the full prismatic package) made that probe time out under load.
     args = list(sys.argv[1:] if argv is None else argv)
     if len(args) >= 1 and args[0] == "credentials":
+        from prismatic.shipped_plugins.pwp.oauth_credentials import (
+            main as credentials_main,
+        )
+
         return credentials_main(args[1:])
     if len(args) >= 2 and args[0] == "theme" and args[1] == "validate":
+        from prismatic.shipped_plugins.pwp.theme_validator import (
+            main as theme_validate_main,
+        )
+
         return theme_validate_main(args[2:])
     if len(args) >= 2 and args[0] == "theme" and args[1] in {"diff", "check-compat"}:
+        from prismatic.shipped_plugins.pwp.theme_diff import main as theme_diff_main
+
         return theme_diff_main(args[1:])
     if len(args) >= 2 and args[0] == "site" and args[1] == "crawl":
+        from prismatic.shipped_plugins.pwp.site_crawler import main as site_crawl_main
+
         return site_crawl_main(args[2:])
     if len(args) >= 1 and args[0] == "integration":
         from prismatic.pwp_integration import (

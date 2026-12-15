@@ -1,0 +1,10 @@
+name: hermes-plugin-file-access
+version: 0.1.0
+description: "File-access reason+hash events for kanban workers (K05 Phase 1): pre/post tool hooks on write_file/patch/read_file append one JSONL event per edit (op, relative path, reason, pre/post SHA-256, attribution). Content never logged. Default-off via PRISMATIC_FILE_ACCESS_EVENTS; fail-open, never blocks a tool call."
+author: mbgulden
+license: AGPL-3.0-only
+provides_hooks:
+  - pre_tool_call
+  - post_tool_call
+config_schema:
+  enabled: {type: bool, default: false, description: "Master switch is the PRISMATIC_FILE_ACCESS_EVENTS env flag (1/true/yes/on). Off = every hook is a no-op."}
