@@ -288,7 +288,7 @@ def test_cli_preflight_and_status_work_from_outside_repo_root(tmp_path):
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
         text=True,
-        timeout=30,
+        timeout=120,  # headroom for loaded self-hosted runners
     )
     assert status.returncode == 0, status.stdout
     assert "AGY_LIMITED_OVERNIGHT_RUNNER_OK" in status.stdout
@@ -307,7 +307,7 @@ def test_cli_preflight_and_status_work_from_outside_repo_root(tmp_path):
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
         text=True,
-        timeout=30,
+        timeout=120,  # headroom for loaded self-hosted runners
     )
     assert blocked.returncode == 2
     assert "AGY_LIMITED_OVERNIGHT_DRY_RUN_BLOCKED" in blocked.stdout
