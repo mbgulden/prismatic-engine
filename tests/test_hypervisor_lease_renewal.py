@@ -27,10 +27,11 @@ def _make_hypervisor(tmpdir, **kwargs):
 def test_long_transaction_keeps_lease_via_heartbeat():
     """A body running past its TTL still holds the lock at the end.
 
-    TTL is scaled to 3s (heartbeat every 1s): with a 0.6s TTL, a loaded
+    TTL is scaled to 10s (heartbeat every ~3.3s): with a 0.6s TTL, a loaded
     CI runner stalling the event loop >0.6s loses the lease even though
     the heartbeat logic is correct (signal flakes 2026-12-15 on main,
-    #686, #687). 3s keeps the same proof with stall tolerance.
+    #686, #687; even 3s lost under parallel signal+focused load).
+    10s keeps the same proof with stall tolerance.
     """
 
     async def _run():
@@ -38,9 +39,9 @@ def test_long_transaction_keeps_lease_via_heartbeat():
             hypervisor = _make_hypervisor(tmpdir)
             res = "swarm:heartbeat-doc"
             async with hypervisor.transaction(
-                resource=res, agent_id="bot_hb", ttl_seconds=3.0
+                resource=res, agent_id="bot_hb", ttl_seconds=10.0
             ):
-                await asyncio.sleep(6.5)  # >2x the TTL, several heartbeats
+                await asyncio.sleep(21.0)  # >2x the TTL, several heartbeats
                 # The lease must still be held: a rival X acquire fails.
                 ok, conflict, _ = hypervisor.lock_engine.acquire_lock(
                     lock_id="rival",
