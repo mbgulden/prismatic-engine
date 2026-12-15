@@ -629,6 +629,7 @@ class GuestHandle:
         self._override_reason: str | None = None
         self._start = time.monotonic()
         self._last_heartbeat = self._start
+        self._lease_event_recorded = asyncio.Event()
         self._supervise_task = asyncio.create_task(self._supervise())
         self._monitor_task = asyncio.create_task(self._lease_monitor())
 
@@ -771,6 +772,7 @@ class GuestHandle:
                 "idle_seconds": round(idle_seconds, 3),
             },
         )
+        self._lease_event_recorded.set()
         # The supervise task observes the kill and finalizes with the real
         # exit code (SIGKILL => -9 on POSIX). Wait for it briefly; only
         # finalize directly if the backend never reports back (adapter
@@ -807,6 +809,18 @@ class GuestHandle:
             # NOTE: _done is set only after the terminal ledger write below,
             # so wait()/terminate() never observe a result whose terminal
             # event is not yet in the ledger.
+        if reason == _REASON_LEASE_EXPIRED and not self._lease_event_recorded.is_set():
+            # The monitor records guest_lease_expired after the kill; the
+            # supervise task can reach finalize first. wait() must never
+            # observe a lease_expired result whose ledger event is missing
+            # (signal flake 2026-12-15, #687).
+            try:
+                await asyncio.wait_for(self._lease_event_recorded.wait(), timeout=5.0)
+            except asyncio.TimeoutError:
+                logger.warning(
+                    "guest %s lease_expired ledger event not recorded within 5s",
+                    self.guest_id,
+                )
         current = asyncio.current_task()
         for task in (self._monitor_task, self._supervise_task):
             if task is not None and task is not current:
