@@ -1,8 +1,9 @@
 # Provider-Neutral Receipt Validation & Attestation (GRO-4208 / GRO-4209 / PNV-4 / PNV-5)
 
 > **Status (pitch honesty, Dec 12, 2026): built and tested as a schema/validator
-> layer; not provider-neutral in production.** Only a GitHub provider adapter
-> exists in daily use, and there is no `BLOCKED` verdict yet (the verdict set is
+> layer; not provider-neutral in production.** No provider-neutral adapters are in production yet (the
+> GitHub
+> provider is the only one), and this validator has no `BLOCKED` verdict (the verdict set is
 > CLEAN / REPAIR / REJECT / ESCALATE). Public copy therefore says **GitHub +
 > local git only until the T5 gate** in the strengthening program plan (§3
 > item 8, §5 scoreboard): a provider interface with local/GitLab/Forgejo/GitHub
