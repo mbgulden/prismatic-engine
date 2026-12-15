@@ -274,19 +274,45 @@ class HypervisorLedger:
                 # read-modify-write of the chain tail is atomic even across
                 # processes sharing this DB file. A crash between INSERT and
                 # COMMIT rolls back: no partial or torn entries.
+                # busy_timeout alone is not enough under cross-process
+                # contention with synchronous=FULL: a waiter can still get
+                # SQLITE_BUSY ("database is locked") once its 30s budget is
+                # spent queued behind other writers (signal flake
+                # 2026-12-15, #687). Retry the whole transaction with
+                # backoff; a failed attempt rolled back, so no duplicate
+                # or torn entry can result.
                 conn.isolation_level = None
-                conn.execute("BEGIN IMMEDIATE;")
-                try:
-                    entry = self._insert_event(
-                        conn, task_id, producer, action, payload, payload_json, event_id
-                    )
-                    conn.execute("COMMIT;")
-                except Exception:
+                entry = None
+                for attempt in range(12):
                     try:
-                        conn.execute("ROLLBACK;")
-                    except sqlite3.Error as rb_err:
-                        logger.error("Ledger rollback failed: %s", rb_err)
-                    raise
+                        conn.execute("BEGIN IMMEDIATE;")
+                        try:
+                            entry = self._insert_event(
+                                conn,
+                                task_id,
+                                producer,
+                                action,
+                                payload,
+                                payload_json,
+                                event_id,
+                            )
+                            conn.execute("COMMIT;")
+                        except Exception:
+                            try:
+                                conn.execute("ROLLBACK;")
+                            except sqlite3.Error as rb_err:
+                                logger.error("Ledger rollback failed: %s", rb_err)
+                            raise
+                        break
+                    except sqlite3.OperationalError as exc:
+                        if "locked" not in str(exc).lower() and "busy" not in str(
+                            exc
+                        ).lower():
+                            raise
+                        if attempt == 11:
+                            raise
+                        time.sleep(min(0.1 * (2**attempt), 2.0))
+                assert entry is not None
 
                 # Auto-checkpoint outside the transaction: wal_checkpoint cannot
                 # run while a write transaction is active.
