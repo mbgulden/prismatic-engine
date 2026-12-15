@@ -389,6 +389,45 @@ ENGINE_HEALTH_CRONS: list[NativeCron] = [
         tags=["engine-health", "merge-receipts", "backfill"],
     ),
     NativeCron(
+        id="engine.kanban-receipt-backfill",
+        name="Engine health — Fleet completion receipt backfill",
+        schedule="45 5 * * *",
+        command=[
+            "python3",
+            "scripts/kanban_receipt_coverage.py",
+            "--emit-missing",
+            "--limit",
+            "500",
+        ],
+        cwd=".",
+        group="engine-health",
+        description=(
+            "Reconciliation backstop for the event-driven kanban verdict "
+            "route: emits the adapter receipt for any eligible fleet "
+            "completion (done, past grace) lacking a strict VERDICT "
+            "receipt. Covers dropped completed-events / listener "
+            "restarts (180 of 2001 completions, Dec 9-13, 2026). "
+            "Idempotent on the adapter marker; the 06:00 coverage "
+            "check verifies after."
+        ),
+        tags=["engine-health", "kanban-receipts", "backfill"],
+    ),
+    NativeCron(
+        id="engine.kanban-receipt-coverage",
+        name="Engine health — Fleet completion receipt coverage",
+        schedule="0 6 * * *",
+        command=["python3", "scripts/kanban_receipt_coverage.py"],
+        cwd=".",
+        group="engine-health",
+        description=(
+            "Read-only daily check that every eligible fleet completion "
+            "carries a strict VERDICT receipt (comment + verdict-store "
+            "row), with denominator and named exclusions. Exit 1 on "
+            "any gap so a broken route never reads as all-clear."
+        ),
+        tags=["engine-health", "kanban-receipts", "coverage", "read-only"],
+    ),
+    NativeCron(
         id="engine.doctor",
         name="Engine health — Weekly doctor",
         schedule="0 7 * * 1",
