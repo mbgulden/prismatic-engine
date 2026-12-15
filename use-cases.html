@@ -127,7 +127,7 @@ nav .container { display: flex; align-items: center; justify-content: space-betw
   cursor: pointer; transition: all 0.3s ease; text-decoration: none;
 }
 .nav-links a.nav-cta { color: var(--text-primary); }
-.nav-cta:hover, .nav-links a.nav-cta:hover { color: var(--text-primary); border-color: var(--border-active); box-shadow: 0 0 20px rgba(255,255,255,0.05); }
+.nav-cta:hover, .nav-links a.nav-cta:hover { color: var(--text-primary); border-color: var(--text-muted); box-shadow: 0 0 20px rgba(255,255,255,0.05); }
 
 /* HERO */
 .hero { padding: 6rem 0 4rem; text-align: center; position: relative; }
@@ -164,7 +164,7 @@ nav .container { display: flex; align-items: center; justify-content: space-betw
   border: 1px solid #6b6b73; transition: all 0.3s ease; cursor: pointer;
 }
 .btn-ghost:hover, .btn-ghost:focus-visible, .btn-ghost:active, .btn-ghost:visited { color: var(--text-primary); background: rgba(255,255,255,0.06); }
-.btn-ghost:hover { border-color: var(--border-active); transform: translateY(-1px); }
+.btn-ghost:hover { border-color: var(--text-muted); transform: translateY(-1px); }
 
 /* Prism Visual */
 .prism-visual {
@@ -685,7 +685,7 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
 /* MOBILE NAV TOGGLE */
 .nav-toggle { color: var(--text-primary); display: none; background: transparent; border: 1px solid #6b6b73; border-radius: 4px; width: 44px; height: 44px; padding: 0; cursor: pointer; align-items: center; justify-content: center; flex-direction: column; gap: 5px; }
 .nav-toggle span { display: block; width: 20px; height: 2px; background: var(--text-primary); border-radius: 2px; transition: transform 0.2s, opacity 0.2s; }
-.nav-toggle:hover { border-color: var(--border-active); }
+.nav-toggle:hover { border-color: var(--text-muted); }
 .nav-toggle:focus-visible, .nav-links a:focus-visible { outline: 2px solid #00b0ff; outline-offset: 2px; }
 .nav-toggle[aria-expanded="true"] span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
 .nav-toggle[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
