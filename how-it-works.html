@@ -655,7 +655,6 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
   .card-grid-2, .card-grid-3, .card-grid-4 { grid-template-columns: 1fr; }
   .how-pipeline { grid-template-columns: 1fr; gap: 1rem; }
   .pipeline-arrow { transform: rotate(90deg); padding: 0.5rem 0; text-align: center; animation: arrow-bounce-v 2s infinite ease-in-out; }
-  .nav-links { display: none; }
 }
 @keyframes arrow-bounce-v {
   0%, 100% { transform: translateY(0) rotate(90deg); }
@@ -672,6 +671,24 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
   .hero-actions .btn-primary, .hero-actions .btn-ghost { width: 100%; max-width: 320px; }
   .prism-visual { margin-top: 2rem; }
 }
+
+/* MOBILE NAV TOGGLE */
+.nav-toggle { display: none; background: transparent; border: 1px solid var(--border-steel); border-radius: 4px; width: 44px; height: 44px; padding: 0; cursor: pointer; align-items: center; justify-content: center; flex-direction: column; gap: 5px; }
+.nav-toggle span { display: block; width: 20px; height: 2px; background: var(--text-primary); border-radius: 2px; transition: transform 0.2s, opacity 0.2s; }
+.nav-toggle:hover { border-color: var(--border-active); }
+.nav-toggle:focus-visible, .nav-links a:focus-visible { outline: 2px solid var(--border-active); outline-offset: 2px; }
+.nav-toggle[aria-expanded="true"] span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.nav-toggle[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
+.nav-toggle[aria-expanded="true"] span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+@media (max-width: 1023px) {
+  .nav-toggle { display: inline-flex; }
+  .nav-links { display: none; position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; align-items: stretch; gap: 0; padding: 0.5rem 1.5rem 1rem; background: #0a0a0b; backdrop-filter: blur(12px); border-bottom: 1px solid var(--border-steel); }
+  .nav-links.open { display: flex; }
+  .nav-links a { padding: 0.85rem 0.25rem; font-size: 1rem; border-bottom: 1px solid var(--border-steel); }
+  .nav-links a:last-child { border-bottom: none; }
+  .nav-links .nav-cta { text-align: center; margin-top: 0.75rem; }
+}
+@media (prefers-reduced-motion: reduce) { .nav-toggle span { transition: none; } }
 </style>
 <style>
 .audience-line { color: var(--text-muted); font-size: 1.05rem; margin: 0 0 1rem; font-weight: 600; }
@@ -723,7 +740,8 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
       </svg>
       <span>PRISMATIC ENGINE</span>
     </a>
-    <div class="nav-links">
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Open menu"><span></span><span></span><span></span></button>
+    <div class="nav-links" id="nav-links">
       <a href="/how-it-works.html">How It Works</a>
       <a href="/changelog.html">Notes</a>
       <a href="/autonomy-tiers.html">Autonomy Tiers</a>
@@ -878,6 +896,9 @@ document.addEventListener('DOMContentLoaded', () => {
   initCopyCommands();
   initScrollReveal();
 });
+</script>
+<script>
+(function(){var t=document.querySelector('.nav-toggle'),l=document.getElementById('nav-links');if(!t||!l)return;function set(o){l.classList.toggle('open',o);t.setAttribute('aria-expanded',o?'true':'false');t.setAttribute('aria-label',o?'Close menu':'Open menu');}t.addEventListener('click',function(){set(!l.classList.contains('open'));});l.addEventListener('click',function(e){if(e.target.closest('a'))set(false);});document.addEventListener('keydown',function(e){if(e.key==='Escape'&&l.classList.contains('open')){set(false);t.focus();}});document.addEventListener('click',function(e){if(l.classList.contains('open')&&!e.target.closest('nav'))set(false);});})();
 </script>
 </body>
 </html>
