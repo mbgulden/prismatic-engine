@@ -163,9 +163,21 @@ class TrustLedger:
     ):
         self._db = db if db is not None else ReviewFactoryDB(db_path=db_path)
         self._db.ensure_tables()
-        self._audit_dir = (
-            Path(audit_dir) if audit_dir is not None else _default_audit_dir()
-        )
+        if audit_dir is not None:
+            self._audit_dir = Path(audit_dir)
+        elif os.environ.get("PRISMATIC_AUDIT_DIR"):
+            self._audit_dir = _default_audit_dir()
+        elif (
+            db is not None
+            or db_path is not None
+            or os.environ.get("PRISMATIC_AGY_COMPLETED_WORK_DB")
+        ):
+            # Custom/temp DB (tests, replay): mirror beside it, never the
+            # live audit dir. Dec 14 2026: CI temp-DB runs appended 547
+            # test rows to the live mirror in one day.
+            self._audit_dir = Path(self._db.db_path).parent / "audit"
+        else:
+            self._audit_dir = _default_audit_dir()
         self._audit_dir.mkdir(parents=True, exist_ok=True)
         self._mirror_path = self._audit_dir / TRUST_LEDGER_MIRROR_NAME
         self._now_fn = now_fn or (lambda: datetime.now(timezone.utc).isoformat())
