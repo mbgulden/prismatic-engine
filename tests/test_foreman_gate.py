@@ -8,6 +8,7 @@ shipped default-off policy changes nothing.
 
 import copy
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -263,7 +264,7 @@ def test_adapter_script_advisory_report_only(tmp_path):
         encoding="utf-8",
     )
     env = {
-        "PATH": "/usr/bin:/bin",
+        **os.environ,
         "HOME": str(tmp_path),
         "PRISMATIC_FOREMAN_GATE_SEED_FILE": str(tmp_path / "seed"),
         "PRISMATIC_AGENT_SIGNAL_STREAM_LOG": str(tmp_path / "signals.jsonl"),
