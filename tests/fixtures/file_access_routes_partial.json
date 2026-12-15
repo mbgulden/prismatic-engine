@@ -1,0 +1,8 @@
+[
+  {"id": "wired_route", "family": "fixture", "description": "probe file with marker",
+   "probe": "present.txt", "markers": ["EMITTER"], "gap": "n/a"},
+  {"id": "missing_route", "family": "fixture", "description": "probe file absent",
+   "probe": "absent.txt", "markers": ["EMITTER"], "gap": "artifact missing"},
+  {"id": "bypass_route", "family": "fixture", "description": "no probe by design",
+   "probe": null, "markers": [], "gap": "bypass, detected only"}
+]

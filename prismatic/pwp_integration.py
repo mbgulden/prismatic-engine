@@ -273,14 +273,23 @@ def cli_status() -> dict[str, Any]:
     script = repo_root() / "scripts" / "pwp"
     if not script.exists():
         return {"ok": False, "script": str(script), "error": "scripts/pwp missing"}
-    result = subprocess.run(
-        [sys.executable, str(script)],
-        cwd=repo_root(),
-        text=True,
-        capture_output=True,
-        timeout=20,
-        check=False,
-    )
+    try:
+        result = subprocess.run(
+            [sys.executable, str(script)],
+            cwd=repo_root(),
+            text=True,
+            capture_output=True,
+            timeout=20,
+            check=False,
+        )
+    except (subprocess.TimeoutExpired, OSError) as exc:
+        # A slow or unspawnable shim is a production blocker, not a crash:
+        # production_blockers() already reports ok=False as blocking.
+        return {
+            "ok": False,
+            "script": str(script),
+            "error": f"scripts/pwp probe failed: {exc}",
+        }
     output = (result.stdout + result.stderr).strip()
     return {
         "ok": result.returncode == 2
