@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-N55QJBGG0S"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-N55QJBGG0S');
+</script>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Why Prismatic Engine vs. Other Tools &mdash; Prismatic Engine</title>
+<meta name="description" content="Prismatic Engine compared with LangSmith, Langfuse, Phoenix, Helicone, Braintrust, Weave, guardrails, orchestration, CI, Sigstore, SLSA, lineage, data tests, and Sentry: where each is stronger, and how Prismatic works in tandem.">
+<link rel="canonical" href="https://prismaticengine.com/compare.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Prismatic Engine">
+<meta property="og:title" content="Compare — Prismatic Engine">
+<meta property="og:description" content="Most of these tools are complements, not competitors. Prismatic derives a fail-closed verdict from checks and signs the receipt.">
+<meta property="og:url" content="https://prismaticengine.com/compare.html">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Compare — Prismatic Engine">
+<meta name="twitter:description" content="Most of these tools are complements, not competitors. Prismatic derives a fail-closed verdict from checks and signs the receipt.">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"Organization","name":"Prismatic Engine","url":"https://prismaticengine.com/","logo":"https://prismaticengine.com/prismatic_logo.svg"},
+{"@type":"SoftwareApplication","name":"Prismatic Engine","url":"https://prismaticengine.com/compare.html","applicationCategory":"DeveloperApplication","operatingSystem":"Python 3.10+","description":"Auditable control plane for AI agents: verdicts derived from check evidence, Ed25519-signed run and merge receipts verifiable offline.","license":"https://www.gnu.org/licenses/agpl-3.0.html","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"WebPage","name":"Compare — Prismatic Engine","url":"https://prismaticengine.com/compare.html","description":"Fair comparison with observability, guardrail, orchestration, CI, supply-chain, data, and monitoring tools, with tandem use for each."},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://prismaticengine.com/"},{"@type":"ListItem","position":2,"name":"Compare","item":"https://prismaticengine.com/compare.html"}]}]}
+</script>
+<meta name="theme-color" content="#080809">
+<script>document.documentElement.classList.add('js');</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;700&family=Geist:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="prismatic_logo_icon.png?v=2">
+<style>
+:root {
+  --bg-obsidian: #080809;
+  --bg-chassis: #121217;
+  --bg-charcoal: #0e0e12;
+  --border-steel: #222226;
+  --border-active: #3A3A42;
+  --text-primary: #F5F5F7;
+  --text-muted: #8E8E93;
+  --white-beam: #FFFFFF;
+  --color-agy: #ff4545;
+  --color-jules: #ff9f1c;
+  --color-bolt: #ffcc00;
+  --color-hermes: #00e676;
+  --color-codex: #00b0ff;
+  --color-research: #d500f9;
+  --font-sans: 'Geist', 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: 'Geist Mono', 'JetBrains Mono', monospace;
+  --gradient-spectrum: linear-gradient(90deg, #E74C3C 0%, #F39C12 20%, #F1C40F 40%, #2ECC71 60%, #3498DB 80%, #9B59B6 100%);
+  --glass-bg: rgba(18, 18, 20, 0.65);
+  --glass-border: rgba(255, 255, 255, 0.05);
+  --glass-shadow: rgba(0, 0, 0, 0.4);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--bg-obsidian);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+/* Grid background */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: 
+    linear-gradient(var(--border-steel) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border-steel) 1px, transparent 1px);
+  background-size: 40px 40px;
+  opacity: 0.12;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.container { max-width: 1200px; margin: 0 auto; padding: 0 2rem; position: relative; z-index: 1; }
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-obsidian);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-steel);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--border-active);
+}
+
+/* NAV */
+nav {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(10,10,11,0.85);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border-steel);
+  padding: 1rem 0;
+}
+nav .container { display: flex; align-items: center; justify-content: space-between; }
+.nav-logo { display: flex; align-items: center; gap: 0.75rem; text-decoration: none; }
+.nav-logo svg { width: 28px; height: 28px; }
+.nav-logo span { font-family: var(--font-mono); font-weight: 700; font-size: 0.95rem; color: var(--text-primary); letter-spacing: 0.05em; }
+.nav-links { display: flex; gap: 2rem; align-items: center; }
+.nav-links a { color: var(--text-muted); text-decoration: none; font-size: 0.875rem; transition: color 0.2s; }
+.nav-links a:hover { color: var(--text-primary); }
+.nav-cta {
+  background: transparent; border: 1px solid var(--border-steel);
+  color: var(--text-primary); padding: 0.5rem 1.25rem; border-radius: 4px;
+  font-family: var(--font-sans); font-weight: 600; font-size: 0.875rem;
+  cursor: pointer; transition: all 0.3s ease; text-decoration: none;
+}
+.nav-cta:hover { border-color: var(--border-active); box-shadow: 0 0 20px rgba(255,255,255,0.05); }
+
+/* HERO */
+.hero { padding: 6rem 0 4rem; text-align: center; position: relative; }
+.hero-label {
+  font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.2em;
+  text-transform: uppercase; color: var(--text-muted); margin-bottom: 2rem;
+}
+.hero h1 {
+  font-family: var(--font-sans); font-weight: 800; font-size: clamp(2.5rem, 6vw, 4rem);
+  line-height: 1.1; margin-bottom: 1.5rem;
+  background: linear-gradient(180deg, #FFFFFF 0%, #A0A0A8 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.hero p {
+  font-size: 1.15rem; color: var(--text-muted); max-width: 640px; margin: 0 auto 2.5rem;
+  line-height: 1.7;
+}
+.hero-actions { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; margin-bottom: 4rem; }
+
+.btn-primary {
+  background: var(--text-primary); color: var(--bg-obsidian);
+  padding: 0.85rem 2rem; border-radius: 6px; font-weight: 700;
+  font-family: var(--font-sans); font-size: 0.95rem; text-decoration: none;
+  transition: all 0.3s ease; border: none; cursor: pointer;
+}
+.btn-primary:hover { transform: translateY(-1px); box-shadow: 0 8px 30px rgba(255,255,255,0.15); }
+
+.btn-ghost {
+  background: transparent; color: var(--text-primary);
+  padding: 0.85rem 2rem; border-radius: 6px; font-weight: 600;
+  font-family: var(--font-sans); font-size: 0.95rem; text-decoration: none;
+  border: 1px solid var(--border-steel); transition: all 0.3s ease; cursor: pointer;
+}
+.btn-ghost:hover { border-color: var(--border-active); transform: translateY(-1px); }
+
+/* Prism Visual */
+.prism-visual {
+  max-width: 800px; margin: 4rem auto 0;
+  position: relative;
+}
+.prism-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.prism-glass-glow {
+  animation: prism-glow-pulse 4s ease-in-out infinite;
+}
+@keyframes prism-glow-pulse {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 0.7; }
+}
+.prism-sparkle {
+  animation: sparkle-pulse 2s ease-in-out infinite;
+}
+@keyframes sparkle-pulse {
+  0%, 100% { r: 3px; opacity: 0.7; }
+  50% { r: 5px; opacity: 1; }
+}
+
+@keyframes flow-in {
+  0% { stroke-dashoffset: 600; }
+  100% { stroke-dashoffset: 0; }
+}
+@keyframes flow-out {
+  0% { stroke-dashoffset: 800; }
+  100% { stroke-dashoffset: 0; }
+}
+.beam-in {
+  stroke-dasharray: 150;
+  animation: flow-in 4s linear infinite;
+}
+.beam-out {
+  stroke-dasharray: 200;
+  animation: flow-out 5s linear infinite;
+}
+.a-beam { animation-delay: 0s; }
+.j-beam { animation-delay: 0.2s; }
+.b-beam { animation-delay: 0.4s; }
+.h-beam { animation-delay: 0.6s; }
+.c-beam { animation-delay: 0.8s; }
+.r-beam { animation-delay: 1.0s; }
+
+/* SECTIONS */
+section { padding: 5rem 0; }
+
+/* Industrial Chassis Cards */
+.agent-card, .market-card, .open-source, .status-dashboard, .pipeline-step {
+  border-radius: 4px !important;
+  position: relative;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.03), 0 10px 30px rgba(0,0,0,0.6);
+}
+.agent-card::before, .market-card::before {
+  content: '';
+  position: absolute;
+  top: 8px; left: 8px;
+  width: 3px; height: 3px;
+  background: #333;
+  border-radius: 50%;
+}
+.agent-card::after, .market-card::after {
+  content: '';
+  position: absolute;
+  top: 8px; right: 8px;
+  width: 3px; height: 3px;
+  background: #333;
+  border-radius: 50%;
+}
+.section-label {
+  font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.2em;
+  text-transform: uppercase; color: var(--text-muted); margin-bottom: 1rem;
+}
+.section-title {
+  font-family: var(--font-sans); font-weight: 600; font-size: 2.25rem;
+  line-height: 1.3; margin-bottom: 1.5rem;
+}
+.section-subtitle {
+  color: var(--text-muted); font-size: 1.1rem; max-width: 600px; line-height: 1.7;
+}
+
+/* What It Is */
+.what-grid {
+  display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 4rem; align-items: center;
+  margin-top: 3rem;
+}
+.card-grid { display: grid; gap: 1.5rem; margin-top: 3rem; }
+.card-grid-2 { grid-template-columns: repeat(2, 1fr); }
+.card-grid-3 { grid-template-columns: repeat(3, 1fr); }
+.card-grid-4 { grid-template-columns: repeat(4, 1fr); }
+
+.what-left h2 { font-size: 2.25rem; line-height: 1.3; margin-bottom: 1.5rem; }
+.what-left p { color: var(--text-muted); line-height: 1.7; font-size: 1.05rem; }
+
+/* Terminal Status UI */
+.terminal-ui {
+  background: var(--glass-bg);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 20px 40px var(--glass-shadow);
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  height: 320px;
+  text-align: left;
+}
+.terminal-header {
+  background: rgba(10, 10, 11, 0.5);
+  border-bottom: 1px solid var(--border-steel);
+  padding: 0.75rem 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.terminal-dots {
+  display: flex;
+  gap: 0.5rem;
+}
+.terminal-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.dot-red { background: #E74C3C; }
+.dot-yellow { background: #F1C40F; }
+.dot-green { background: #2ECC71; }
+.terminal-title {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  letter-spacing: 0.05em;
+}
+.terminal-status {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--color-hermes);
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.pulse-indicator {
+  width: 6px;
+  height: 6px;
+  background: var(--color-hermes);
+  border-radius: 50%;
+  box-shadow: 0 0 6px var(--color-hermes);
+  animation: terminal-pulse 2s infinite;
+}
+@keyframes terminal-pulse {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 1; }
+}
+.terminal-body {
+  padding: 1.25rem;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.terminal-sysinfo {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.5rem 1rem;
+  margin-bottom: 0.75rem;
+  color: var(--text-muted);
+}
+.sys-item {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.03);
+  padding-bottom: 0.2rem;
+}
+.sys-val {
+  color: var(--text-primary);
+}
+.terminal-divider {
+  height: 1px;
+  background: var(--border-steel);
+  margin-bottom: 0.75rem;
+}
+.terminal-logs {
+  flex-grow: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  color: var(--text-muted);
+  scroll-behavior: smooth;
+}
+.log-line {
+  line-height: 1.4;
+  white-space: pre-wrap;
+}
+.log-sys { color: var(--text-muted); opacity: 0.65; }
+.log-agy { color: var(--color-agy); }
+.log-jules { color: var(--color-jules); }
+.log-hermes { color: var(--color-hermes); }
+.log-codex { color: var(--color-codex); }
+.log-research { color: var(--color-research); }
+.briefing-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+.briefing-metric {
+  border: 1px solid var(--border-steel);
+  border-radius: 4px;
+  padding: 0.45rem;
+  color: var(--text-muted);
+  font-size: 0.65rem;
+  text-transform: uppercase;
+}
+.briefing-metric strong {
+  display: block;
+  color: var(--text-primary);
+  font-size: 1rem;
+  margin-top: 0.25rem;
+}
+.briefing-note {
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+.briefing-note strong { color: var(--color-hermes); }
+.log-cursor {
+  display: inline-block;
+  width: 6px;
+  height: 12px;
+  background: var(--text-primary);
+  margin-left: 2px;
+  animation: cursor-blink 0.8s infinite;
+  vertical-align: middle;
+}
+@keyframes cursor-blink {
+  0%, 100% { opacity: 0; }
+  50% { opacity: 1; }
+}
+
+/* Agent Spectrum */
+.spectrum-grid {
+  display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.75rem; margin-top: 3rem;
+}
+.agent-card {
+  background: var(--glass-bg);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--glass-border);
+  border-radius: 10px;
+  padding: 1.75rem 1rem;
+  text-align: center;
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 4px 20px var(--glass-shadow);
+}
+.agent-card-inner {
+  text-align: center;
+}
+.agent-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--border-active);
+}
+
+.agent-dot {
+  width: 10px; height: 10px; border-radius: 50%; margin: 0 auto 0.75rem;
+  background: #E8E8ED; box-shadow: 0 0 8px rgba(232,232,237,0.6);
+}
+.agent-dot.red { background: var(--color-agy); color: var(--color-agy); }
+.agent-dot.amber { background: var(--color-jules); color: var(--color-jules); }
+.agent-dot.gold { background: var(--color-bolt); color: var(--color-bolt); }
+.agent-dot.emerald { background: var(--color-hermes); color: var(--color-hermes); }
+.agent-dot.sapphire { background: var(--color-codex); color: var(--color-codex); }
+.agent-dot.amethyst { background: var(--color-research); color: var(--color-research); }
+
+.agent-name {
+  font-family: var(--font-mono); font-weight: 700; font-size: 0.9rem;
+  margin-bottom: 0.25rem;
+}
+.agent-role { font-size: 0.8rem; color: var(--text-muted); font-weight: 600; margin-bottom: 0.75rem; }
+.agent-details {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+  opacity: 0.65;
+  transition: opacity 0.3s;
+}
+.agent-card:hover .agent-details {
+  opacity: 1;
+  color: var(--text-primary);
+}
+
+/* How It Works & Pipeline */
+.pipeline-tabs {
+  display: flex;
+  justify-content: center;
+  gap: 0.75rem;
+  margin: 2.5rem 0 1.5rem;
+}
+.pipeline-tab {
+  background: var(--bg-charcoal);
+  border: 1px solid var(--border-steel);
+  color: var(--text-muted);
+  padding: 0.5rem 1.25rem;
+  border-radius: 20px;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+.pipeline-tab.active, .pipeline-tab:hover {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: var(--border-active);
+  color: var(--text-primary);
+}
+.pipeline-tab.active {
+  box-shadow: 0 0 15px rgba(255, 255, 255, 0.03);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.how-pipeline {
+  display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; gap: 0;
+  align-items: center;
+}
+.pipeline-step {
+  background: var(--glass-bg); border: 1px solid var(--glass-border);
+  border-radius: 10px; padding: 2rem 1.5rem; text-align: center;
+  box-shadow: 0 10px 25px var(--glass-shadow);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+.pipeline-step h3 { font-family: var(--font-mono); font-size: 0.85rem; margin-bottom: 0.75rem; letter-spacing: 0.05em; }
+.pipeline-step p { color: var(--text-muted); font-size: 0.9rem; line-height: 1.6; }
+.pipeline-arrow {
+  font-size: 1.5rem; color: var(--border-active); padding: 0 0.5rem;
+  animation: arrow-bounce 2s infinite ease-in-out;
+}
+@keyframes arrow-bounce {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(4px); }
+}
+
+.code-block-container {
+  background: rgba(0, 0, 0, 0.4);
+  border: 1px solid var(--border-steel);
+  border-radius: 6px;
+  overflow: hidden;
+  margin-top: 1rem;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+  text-align: left;
+}
+.code-block-header {
+  background: rgba(18, 18, 20, 0.6);
+  border-bottom: 1px solid var(--border-steel);
+  padding: 0.4rem 0.75rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+.code-block {
+  padding: 0.85rem 0.75rem;
+  font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted);
+  line-height: 1.6; overflow-x: auto;
+}
+.code-block .key { color: var(--color-codex); }
+.code-block .val { color: var(--color-hermes); }
+.code-block .comment { color: var(--border-active); }
+
+/* Bolt-on Marketplace */
+.market-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-top: 3rem; }
+.market-card {
+  background: var(--glass-bg); border: 1px solid var(--glass-border);
+  border-radius: 10px; padding: 2.5rem 1.75rem; position: relative;
+  display: flex; flex-direction: column; justify-content: space-between;
+  height: 100%; box-shadow: 0 10px 25px var(--glass-shadow);
+  transition: all 0.3s ease;
+}
+.market-card:hover { border-color: var(--border-active); transform: translateY(-4px); }
+.market-badge {
+  position: absolute; top: 1rem; right: 1.25rem;
+  font-family: var(--font-mono); font-size: 0.65rem; letter-spacing: 0.05em;
+  background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border-steel);
+  padding: 0.2rem 0.5rem; border-radius: 4px; color: var(--text-muted);
+}
+.market-card h3 { font-family: var(--font-mono); font-size: 0.95rem; margin: 0.5rem 0; letter-spacing: 0.02em; }
+.market-card p { color: var(--text-muted); font-size: 0.875rem; margin-bottom: 1.5rem; line-height: 1.6; }
+
+.market-cmd-wrapper {
+  position: relative; display: flex; align-items: center;
+  background: rgba(0,0,0,0.4); border: 1px solid var(--border-steel);
+  border-radius: 6px; overflow: hidden;
+}
+.market-cmd {
+  flex-grow: 1; border: none; background: transparent;
+  padding: 0.75rem 0.75rem; font-family: var(--font-mono); font-size: 0.75rem;
+  color: var(--color-bolt); user-select: all; text-align: left;
+}
+.copy-btn {
+  background: transparent; border: none; border-left: 1px solid var(--border-steel);
+  color: var(--text-muted); padding: 0.75rem; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.2s;
+}
+.copy-btn:hover { color: var(--color-bolt); background: rgba(241,196,15,0.05); }
+.copy-btn.copied { color: var(--color-hermes); background: rgba(46,204,113,0.05); }
+.hidden { display: none !important; }
+
+/* Open Source */
+.open-source {
+  background: var(--glass-bg); border: 1px solid var(--glass-border);
+  box-shadow: 0 15px 35px var(--glass-shadow);
+  backdrop-filter: blur(12px);
+  border-radius: 12px; padding: 4.5rem 3rem; text-align: center;
+}
+.open-source h2 { font-size: 2.25rem; margin-bottom: 1rem; }
+.open-source p { color: var(--text-muted); max-width: 600px; margin: 0 auto 2.5rem; line-height: 1.7; font-size: 1.05rem; }
+.os-buttons { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+
+/* Early Access Form */
+.form-success {
+  text-align: center; padding: 2.5rem 1.5rem;
+  border: 1px dashed var(--color-hermes); border-radius: 8px;
+  background: rgba(46, 204, 113, 0.02);
+}
+.success-icon {
+  width: 48px; height: 48px; background: var(--color-hermes);
+  color: var(--bg-obsidian); border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.5rem; font-weight: 700; margin: 0 auto 1.25rem;
+box-shadow: 0 0 30px rgba(213,0,249,0.2)
+}
+.form-success h3 { font-size: 1.25rem; margin-bottom: 0.5rem; }
+.form-success p { font-size: 0.9rem; color: var(--text-muted); line-height: 1.6; }
+.spinner { animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.fade-in { animation: fade-in-anim 0.5s ease forwards; }
+@keyframes fade-in-anim {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Scroll Reveal */
+/* Scroll Reveal: visible by default; animated only when JS is available */
+.scroll-reveal {
+  opacity: 1;
+  transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+html.js .scroll-reveal {
+  opacity: 0;
+  transform: translateY(20px);
+}
+html.js .scroll-reveal.revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+@media (prefers-reduced-motion: reduce) {
+  html.js .scroll-reveal { opacity: 1; transform: none; }
+  .scroll-reveal { transition: none; }
+}
+
+
+/* Accessibility: skip link + focus */
+.skip-link {
+  position: absolute; left: -9999px; top: 0; z-index: 9999;
+  background: #E8E8ED; color: #080809; font-weight: 700;
+  padding: 0.75rem 1.25rem; border-radius: 0 0 6px 0;
+  font-size: 0.9rem; text-decoration: none;
+}
+.skip-link:focus { left: 0; }
+:focus-visible { outline: 2px solid #E8E8ED; outline-offset: 3px; }
+
+/* Footer */
+footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; background: rgba(10,10,11,0.5); }
+.footer-grid { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 2rem; }
+.footer-brand { display: flex; align-items: center; gap: 0.75rem; }
+.footer-brand span { font-family: var(--font-mono); font-weight: 700; font-size: 0.9rem; }
+.footer-links { display: flex; gap: 2.5rem; flex-wrap: wrap; }
+.footer-links a { color: var(--text-muted); text-decoration: none; font-size: 0.85rem; transition: color 0.2s; }
+.footer-links a:hover { color: var(--text-primary); }
+.footer-bottom { margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--border-steel); color: var(--text-muted); font-size: 0.8rem; }
+
+/* RESPONSIVE */
+@media (max-width: 1023px) {
+  .spectrum-grid { grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+  .what-grid { grid-template-columns: 1fr; gap: 3rem; }
+  .card-grid-2, .card-grid-3, .card-grid-4 { grid-template-columns: 1fr; }
+  .how-pipeline { grid-template-columns: 1fr; gap: 1rem; }
+  .pipeline-arrow { transform: rotate(90deg); padding: 0.5rem 0; text-align: center; animation: arrow-bounce-v 2s infinite ease-in-out; }
+}
+@keyframes arrow-bounce-v {
+  0%, 100% { transform: translateY(0) rotate(90deg); }
+  50% { transform: translateY(4px) rotate(90deg); }
+}
+
+@media (max-width: 767px) {
+  .container { padding: 0 1.5rem; }
+  .hero { padding: 5rem 0 3rem; }
+  .spectrum-grid { grid-template-columns: repeat(2, 1fr); }
+  .market-grid { grid-template-columns: 1fr; gap: 2rem; }
+  .open-source { padding: 3rem 1.5rem; }
+  .hero-actions { flex-direction: column; align-items: center; gap: 0.75rem; }
+  .hero-actions .btn-primary, .hero-actions .btn-ghost { width: 100%; max-width: 320px; }
+  .prism-visual { margin-top: 2rem; }
+}
+
+/* MOBILE NAV TOGGLE */
+.nav-toggle { display: none; background: transparent; border: 1px solid var(--border-steel); border-radius: 4px; width: 44px; height: 44px; padding: 0; cursor: pointer; align-items: center; justify-content: center; flex-direction: column; gap: 5px; }
+.nav-toggle span { display: block; width: 20px; height: 2px; background: var(--text-primary); border-radius: 2px; transition: transform 0.2s, opacity 0.2s; }
+.nav-toggle:hover { border-color: var(--border-active); }
+.nav-toggle:focus-visible, .nav-links a:focus-visible { outline: 2px solid var(--border-active); outline-offset: 2px; }
+.nav-toggle[aria-expanded="true"] span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.nav-toggle[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
+.nav-toggle[aria-expanded="true"] span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+@media (max-width: 1023px) {
+  .nav-toggle { display: inline-flex; }
+  .nav-links { display: none; position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; align-items: stretch; gap: 0; padding: 0.5rem 1.5rem 1rem; background: #0a0a0b; backdrop-filter: blur(12px); border-bottom: 1px solid var(--border-steel); }
+  .nav-links.open { display: flex; }
+  .nav-links a { padding: 0.85rem 0.25rem; font-size: 1rem; border-bottom: 1px solid var(--border-steel); }
+  .nav-links a:last-child { border-bottom: none; }
+  .nav-links .nav-cta { text-align: center; margin-top: 0.75rem; }
+}
+@media (prefers-reduced-motion: reduce) { .nav-toggle span { transition: none; } }
+</style>
+<style>
+.audience-line { color: var(--text-muted); font-size: 1.05rem; margin: 0 0 1rem; font-weight: 600; }
+.badge-row { display: flex; gap: 0.6rem; justify-content: center; flex-wrap: wrap; margin-bottom: 3rem; }
+.page-hero { padding: 9rem 0 4rem; text-align: center; }
+.page-hero h1 { font-size: 3rem; font-weight: 800; line-height: 1.15; margin-bottom: 1.25rem; }
+.page-hero p { color: var(--text-muted); font-size: 1.15rem; max-width: 640px; margin: 0 auto; line-height: 1.7; }
+.rule-list { list-style: none; margin-top: 1.5rem; }
+.rule-list li { padding: 0.9rem 1.2rem; border: 1px solid var(--border-steel); border-radius: 6px; margin-bottom: 0.6rem; background: var(--bg-chassis); font-family: var(--font-mono); font-size: 0.95rem; }
+.flow-line { font-family: var(--font-mono); font-size: 0.9rem; color: var(--text-muted); line-height: 2; margin-top: 1.5rem; }
+.flow-line strong { color: var(--text-primary); }
+.note-box { border-left: 3px solid var(--border-active); padding: 1rem 1.25rem; margin-top: 1.5rem; color: var(--text-muted); background: var(--bg-charcoal); border-radius: 0 6px 6px 0; }
+</style>
+
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<nav>
+  <div class="container">
+    <a href="/" class="nav-logo">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="28" height="28" style="display:block;" aria-hidden="true">
+        <defs>
+          <linearGradient id="logo-prism-fill" x1="38" y1="18" x2="76" y2="62" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="rgba(255, 255, 255, 0.12)" />
+            <stop offset="100%" stop-color="rgba(255, 255, 255, 0.02)" />
+          </linearGradient>
+          <linearGradient id="logo-prism-stroke" x1="38" y1="18" x2="76" y2="62" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="rgba(255, 255, 255, 0.6)" />
+            <stop offset="40%" stop-color="rgba(100, 210, 255, 0.5)" />
+            <stop offset="100%" stop-color="rgba(255, 55, 95, 0.4)" />
+          </linearGradient>
+          <linearGradient id="logo-dispersion" x1="38" y1="35" x2="57" y2="51" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#ffffff" />
+            <stop offset="30%" stop-color="#ffffff" />
+            <stop offset="70%" stop-color="#ff3366" />
+            <stop offset="100%" stop-color="#ff9f0a" />
+          </linearGradient>
+          <linearGradient id="logo-output-beam" x1="57" y1="51" x2="85" y2="79" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#ff9f0a" />
+            <stop offset="30%" stop-color="#ff3366" />
+            <stop offset="70%" stop-color="#64d2ff" />
+            <stop offset="100%" stop-color="#5e5ce6" />
+          </linearGradient>
+        </defs>
+        <line x1="28" y1="16" x2="28" y2="84" stroke="#ffffff" stroke-width="8" stroke-linecap="round" />
+        <line x1="12" y1="35" x2="38" y2="35" stroke="#ffffff" stroke-width="6" stroke-linecap="round" />
+        <line x1="38" y1="35" x2="57" y2="51" stroke="url(#logo-dispersion)" stroke-width="3.5" stroke-linecap="round" />
+        <polygon points="38,18 76,40 38,62" fill="url(#logo-prism-fill)" stroke="url(#logo-prism-stroke)" stroke-width="4.5" stroke-linejoin="round" />
+        <line x1="57" y1="51" x2="85" y2="79" stroke="url(#logo-output-beam)" stroke-width="7" stroke-linecap="round" />
+      </svg>
+      <span>PRISMATIC ENGINE</span>
+    </a>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Open menu"><span></span><span></span><span></span></button>
+    <div class="nav-links" id="nav-links">
+      <a href="/how-it-works.html">How It Works</a>
+      <a href="/changelog.html">Notes</a>
+      <a href="/use-cases.html">Use Cases</a>
+      <a href="/compare.html">Compare</a>
+      <a href="/evidence.html">Evidence</a>
+      <a href="/autonomy-tiers.html">Autonomy Tiers</a>
+      <a href="/plugins-harnesses.html">Plugins &amp; Harnesses</a>
+      <a href="https://github.com/mbgulden/prismatic-engine" class="nav-cta">GitHub</a>
+    </div>
+  </div>
+</nav>
+<main id="main-content">
+<section class="page-hero"><div class="container">
+<div class="hero-label">Compare</div>
+<h1>Why Prismatic Engine vs. everything else</h1>
+<p>Short answer: most tools on this page are complements, not competitors. They answer what the agent did, how good it was, what it cost, whether the output was safe, or whether the workflow survived a crash. Prismatic Engine answers a narrower question: is there enough check evidence to accept this run or merge, and can anyone verify that verdict later without trusting the agent or the platform?</p>
+<p style="margin-top:1.5rem;">The verdict is derived from checks, never from the agent's claim. Empty evidence is <strong>BLOCKED</strong>, never a pass. Run and merge receipts are Ed25519-signed and verifiable offline; tampering fails. Those claims are <span class="market-badge" style="position:static;">LIVE</span>. The bounded-foreman gate is <span class="market-badge" style="position:static;">ADVISORY</span>. Provider adapters and Sigstore or public-key publishing are <span class="market-badge" style="position:static;">ROADMAP</span>. Full classification on the <a style="color:var(--text-primary);text-decoration:underline;" href="/evidence.html">Evidence</a> page.</p>
+<p style="margin-top:1rem;">Competitor descriptions below come from official documentation and pricing pages reviewed Dec 14, 2026. "Not stated" means the official pages reviewed do not describe that capability. It is a scope statement, not a claim about unreviewed enterprise features.</p>
+</div></section>
+<section class="scroll-reveal"><div class="container">
+<div class="section-label">Capability matrix</div><h2 class="section-title">Different layers, one gap</h2>
+<p class="section-subtitle">Read across: each category is strong somewhere Prismatic does not compete. The last four rows are the gap Prismatic exists to fill.</p>
+<div style="overflow-x:auto;margin-top:1.5rem;"><table style="border-collapse:collapse;min-width:760px;width:100%;"><tr><th style="padding:0.7rem 0.9rem;border:1px solid var(--border-steel);text-align:left;font-family:var(--font-mono);font-size:0.8rem;letter-spacing:0.05em;">Capability</th><th style="padding:0.7rem 0.9rem;border:1px solid var(--border-steel);text-align:left;font-family:var(--font-mono);font-size:0.8rem;letter-spacing:0.05em;">Prismatic Engine</th><th style="padding:0.7rem 0.9rem;border:1px solid var(--border-steel);text-align:left;font-family:var(--font-mono);font-size:0.8rem;letter-spacing:0.05em;">Observability and evals</th><th style="padding:0.7rem 0.9rem;border:1px solid var(--border-steel);text-align:left;font-family:var(--font-mono);font-size:0.8rem;letter-spacing:0.05em;">Guardrails</th><th style="padding:0.7rem 0.9rem;border:1px solid var(--border-steel);text-align:left;font-family:var(--font-mono);font-size:0.8rem;letter-spacing:0.05em;">Orchestration</th><th style="padding:0.7rem 0.9rem;border:1px solid var(--border-steel);text-align:left;font-family:var(--font-mono);font-size:0.8rem;letter-spacing:0.05em;">CI, supply chain, data, monitoring</th></tr><tr><td style="padding:0.7rem 0.9rem;border:1px solid var(--border-steel);vertical-align:top;font-size:0.9rem;">Trace what the agent did</td><td style="padding:0.7rem 0.9rem;border:1px solid var(--border-steel);vertical-align:top;font-size:0.9rem;">No. Prismatic is not a tracing UI</td><td style="padding:0.7rem 0.9rem;border:1px solid var(--border-steel);vertical-align:top;font-size:0.9rem;">Yes, core strength</td><td style="padding:0.7rem 0.9rem;border:1px solid var(--border-steel);vertical-align:top;font-size:0.9rem;">Partial: rails and flows</td><td style="padding:0.7rem 0.9rem;border:1px solid var(--border-steel);vertical-align:top;font-size:0.9rem;">Execution history / checkpoints</td><td style="padding:0.7rem 0.9rem;border:1px solid var(--border-steel);vertical-align:top;font-size:0.9rem;">Partial: CI logs, lineage, errors</td></tr><tr><td style="padding:0.7rem 0.9rem;border:1px solid var(--border-steel);vertical-align:top;font-size:0.9rem;">Evaluate quality with datasets and scorers</td><td style="padding:0.7rem 0.9rem;border:1px solid var(--border-steel);vertical-align:top;font-size:0.9rem;">No. Checks are caller-supplied evidence</td><td style="padding:0.7rem 0.9rem;border:1px solid var(--border-steel);vertical-align:top;font-size:0.9rem;">Yes, core strength</td><td style="padding:0.7rem 0.9rem;border:1px solid var(--border-steel);vertical-align:top;font-size:0.9rem;">Validators and safety rails</td><td style="padding:0.7rem 0.9rem;border:1px solid var(--border-steel);vertical-align:top;font-size:0.9rem;">Bench tools in some frameworks</td><td style="padding:0.7rem 0.9rem;border:1px solid var(--border-steel);vertical-align:top;font-size:0.9rem;">Data assertions: Great Expectations, dbt</td></tr><tr><td style="padding:0.7rem 0.9rem;border:1px solid var(--border-steel);vertical-align:top;font-size:0.9rem;">Block unsafe input, output, or tool calls live</td><td style="padding:0.7rem 0.9rem;border:1px solid var(--border-steel);vertical-align:top;font-size:0.9rem;">Advisory gate only; binding mode ROADMAP</td><td style="padding:0.7rem 0.9rem;border:1px solid var(--border-steel);vertical-align:top;font-size:0.9rem;">Some platforms; varies</td><td style="padding:0.7rem 0.9rem;border:1px solid var(--border-steel);vertical-align:top;font-size:0.9rem;">Yes, core strength</td><td style="padding:0.7rem 0.9rem;border:1px solid var(--border-steel);vertical-align:top;font-size:0.9rem;">Human-in-the-loop interrupts</td><td style="padding:0.7rem 0.9rem;border:1px solid var(--border-steel);vertical-align:top;font-size:0.9rem;">Branch protection gates merges</td></tr><tr><td style="padding:0.7rem 0.9rem;border:1px solid var(--border-steel);vertical-align:top;font-size:0.9rem;">Run the agent or workflow durably</td><td style="padding:0.7rem 0.9rem;border:1px solid var(--border-steel);vertical-align:top;font-size:0.9rem;">No. Not a runtime or workflow engine</td><td style="padding:0.7rem 0.9rem;border:1px solid var(--border-steel);vertical-align:top;font-size:0.9rem;">Deployment options vary</td><td style="padding:0.7rem 0.9rem;border:1px solid var(--border-steel);vertical-align:top;font-size:0.9rem;">No</td><td style="padding:0.7rem 0.9rem;border:1px solid var(--border-steel);vertical-align:top;font-size:0.9rem;">Yes, core strength</td><td style="padding:0.7rem 0.9rem;border:1px solid var(--border-steel);vertical-align:top;font-size:0.9rem;">CI executes jobs; Sentry monitors after</td></tr><tr><td style="padding:0.7rem 0.9rem;border:1px solid var(--border-steel);vertical-align:top;font-size:0.9rem;">Verdict derived from checks, never the agent claim</td><td style="padding:0.7rem 0.9rem;border:1px solid var(--border-steel);vertical-align:top;font-size:0.9rem;">Yes. LIVE</td><td style="padding:0.7rem 0.9rem;border:1px solid var(--border-steel);vertical-align:top;font-size:0.9rem;">Not stated in official pages reviewed</td><td style="padding:0.7rem 0.9rem;border:1px solid var(--border-steel);vertical-align:top;font-size:0.9rem;">Not stated for completion verdicts</td><td style="padding:0.7rem 0.9rem;border:1px solid var(--border-steel);vertical-align:top;font-size:0.9rem;">Manager or final message is still a claim</td><td style="padding:0.7rem 0.9rem;border:1px solid var(--border-steel);vertical-align:top;font-size:0.9rem;">Checks gate merges; no agent verdict derived</td></tr><tr><td style="padding:0.7rem 0.9rem;border:1px solid var(--border-steel);vertical-align:top;font-size:0.9rem;">Empty or incomplete evidence fails closed as BLOCKED</td><td style="padding:0.7rem 0.9rem;border:1px solid var(--border-steel);vertical-align:top;font-size:0.9rem;">Yes. LIVE</td><td style="padding:0.7rem 0.9rem;border:1px solid var(--border-steel);vertical-align:top;font-size:0.9rem;">Not stated in official pages reviewed</td><td style="padding:0.7rem 0.9rem;border:1px solid var(--border-steel);vertical-align:top;font-size:0.9rem;">Blocking is content-based, not evidence-based</td><td style="padding:0.7rem 0.9rem;border:1px solid var(--border-steel);vertical-align:top;font-size:0.9rem;">Missing output is your code's problem</td><td style="padding:0.7rem 0.9rem;border:1px solid var(--border-steel);vertical-align:top;font-size:0.9rem;">A skipped required GitHub check can satisfy protection</td></tr><tr><td style="padding:0.7rem 0.9rem;border:1px solid var(--border-steel);vertical-align:top;font-size:0.9rem;">Signed receipt, verifiable offline, tamper fails</td><td style="padding:0.7rem 0.9rem;border:1px solid var(--border-steel);vertical-align:top;font-size:0.9rem;">Yes. Ed25519, LIVE</td><td style="padding:0.7rem 0.9rem;border:1px solid var(--border-steel);vertical-align:top;font-size:0.9rem;">Not stated in official pages reviewed</td><td style="padding:0.7rem 0.9rem;border:1px solid var(--border-steel);vertical-align:top;font-size:0.9rem;">Not stated in official pages reviewed</td><td style="padding:0.7rem 0.9rem;border:1px solid var(--border-steel);vertical-align:top;font-size:0.9rem;">History and checkpoints are not signed proof</td><td style="padding:0.7rem 0.9rem;border:1px solid var(--border-steel);vertical-align:top;font-size:0.9rem;">Sigstore and in-toto sign artifacts and steps, not agent completion</td></tr><tr><td style="padding:0.7rem 0.9rem;border:1px solid var(--border-steel);vertical-align:top;font-size:0.9rem;">Placeholder attribution rejected; file reason plus hash</td><td style="padding:0.7rem 0.9rem;border:1px solid var(--border-steel);vertical-align:top;font-size:0.9rem;">Yes. Event primitive LIVE, fleet wiring ADVISORY</td><td style="padding:0.7rem 0.9rem;border:1px solid var(--border-steel);vertical-align:top;font-size:0.9rem;">Trace metadata is producer-supplied</td><td style="padding:0.7rem 0.9rem;border:1px solid var(--border-steel);vertical-align:top;font-size:0.9rem;">Not stated in official pages reviewed</td><td style="padding:0.7rem 0.9rem;border:1px solid var(--border-steel);vertical-align:top;font-size:0.9rem;">Not stated in official pages reviewed</td><td style="padding:0.7rem 0.9rem;border:1px solid var(--border-steel);vertical-align:top;font-size:0.9rem;">Lineage metadata is producer-supplied</td></tr></table></div>
+</div></section>
+<section class="scroll-reveal"><div class="container">
+<div class="section-label">Observability and evals</div><h2 class="section-title">Tracing and scoring platforms</h2>
+<p class="section-subtitle">These tools show what happened and how good it was. Their traces, datasets, and scores are excellent evidence inputs. None of the official pages reviewed describes a signed, offline-verifiable completion verdict that fails closed on empty evidence.</p></div></section>
+<section class="scroll-reveal"><div class="container">
+<div class="section-label">Compare</div><h2 class="section-title">Prismatic Engine vs. LangSmith</h2>
+<ul class="rule-list">
+<li><strong>What LangSmith does.</strong> Captures, debugs, evaluates, and monitors agent behaviour; traces record model and tool calls, with online and offline evals, datasets, annotation queues, Prompt Hub, and token and cost tracking.</li>
+<li><strong>Where it is stronger.</strong> Mature trace UI, datasets and evals, prompt management, and agent deployment. Prismatic has none of that and does not try to.</li>
+<li><strong>Used in tandem.</strong> LangSmith observes and evaluates the run. Prismatic derives the run or merge verdict from required checks and signs the receipt, referencing the trace as evidence.</li>
+<li><strong>Model.</strong> SaaS, self-hosted or hybrid as an Enterprise add-on. Developer free with 5k base traces a month; Plus $39 per seat a month; Enterprise custom. Sources: <a style="color:var(--text-primary);text-decoration:underline;" href="https://docs.langchain.com/langsmith/evaluation">official docs</a>; <a style="color:var(--text-primary);text-decoration:underline;" href="https://www.langchain.com/pricing">official pricing</a>.</li>
+</ul></div></section>
+<section class="scroll-reveal"><div class="container">
+<div class="section-label">Compare</div><h2 class="section-title">Prismatic Engine vs. Langfuse</h2>
+<ul class="rule-list">
+<li><strong>What Langfuse does.</strong> Open-source AI engineering platform for tracing, prompt management, evaluations, experiments, and analytics, in Cloud or self-hosted, with token and cost tracking.</li>
+<li><strong>Where it is stronger.</strong> MIT-licensed core you can self-host with core features unlimited, plus the full trace to dataset to eval to prompt loop and long retention.</li>
+<li><strong>Used in tandem.</strong> Langfuse is the observability and eval record. Prismatic consumes check and eval results as evidence and issues the signed, fail-closed verdict.</li>
+<li><strong>Model.</strong> MIT core, free self-host; Cloud Hobby free, Core $29 a month, Pro $199 a month, Enterprise $2,499 a month at review time. Sources: <a style="color:var(--text-primary);text-decoration:underline;" href="https://langfuse.com/">official docs</a>; <a style="color:var(--text-primary);text-decoration:underline;" href="https://langfuse.com/pricing">official pricing</a>.</li>
+</ul></div></section>
+<section class="scroll-reveal"><div class="container">
+<div class="section-label">Compare</div><h2 class="section-title">Prismatic Engine vs. Arize Phoenix</h2>
+<ul class="rule-list">
+<li><strong>What Arize Phoenix does.</strong> Self-hosted AI observability and evaluation on OpenTelemetry: tracing, LLM-as-judge and code evaluators, datasets, experiments, versioned prompts, and cost tracking. Arize AX is the separate managed platform.</li>
+<li><strong>Where it is stronger.</strong> Free self-hosted tracing and evals inside your own infrastructure, with no usage caps stated, and local-first debugging.</li>
+<li><strong>Used in tandem.</strong> Phoenix captures spans and evals. Prismatic sits at completion or merge, derives BLOCKED or pass from required checks, and signs a portable receipt.</li>
+<li><strong>Model.</strong> Phoenix is Elastic License 2.0, free to self-host; note ELv2 is not MIT or Apache. AX has free and paid SaaS tiers. Sources: <a style="color:var(--text-primary);text-decoration:underline;" href="https://arize.com/docs/phoenix/skill">official docs</a>; <a style="color:var(--text-primary);text-decoration:underline;" href="https://arize.com/docs/phoenix/self-hosting/license">license</a>.</li>
+</ul></div></section>
+<section class="scroll-reveal"><div class="container">
+<div class="section-label">Compare</div><h2 class="section-title">Prismatic Engine vs. Helicone</h2>
+<ul class="rule-list">
+<li><strong>What Helicone does.</strong> AI gateway plus LLM observability: routes and logs requests across providers with cost, latency, and error visibility, prompt versioning, caching, rate limits, and fallbacks.</li>
+<li><strong>Where it is stronger.</strong> Lowest-friction gateway adoption, provider routing and fallbacks, caching, and per-user or per-feature cost attribution.</li>
+<li><strong>Used in tandem.</strong> Helicone controls and logs model traffic and spend. Prismatic verifies task completion and merge evidence and signs the verdict. A gateway log proves a request happened, not that the work satisfied its checks.</li>
+<li><strong>Model.</strong> Open-source per its docs, SaaS and Enterprise on-prem offered. Hobby free; Team $799 a month plus usage at review time. Sources: <a style="color:var(--text-primary);text-decoration:underline;" href="https://docs.helicone.ai/getting-started/platform-overview">official docs</a>; <a style="color:var(--text-primary);text-decoration:underline;" href="https://www.helicone.ai/pricing">official pricing</a>.</li>
+</ul></div></section>
+<section class="scroll-reveal"><div class="container">
+<div class="section-label">Compare</div><h2 class="section-title">Prismatic Engine vs. Braintrust</h2>
+<ul class="rule-list">
+<li><strong>What Braintrust does.</strong> Hosted evaluation and observability: tracing, datasets, deterministic, LLM-judge, and human scorers, experiments, prompt iteration, production online scoring, and CI quality gates. It states plainly that it does no inline blocking; online scoring is asynchronous.</li>
+<li><strong>Where it is stronger.</strong> Eval-first workflow, scorer reuse from offline to online, experiment diffs, and human review.</li>
+<li><strong>Used in tandem.</strong> Braintrust scores quality and can gate CI on scores. Prismatic turns required check evidence into a fail-closed signed verdict that survives outside the platform.</li>
+<li><strong>Model.</strong> SaaS on all plans, Enterprise BYOC data plane. Starter free; Pro $249 a month at review time. Sources: <a style="color:var(--text-primary);text-decoration:underline;" href="https://www.braintrust.dev/product/evaluate">official docs</a>; <a style="color:var(--text-primary);text-decoration:underline;" href="https://www.braintrust.dev/pricing">official pricing</a>.</li>
+</ul></div></section>
+<section class="scroll-reveal"><div class="container">
+<div class="section-label">Compare</div><h2 class="section-title">Prismatic Engine vs. Weights &amp; Biases Weave</h2>
+<ul class="rule-list">
+<li><strong>What Weights &amp; Biases Weave does.</strong> Observability and evaluation for agents and LLM apps: OpenTelemetry agent tracing, function tracing with cost and latency, scorers, datasets, prompt versioning, production monitoring, and real-time guardrails that can block or modify responses when scorer thresholds are exceeded.</li>
+<li><strong>Where it is stronger.</strong> Unified ML experiment tracking plus LLM tracing and evals, with real-time scorer guardrails. Runtime blocking is something Prismatic's advisory gate does not claim.</li>
+<li><strong>Used in tandem.</strong> Weave observes, scores, and guards live behaviour. Prismatic independently adjudicates completion or merge from checks and signs portable evidence.</li>
+<li><strong>Model.</strong> SaaS through a CoreWeave Forge account, with usage-based Weave ingestion pricing on the official pricing page. Sources: <a style="color:var(--text-primary);text-decoration:underline;" href="https://docs.coreweave.com/products/wandb/weave/concepts/what-is-weave">official docs</a>; <a style="color:var(--text-primary);text-decoration:underline;" href="https://coreweave.com/forge-pricing">official pricing</a>.</li>
+</ul></div></section>
+<section class="scroll-reveal"><div class="container">
+<div class="section-label">Compare</div><h2 class="section-title">Prismatic Engine vs. OpenTelemetry GenAI conventions</h2>
+<ul class="rule-list">
+<li><strong>What OpenTelemetry GenAI conventions does.</strong> A standard contract for GenAI telemetry: span and attribute names for models, tokens, messages, and tool calls. OpenTelemetry generates, exports, and collects traces, metrics, and logs; it is explicitly not an observability backend itself.</li>
+<li><strong>Where it is stronger.</strong> Vendor-neutral telemetry vocabulary and ecosystem portability. Prismatic should not reinvent trace naming, and does not.</li>
+<li><strong>Used in tandem.</strong> Emit OpenTelemetry GenAI spans for model, tool, and agent activity. Prismatic consumes checks and evidence and issues the signed verdict receipt, optionally referencing trace and span IDs. A span records what instrumentation emitted; it does not prove the work is correct.</li>
+<li><strong>Model.</strong> Open source and vendor-agnostic; backend and storage costs are separate. Sources: <a style="color:var(--text-primary);text-decoration:underline;" href="https://opentelemetry.io/docs/what-is-opentelemetry/">official docs</a>; <a style="color:var(--text-primary);text-decoration:underline;" href="https://opentelemetry.io/blog/2026/agent-harness-genai-instrumentation/">GenAI instrumentation</a>.</li>
+</ul></div></section>
+<section class="scroll-reveal"><div class="container">
+<div class="section-label">Guardrails</div><h2 class="section-title">Content and interaction safety</h2>
+<p class="section-subtitle">Guardrails can block. Prismatic does not claim live content blocking: its bounded-foreman gate ships default-off and runs advisory, measuring agreement. The gap these tools leave is signed, check-derived completion proof after the run.</p></div></section>
+<section class="scroll-reveal"><div class="container">
+<div class="section-label">Compare</div><h2 class="section-title">Prismatic Engine vs. Guardrails AI</h2>
+<ul class="rule-list">
+<li><strong>What Guardrails AI does.</strong> Python framework whose Input and Output Guards detect, quantify, and mitigate specific risks through validators, and which helps generate structured data from LLMs. Its hub lists 65 validators as standalone packages.</li>
+<li><strong>Where it is stronger.</strong> A ready-made validator catalog for content risks such as PII, jailbreak, and toxic language, plus structured-output generation.</li>
+<li><strong>Used in tandem.</strong> Run Guardrails validators as checks feeding Prismatic. Prismatic derives the verdict and signs the receipt over validator results plus other evidence. A validator pass or fail on content is not a completion verdict.</li>
+<li><strong>Model.</strong> Open source, Apache-2.0. Hosted remote inferencing was discontinued in 2026 per the official repo; no SaaS price is quoted here. Sources: <a style="color:var(--text-primary);text-decoration:underline;" href="https://github.com/guardrails-ai/guardrails">official repo</a>.</li>
+</ul></div></section>
+<section class="scroll-reveal"><div class="container">
+<div class="section-label">Compare</div><h2 class="section-title">Prismatic Engine vs. NVIDIA NeMo Guardrails</h2>
+<ul class="rule-list">
+<li><strong>What NVIDIA NeMo Guardrails does.</strong> Programmable guardrails for LLM apps: block, alter, or validate unsafe, off-topic, or policy-violating inputs and responses at input, retrieval, dialog, execution, and output stages, with YAML config, Colang flows, custom actions, and agentic tool-call validation.</li>
+<li><strong>Where it is stronger.</strong> Dialog and topic control, multi-stage rails, safety-model integrations, PII masking, and a portable local-to-microservice config. Live blocking is its strength.</li>
+<li><strong>Used in tandem.</strong> NeMo rails guard the live interaction and tool boundary. Prismatic adjudicates completion after the run and signs the evidence, including rail outcomes.</li>
+<li><strong>Model.</strong> Library open source, Apache 2.0, plus a microservice container deployment. No price stated in official material reviewed. Sources: <a style="color:var(--text-primary);text-decoration:underline;" href="https://docs.nvidia.com/nemo/guardrails/v0.24.0/about-nemo-guardrails-library/overview">official docs</a>; <a style="color:var(--text-primary);text-decoration:underline;" href="https://github.com/NVIDIA-NeMo/Guardrails">official repo</a>.</li>
+</ul></div></section>
+<section class="scroll-reveal"><div class="container">
+<div class="section-label">Orchestration</div><h2 class="section-title">Runtimes that run the work</h2>
+<p class="section-subtitle">Prismatic is not an agent framework or a workflow engine. These tools run crews, graphs, and durable workflows. Their outputs, checkpoints, and histories are execution evidence; the completion claim still needs an independent verdict.</p></div></section>
+<section class="scroll-reveal"><div class="container">
+<div class="section-label">Compare</div><h2 class="section-title">Prismatic Engine vs. CrewAI</h2>
+<ul class="rule-list">
+<li><strong>What CrewAI does.</strong> Framework for collaborative agent crews: agents with roles and goals perform tasks, use tools, maintain memory, and delegate, in sequential or hierarchical processes where a manager coordinates and validates outcomes. AMP adds managed infrastructure, Studio, observability, and deployment.</li>
+<li><strong>Where it is stronger.</strong> Actually building and running multi-agent workflows, with role and task abstractions, Studio, deployment, and tracing.</li>
+<li><strong>Used in tandem.</strong> CrewAI runs the crew. Prismatic sits after kickoff, runs independent checks on outputs and files, and issues a BLOCKED or pass verdict receipt regardless of the crew's own success claim. Manager validation is still a claim from inside the system.</li>
+<li><strong>Model.</strong> Open-source Python framework, MIT. AMP Basic free with 50 workflow executions a month; Enterprise custom. Sources: <a style="color:var(--text-primary);text-decoration:underline;" href="https://docs.crewai.com/edge/en/concepts/crews">official docs</a>; <a style="color:var(--text-primary);text-decoration:underline;" href="https://crewai.com/pricing">official pricing</a>.</li>
+</ul></div></section>
+<section class="scroll-reveal"><div class="container">
+<div class="section-label">Compare</div><h2 class="section-title">Prismatic Engine vs. AutoGen</h2>
+<ul class="rule-list">
+<li><strong>What AutoGen does.</strong> Framework for multi-agent applications, with Core message passing, AgentChat prototyping, extensions, Studio, and Bench. Fair warning: the official repo states AutoGen is archived and no longer maintained, advises against production use, and points new users to Microsoft Agent Framework.</li>
+<li><strong>Where it is stronger.</strong> Historically, multi-agent conversation patterns and event-driven prototyping. That strength is weakened by archived status, and this page will not present it as a current recommended runtime.</li>
+<li><strong>Used in tandem.</strong> For existing AutoGen estates only: Prismatic verifies outputs externally, since agent and team completion messages are not completion proof. For new builds, follow the official guidance first.</li>
+<li><strong>Model.</strong> Open source, MIT code, archived. No pricing stated. Sources: <a style="color:var(--text-primary);text-decoration:underline;" href="https://github.com/microsoft/autogen/">official repo</a>.</li>
+</ul></div></section>
+<section class="scroll-reveal"><div class="container">
+<div class="section-label">Compare</div><h2 class="section-title">Prismatic Engine vs. LangGraph</h2>
+<ul class="rule-list">
+<li><strong>What LangGraph does.</strong> Low-level orchestration runtime for long-running, stateful agents: durable execution, streaming, human-in-the-loop interrupts, and checkpointing that saves graph state each step, with replay and time-travel from checkpoints.</li>
+<li><strong>Where it is stronger.</strong> Graph control flow, durable state, interrupts, streaming, and checkpoint recovery, with deployment through LangSmith.</li>
+<li><strong>Used in tandem.</strong> LangGraph runs and resumes the graph. A terminal Prismatic check, or an external gate, derives the verdict from tests, files, and evidence and signs the receipt; BLOCKED can route back through an interrupt instead of accepting the final message. A checkpoint proves state persisted, not that the work is correct.</li>
+<li><strong>Model.</strong> MIT-licensed open source, free to use. LangSmith is the separate proprietary service. Sources: <a style="color:var(--text-primary);text-decoration:underline;" href="https://docs.langchain.com/oss/javascript/langgraph/checkpointers">official docs</a>; <a style="color:var(--text-primary);text-decoration:underline;" href="https://docs.langchain.com/langsmith/faq">LangSmith FAQ</a>.</li>
+</ul></div></section>
+<section class="scroll-reveal"><div class="container">
+<div class="section-label">Compare</div><h2 class="section-title">Prismatic Engine vs. Temporal</h2>
+<ul class="rule-list">
+<li><strong>What Temporal does.</strong> Durable Execution platform: workflow state survives crashes and deploys, with automatic retries, timeouts, heartbeating, saga compensation, durable timers and schedules, and an Event History that replay uses to rebuild state. Agent loops call models and tools as Activities and resume after failure.</li>
+<li><strong>Where it is stronger.</strong> Production durable execution at scale across many languages, with history, visibility, and worker versioning. Prismatic is not a workflow engine and will not become one.</li>
+<li><strong>Used in tandem.</strong> Temporal guarantees the verification workflow itself runs to completion. Prismatic Activities run the checks, derive the verdict, and sign the receipt; Temporal stores and retries that process durably. Event History proves steps were recorded; whether a negative result blocks is, in Temporal's own framing, left to your code. That decision is Prismatic's whole job.</li>
+<li><strong>Model.</strong> Open-source self-hosted service plus Temporal Cloud. Cloud pay-as-you-go from $50 per million Actions at review time. Sources: <a style="color:var(--text-primary);text-decoration:underline;" href="https://docs.temporal.io/durable-execution">official docs</a>; <a style="color:var(--text-primary);text-decoration:underline;" href="https://temporal.io/pricing">official pricing</a>.</li>
+</ul></div></section>
+<section class="scroll-reveal"><div class="container">
+<div class="section-label">CI, supply chain, data, monitoring</div><h2 class="section-title">Proof-adjacent systems</h2>
+<p class="section-subtitle">These are the closest neighbours, and the easiest to confuse with Prismatic. Each proves something real. None derives an agent-completion verdict from checks and fails closed when the evidence is empty.</p></div></section>
+<section class="scroll-reveal"><div class="container">
+<div class="section-label">Compare</div><h2 class="section-title">Prismatic Engine vs. GitHub Actions and branch protection</h2>
+<ul class="rule-list">
+<li><strong>What GitHub Actions and branch protection does.</strong> CI and CD platform: YAML workflows on hosted or self-hosted runners, and branch protection requiring reviews, required status checks, conversation resolution, signed commits, or linear history before merge.</li>
+<li><strong>Where it is stronger.</strong> Mature hosted CI execution, the runner fleet, merge enforcement at the repo boundary, and the actions ecosystem. Prismatic does not run your builds.</li>
+<li><strong>Used in tandem.</strong> Run the real tests and builds in Actions and require them in branch protection. Prismatic derives its verdict from those check results, never the agent's claim, and signs the run or merge receipt. Two documented defaults matter here: a required check that is skipped can satisfy protection, and anyone with write permission can set a check state. Empty evidence deriving BLOCKED is the opposite default, on purpose.</li>
+<li><strong>Model.</strong> SaaS plus self-hosted runners. Actions minutes are included by plan, free for standard runners in public repos; dollar pricing is on GitHub's plans page. Sources: <a style="color:var(--text-primary);text-decoration:underline;" href="https://docs.github.com/en/actions/get-started/understand-github-actions">official docs</a>; <a style="color:var(--text-primary);text-decoration:underline;" href="https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches">branch protection</a>.</li>
+</ul></div></section>
+<section class="scroll-reveal"><div class="container">
+<div class="section-label">Compare</div><h2 class="section-title">Prismatic Engine vs. Sigstore</h2>
+<ul class="rule-list">
+<li><strong>What Sigstore does.</strong> Open-source signing and verification for software artifacts: Cosign, the Fulcio certificate authority binding short-lived certificates to an OIDC identity, and the Rekor append-only transparency log. Verification checks signature, identity, certificate chain, and log inclusion.</li>
+<li><strong>Where it is stronger.</strong> Identity-based signing without long-lived key management, a public transparency log, and a mature artifact and container ecosystem. Prismatic receipts today are Ed25519-signed and offline-verifiable, with no public witnessing.</li>
+<li><strong>Used in tandem.</strong> Sigstore proves an artifact was signed by an identity and not tampered with after signing. It does not decide whether an agent's work is complete; signing an incomplete artifact still produces a valid signature. Adding Sigstore witnessing to Prismatic receipts is ROADMAP, not live, and this page does not claim it.</li>
+<li><strong>Model.</strong> 100% open source and free to use, with a public-good service operated by the community. Sources: <a style="color:var(--text-primary);text-decoration:underline;" href="https://docs.sigstore.dev/">official docs</a>.</li>
+</ul></div></section>
+<section class="scroll-reveal"><div class="container">
+<div class="section-label">Compare</div><h2 class="section-title">Prismatic Engine vs. SLSA</h2>
+<ul class="rule-list">
+<li><strong>What SLSA does.</strong> A specification of incrementally adoptable supply-chain security levels, not a product. The build track runs from provenance showing how a package was built, to signed provenance from a hosted build platform, to a hardened build platform; a source track covers trust in how a revision was created.</li>
+<li><strong>Where it is stronger.</strong> Industry-consensus vocabulary and a graded maturity model for build and source integrity. Consumers can set policy by level.</li>
+<li><strong>Used in tandem.</strong> Use SLSA language for build and source provenance of shipped artifacts, and Prismatic for the agent-run verdict and receipt layer. A level claim still needs a platform and verifier to generate and check attestations. No SLSA level is claimed for Prismatic here.</li>
+<li><strong>Model.</strong> Specification and framework; implementation cost depends on the platform chosen. Sources: <a style="color:var(--text-primary);text-decoration:underline;" href="https://slsa.dev/spec/v1.1-rc2/levels">levels</a>; <a style="color:var(--text-primary);text-decoration:underline;" href="https://slsa.dev/blog/2025/11/announce-slsa-v1.2">v1.2 announcement</a>.</li>
+</ul></div></section>
+<section class="scroll-reveal"><div class="container">
+<div class="section-label">Compare</div><h2 class="section-title">Prismatic Engine vs. in-toto</h2>
+<ul class="rule-list">
+<li><strong>What in-toto does.</strong> Framework for supply-chain integrity: a signed layout lists steps and authorized functionaries, each step produces signed link metadata recording the command and related materials and products, and verification checks layout signature, expiry, link thresholds, authorized signers, and artifact rules.</li>
+<li><strong>Where it is stronger.</strong> A general, standardized layout and link attestation model for multi-step, multi-party supply chains, verifiable in isolation.</li>
+<li><strong>Used in tandem.</strong> Model a release pipeline as in-toto steps where that fits. Use Prismatic where the question is whether an agent run actually completed, based on checks, with a signed receipt. You author the layout and integrate verification yourself; Prismatic's empty-evidence BLOCKED semantics for agent tasks are not part of in-toto. Provider adapters that might bridge such systems are ROADMAP.</li>
+<li><strong>Model.</strong> Open-source framework and tooling; no SaaS price stated in official docs reviewed. Sources: <a style="color:var(--text-primary);text-decoration:underline;" href="https://in-toto.readthedocs.io/en/latest/command-line-tools/in-toto-verify.html">in-toto-verify</a>.</li>
+</ul></div></section>
+<section class="scroll-reveal"><div class="container">
+<div class="section-label">Compare</div><h2 class="section-title">Prismatic Engine vs. OpenLineage</h2>
+<ul class="rule-list">
+<li><strong>What OpenLineage does.</strong> Open framework and standard for data-lineage collection: metadata about datasets, jobs, and runs, captured from schedulers, warehouses, and SQL engines into a compatible backend, with the Marquez reference implementation.</li>
+<li><strong>Where it is stronger.</strong> Vendor-neutral lineage standard and ecosystem for data pipelines, with root-cause and impact analysis across datasets, jobs, and runs.</li>
+<li><strong>Used in tandem.</strong> OpenLineage answers what data flowed where. Prismatic answers whether an agent completion claim can be trusted, from checks, with signed evidence. If a job emits no events, lineage is absent rather than BLOCKED, and attribution is whatever producers send. A file-access reason-plus-hash event is not dataset lineage, and lineage is not completion proof.</li>
+<li><strong>Model.</strong> Open specification, reference implementation, and libraries; backend cost depends on deployment. Sources: <a style="color:var(--text-primary);text-decoration:underline;" href="https://openlineage.github.io/docs/">official docs</a>.</li>
+</ul></div></section>
+<section class="scroll-reveal"><div class="container">
+<div class="section-label">Compare</div><h2 class="section-title">Prismatic Engine vs. Great Expectations</h2>
+<ul class="rule-list">
+<li><strong>What Great Expectations does.</strong> Data validation and documentation: declarative Expectations, described as unit tests for your data, validated in suites over batches, with results and Data Docs rendered as human-readable HTML. Its docs state plainly that it is not a pipeline execution framework and not a data versioning tool.</li>
+<li><strong>Where it is stronger.</strong> Expressive, mature data-quality expectations, Data Docs, and broad data-source support.</li>
+<li><strong>Used in tandem.</strong> Use Great Expectations as one of the checks whose results Prismatic consumes. Prismatic then derives the verdict from check evidence including those results, BLOCKED if evidence is empty, and signs the receipt. It proves data properties; Prismatic proves the completion claim was checked. No expectation run does not equal BLOCKED unless the surrounding gate makes it so.</li>
+<li><strong>Model.</strong> GX Core open source, Apache 2.0, always free. GX Cloud was announced as no longer publicly available from June 1, 2026, so no cloud tiers are quoted here. Sources: <a style="color:var(--text-primary);text-decoration:underline;" href="https://docs.greatexpectations.io/docs/0.18/core/introduction/introduction/">official docs</a>; <a style="color:var(--text-primary);text-decoration:underline;" href="https://gxcloud.com/blog/an-update-from-great-expectations/">GX Cloud update</a>.</li>
+</ul></div></section>
+<section class="scroll-reveal"><div class="container">
+<div class="section-label">Compare</div><h2 class="section-title">Prismatic Engine vs. dbt tests</h2>
+<ul class="rule-list">
+<li><strong>What dbt tests does.</strong> Assertions about models and resources in a dbt project: singular SQL tests returning failing rows, and generic parameterized tests referenced in YAML, with built-ins such as unique and not_null. The platform adds scheduling, CI checks, lineage, and catalog on higher tiers.</li>
+<li><strong>Where it is stronger.</strong> Native analytics-engineering workflow: DAG-aware tests next to models and warehouse-native SQL assertions. Inside the warehouse, dbt is stronger.</li>
+<li><strong>Used in tandem.</strong> Run dbt tests as evidence-producing checks. Prismatic consumes the results, fails closed if evidence is missing, and signs the completion receipt. Passing dbt tests proves those assertions on that data, not that an agent completed a broader task.</li>
+<li><strong>Model.</strong> Hosted platform: Developer free, Starter $100 per user a month, Enterprise custom at review time. Sources: <a style="color:var(--text-primary);text-decoration:underline;" href="https://docs.getdbt.com/docs/build/data-tests">official docs</a>; <a style="color:var(--text-primary);text-decoration:underline;" href="https://www.getdbt.com/pricing">official pricing</a>.</li>
+</ul></div></section>
+<section class="scroll-reveal"><div class="container">
+<div class="section-label">Compare</div><h2 class="section-title">Prismatic Engine vs. Sentry</h2>
+<ul class="rule-list">
+<li><strong>What Sentry does.</strong> Application monitoring: error issues with stack traces and context, distributed tracing, session replay, logs, metrics, profiling, alerts, and cron and uptime monitors, with AI debugging on paid plans.</li>
+<li><strong>Where it is stronger.</strong> Production error and performance visibility, replay, tracing, alerting, and issue workflow after deploy. Prismatic sees none of that.</li>
+<li><strong>Used in tandem.</strong> Prismatic gates the claim of done before or at merge, from check evidence. Sentry watches what happens after deploy and surfaces regressions that become new checks. Absence of Sentry errors is not proof an agent task completed correctly, and completion proof is not monitoring.</li>
+<li><strong>Model.</strong> SaaS: Developer free, Team $29 a month, Business $89 a month, Enterprise custom at review time. Self-hosted source is publicly available under its own terms. Sources: <a style="color:var(--text-primary);text-decoration:underline;" href="https://docs.sentry.io/pricing/">official docs</a>; <a style="color:var(--text-primary);text-decoration:underline;" href="https://sentry.io/pricing/">official pricing</a>.</li>
+</ul></div></section>
+<section class="scroll-reveal"><div class="container">
+<div class="section-label">The summary</div><h2 class="section-title">Keep your stack. Add the verdict.</h2>
+<p class="section-subtitle">Trace and evaluate with your observability platform. Guard the interaction with your guardrails. Run the work on your runtime or workflow engine. Build and gate merges in CI. Sign artifacts with Sigstore, describe provenance with SLSA and in-toto, trace data with OpenLineage, assert data with Great Expectations and dbt, and watch production with Sentry. Then derive the completion verdict from checks, fail closed on empty evidence, and sign the receipt with Prismatic, so the claim of done never has to be taken on trust.</p>
+<div class="hero-actions" style="justify-content:center;margin-top:2rem;">
+<a href="/evidence.html" class="btn-primary">See the evidence</a>
+<a href="/use-cases.html" class="btn-ghost">Read the use cases</a>
+</div></div></section>
+</main>
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="24" height="24" style="display:block;opacity:0.6;" aria-hidden="true"> style="display:block;">
+        <defs>
+          <linearGradient id="logo-prism-fill" x1="38" y1="18" x2="76" y2="62" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="rgba(255, 255, 255, 0.12)" />
+            <stop offset="100%" stop-color="rgba(255, 255, 255, 0.02)" />
+          </linearGradient>
+          <linearGradient id="logo-prism-stroke" x1="38" y1="18" x2="76" y2="62" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="rgba(255, 255, 255, 0.6)" />
+            <stop offset="40%" stop-color="rgba(100, 210, 255, 0.5)" />
+            <stop offset="100%" stop-color="rgba(255, 55, 95, 0.4)" />
+          </linearGradient>
+          <linearGradient id="logo-dispersion" x1="38" y1="35" x2="57" y2="51" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#ffffff" />
+            <stop offset="30%" stop-color="#ffffff" />
+            <stop offset="70%" stop-color="#ff3366" />
+            <stop offset="100%" stop-color="#ff9f0a" />
+          </linearGradient>
+          <linearGradient id="logo-output-beam" x1="57" y1="51" x2="85" y2="79" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#ff9f0a" />
+            <stop offset="30%" stop-color="#ff3366" />
+            <stop offset="70%" stop-color="#64d2ff" />
+            <stop offset="100%" stop-color="#5e5ce6" />
+          </linearGradient>
+        </defs>
+        <line x1="28" y1="16" x2="28" y2="84" stroke="#ffffff" stroke-width="8" stroke-linecap="round" />
+        <line x1="12" y1="35" x2="38" y2="35" stroke="#ffffff" stroke-width="6" stroke-linecap="round" />
+        <line x1="38" y1="35" x2="57" y2="51" stroke="url(#logo-dispersion)" stroke-width="3.5" stroke-linecap="round" />
+        <polygon points="38,18 76,40 38,62" fill="url(#logo-prism-fill)" stroke="url(#logo-prism-stroke)" stroke-width="4.5" stroke-linejoin="round" />
+        <line x1="57" y1="51" x2="85" y2="79" stroke="url(#logo-output-beam)" stroke-width="7" stroke-linecap="round" />
+      </svg>
+        <span>Prismatic Engine</span>
+      </div>
+      <div class="footer-links">
+        <a href="/compare.html">Compare</a>
+        <a href="/use-cases.html">Use Cases</a>
+        <a href="/evidence.html">Evidence</a>
+        <a href="https://github.com/mbgulden/prismatic-engine">GitHub</a>
+        <a href="https://www.gnu.org/licenses/agpl-3.0.en.html">License</a>
+        <a href="mailto:michael@prismaticengine.com">Contact</a>
+      </div>
+    </div>
+    <div class="footer-bottom">&copy; 2026 Prismatic Engine. Don&rsquo;t trust. Verify.</div>
+  </div>
+</footer>
+<script>
+function initCopyCommands() {
+  const copyButtons = document.querySelectorAll('.copy-btn');
+  copyButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const cmd = btn.getAttribute('data-cmd');
+      if (cmd) {
+        navigator.clipboard.writeText(cmd).then(() => {
+          const copyIcon = btn.querySelector('.copy-icon');
+          const checkIcon = btn.querySelector('.check-icon');
+          copyIcon.classList.add('hidden');
+          checkIcon.classList.remove('hidden');
+          btn.classList.add('copied');
+          setTimeout(() => {
+            copyIcon.classList.remove('hidden');
+            checkIcon.classList.add('hidden');
+            btn.classList.remove('copied');
+          }, 2000);
+        });
+      }
+    });
+  });
+}
+function initScrollReveal() {
+  const revealElements = document.querySelectorAll('.scroll-reveal');
+  const observer = new IntersectionObserver((entries, obs) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('revealed');
+        obs.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+  revealElements.forEach(el => observer.observe(el));
+}
+document.addEventListener('DOMContentLoaded', () => {
+  initCopyCommands();
+  initScrollReveal();
+});
+</script>
+<script>
+(function(){var t=document.querySelector('.nav-toggle'),l=document.getElementById('nav-links');if(!t||!l)return;function set(o){l.classList.toggle('open',o);t.setAttribute('aria-expanded',o?'true':'false');t.setAttribute('aria-label',o?'Close menu':'Open menu');}t.addEventListener('click',function(){set(!l.classList.contains('open'));});l.addEventListener('click',function(e){if(e.target.closest('a'))set(false);});document.addEventListener('keydown',function(e){if(e.key==='Escape'&&l.classList.contains('open')){set(false);t.focus();}});document.addEventListener('click',function(e){if(l.classList.contains('open')&&!e.target.closest('nav'))set(false);});})();
+</script>
+</body>
+</html>
