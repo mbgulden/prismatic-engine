@@ -755,8 +755,12 @@ def run(task_id: str, *, post: bool = True) -> int:
         else:
             try:
                 post_comment(task_id, line)
-            except Exception as exc:  # noqa: BLE001 — report, don't crash the run
-                print(f"warning: failed to post comment: {exc}", file=sys.stderr)
+            except Exception as exc:  # noqa: BLE001
+                # Nonzero so callers retry/report: exit 0 here read as
+                # success to the event listener while no receipt comment
+                # existed (Dec 9-13, 2026 coverage gap).
+                print(f"error: failed to post comment: {exc}", file=sys.stderr)
+                return 1
     return 0
 
 
