@@ -54,6 +54,7 @@ jobs:
         run: |
           python -m ruff check \
             prismatic/__init__.py \
+            prismatic/foreman_gate.py \
             prismatic/review_factory/ \
             scripts/ci_queue_janitor.py \
             scripts/release_check.py \
@@ -67,9 +68,12 @@ jobs:
             tests/test_pr_contract_lint.py \
             tests/test_public_security_readiness.py \
             tests/test_dashboard_ux_hardening.py \
+            tests/test_foreman_gate.py \
+            scripts/foreman_gate_advisory.py \
             prismatic/quality/test_smoke.py
           python -m ruff format --check \
             prismatic/__init__.py \
+            prismatic/foreman_gate.py \
             prismatic/review_factory/ \
             scripts/ci_queue_janitor.py \
             scripts/release_check.py \
@@ -83,6 +87,8 @@ jobs:
             tests/test_pr_contract_lint.py \
             tests/test_public_security_readiness.py \
             tests/test_dashboard_ux_hardening.py \
+            tests/test_foreman_gate.py \
+            scripts/foreman_gate_advisory.py \
             prismatic/quality/test_smoke.py
 
   contract-lint:
