@@ -9,6 +9,8 @@ Claims on this site are classified LIVE (executed and verified), ADVISORY (primi
 - [Home](https://prismaticengine.com/): overview
 - [How It Works](https://prismaticengine.com/how-it-works.html): verdict and receipt mechanics
 - [Evidence](https://prismaticengine.com/evidence.html): auditable claims, LIVE / ADVISORY / ROADMAP, with demo commands
+- [Use Cases](https://prismaticengine.com/use-cases.html): practical scenarios, labeled LIVE / ADVISORY / ROADMAP
+- [Compare](https://prismaticengine.com/compare.html): Prismatic vs observability, guardrail, orchestration, CI, supply-chain, data, and monitoring tools; tandem use for each
 - [Notes](https://prismaticengine.com/changelog.html): build-in-public notes with receipts
 - [Autonomy Tiers](https://prismaticengine.com/autonomy-tiers.html): earned-autonomy model (roadmap beyond report-only)
 - [Plugins & Harnesses](https://prismaticengine.com/plugins-harnesses.html): plugin and harness direction (roadmap)
