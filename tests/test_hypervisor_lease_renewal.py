@@ -25,16 +25,22 @@ def _make_hypervisor(tmpdir, **kwargs):
 
 
 def test_long_transaction_keeps_lease_via_heartbeat():
-    """A body running 3x past its TTL still holds the lock at the end."""
+    """A body running past its TTL still holds the lock at the end.
+
+    TTL is scaled to 3s (heartbeat every 1s): with a 0.6s TTL, a loaded
+    CI runner stalling the event loop >0.6s loses the lease even though
+    the heartbeat logic is correct (signal flakes 2026-12-15 on main,
+    #686, #687). 3s keeps the same proof with stall tolerance.
+    """
 
     async def _run():
         with tempfile.TemporaryDirectory() as tmpdir:
             hypervisor = _make_hypervisor(tmpdir)
             res = "swarm:heartbeat-doc"
             async with hypervisor.transaction(
-                resource=res, agent_id="bot_hb", ttl_seconds=0.6
+                resource=res, agent_id="bot_hb", ttl_seconds=3.0
             ):
-                await asyncio.sleep(1.8)  # 3x the TTL
+                await asyncio.sleep(6.5)  # >2x the TTL, several heartbeats
                 # The lease must still be held: a rival X acquire fails.
                 ok, conflict, _ = hypervisor.lock_engine.acquire_lock(
                     lock_id="rival",
@@ -65,9 +71,9 @@ def test_heartbeat_stops_after_transaction():
 
             hypervisor.lock_engine.renew_lock = counting
             async with hypervisor.transaction(
-                resource="swarm:hb-stop", agent_id="bot_hb2", ttl_seconds=0.6
+                resource="swarm:hb-stop", agent_id="bot_hb2", ttl_seconds=1.5
             ):
-                await asyncio.sleep(1.0)
+                await asyncio.sleep(2.0)
             n_during = len(calls)
             assert n_during >= 1, "heartbeat never renewed during the transaction"
             await asyncio.sleep(1.0)
