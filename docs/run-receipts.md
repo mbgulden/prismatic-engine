@@ -11,9 +11,9 @@
 > dashboard-truth gate passes.
 
 A **run receipt** is the receipt an agent hands the user when a run finishes:
-what it did, what it *actually verified* (exact commands and exit codes),
-what it could not verify, and a **DONE / NOT DONE** verdict derived from the
-done gate — not from the agent's word.
+what it did, what it *actually verified* (caller-supplied results with commands
+and exit codes), what it could not verify, and a **DONE / NOT DONE** verdict
+derived from the done gate — not from the agent's word.
 
 This is the layer that answers Michael's founding complaint: *"the engine
 kept telling me it was done when it wasn't."* An agent can claim anything in
@@ -76,7 +76,8 @@ Ed25519, canonical-JSON bytes, `schema_version: run-receipt/v1`:
   fail-silent: the absence of a signature is loud.
 - The verifier side never imports harness code; verification needs only the
   public key (`PRISMATIC_RUN_RECEIPT_PUBLIC_KEY` /
-  `~/.prismatic/run-receipt.pub`).
+  `~/.prismatic/run-receipt.pub`). Keys are local to the installation;
+  public key distribution and Sigstore transparency are future work.
 
 ## The readable receipt
 
