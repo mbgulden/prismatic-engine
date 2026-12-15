@@ -167,8 +167,10 @@ class TrustLedger:
             self._audit_dir = Path(audit_dir)
         elif os.environ.get("PRISMATIC_AUDIT_DIR"):
             self._audit_dir = _default_audit_dir()
-        elif db is not None or db_path is not None or os.environ.get(
-            "PRISMATIC_AGY_COMPLETED_WORK_DB"
+        elif (
+            db is not None
+            or db_path is not None
+            or os.environ.get("PRISMATIC_AGY_COMPLETED_WORK_DB")
         ):
             # Custom/temp DB (tests, replay): mirror beside it, never the
             # live audit dir. Dec 14 2026: CI temp-DB runs appended 547
