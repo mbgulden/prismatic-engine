@@ -305,3 +305,13 @@ def test_human_revert_revokes_auto_merged_work(tmp_path):
     )
     assert ledger.tier_status()["current_tier"] == 0
     assert ledger.tier_status()["rollback_count_30d"] == 1
+
+
+def test_custom_db_mirror_stays_beside_db(tmp_path, monkeypatch):
+    """Temp-DB ledgers must never append to the live audit mirror."""
+    monkeypatch.delenv("PRISMATIC_AUDIT_DIR", raising=False)
+    monkeypatch.delenv("PRISMATIC_AGY_COMPLETED_WORK_DB", raising=False)
+    ledger = TrustLedger(db_path=tmp_path / "t.db")
+    ledger.record_event("merge_completed", artifact_id="x", change_class="docs")
+    assert (tmp_path / "audit" / "trust-ledger.jsonl").exists()
+    assert ledger._audit_dir == tmp_path / "audit"

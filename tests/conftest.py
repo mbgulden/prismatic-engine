@@ -186,6 +186,7 @@ def _tmp_agy_completed_work_state(tmp_path, monkeypatch):
     monkeypatch.setenv(
         "PRISMATIC_AGY_EXECUTOR_RUNS_STATE", str(tmp_path / "agy_executor_runs.json")
     )
+    monkeypatch.setenv("PRISMATIC_AUDIT_DIR", str(tmp_path / "audit"))
 
 
 # ---------------------------------------------------------------------------
