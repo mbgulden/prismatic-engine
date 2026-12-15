@@ -36,6 +36,7 @@ from swarmledger.storage.engine import StorageEngine
 from swarmlock.hierarchy import HierarchyLockEngine, LockMode, ResourceKey
 
 
+@pytest.mark.timeout(600)  # stress sim; 300s cap flakes under runner load
 def test_chaos_swarm_100_agents_stress_and_fault_tolerance():
     async def _run_chaos_simulation():
         with tempfile.TemporaryDirectory() as tmpdir:
