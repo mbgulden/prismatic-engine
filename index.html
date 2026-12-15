@@ -109,19 +109,20 @@ nav {
   padding: 1rem 0;
 }
 nav .container { display: flex; align-items: center; justify-content: space-between; }
-.nav-logo { display: flex; align-items: center; gap: 0.75rem; text-decoration: none; }
+.nav-logo { color: var(--text-primary); display: flex; align-items: center; gap: 0.75rem; text-decoration: none; }
 .nav-logo svg { width: 28px; height: 28px; }
 .nav-logo span { font-family: var(--font-mono); font-weight: 700; font-size: 0.95rem; color: var(--text-primary); letter-spacing: 0.05em; }
 .nav-links { display: flex; gap: 2rem; align-items: center; }
 .nav-links a { color: var(--text-muted); text-decoration: none; font-size: 0.875rem; transition: color 0.2s; }
 .nav-links a:hover { color: var(--text-primary); }
 .nav-cta {
-  background: transparent; border: 1px solid var(--border-steel);
+  background: transparent; border: 1px solid #6b6b73;
   color: var(--text-primary); padding: 0.5rem 1.25rem; border-radius: 4px;
   font-family: var(--font-sans); font-weight: 600; font-size: 0.875rem;
   cursor: pointer; transition: all 0.3s ease; text-decoration: none;
 }
-.nav-cta:hover { border-color: var(--border-active); box-shadow: 0 0 20px rgba(255,255,255,0.05); }
+.nav-links a.nav-cta { color: var(--text-primary); }
+.nav-cta:hover, .nav-links a.nav-cta:hover { color: var(--text-primary); border-color: var(--text-muted); box-shadow: 0 0 20px rgba(255,255,255,0.05); }
 
 /* HERO */
 .hero { padding: 6rem 0 4rem; text-align: center; position: relative; }
@@ -148,15 +149,17 @@ nav .container { display: flex; align-items: center; justify-content: space-betw
   font-family: var(--font-sans); font-size: 0.95rem; text-decoration: none;
   transition: all 0.3s ease; border: none; cursor: pointer;
 }
+.btn-primary:hover, .btn-primary:focus-visible, .btn-primary:active, .btn-primary:visited { color: var(--bg-obsidian); background: var(--white-beam); }
 .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 8px 30px rgba(255,255,255,0.15); }
 
 .btn-ghost {
   background: transparent; color: var(--text-primary);
   padding: 0.85rem 2rem; border-radius: 6px; font-weight: 600;
   font-family: var(--font-sans); font-size: 0.95rem; text-decoration: none;
-  border: 1px solid var(--border-steel); transition: all 0.3s ease; cursor: pointer;
+  border: 1px solid #6b6b73; transition: all 0.3s ease; cursor: pointer;
 }
-.btn-ghost:hover { border-color: var(--border-active); transform: translateY(-1px); }
+.btn-ghost:hover, .btn-ghost:focus-visible, .btn-ghost:active, .btn-ghost:visited { color: var(--text-primary); background: rgba(255,255,255,0.06); }
+.btn-ghost:hover { border-color: var(--text-muted); transform: translateY(-1px); }
 
 /* Prism Visual */
 .prism-visual {
@@ -637,6 +640,8 @@ html.js .scroll-reveal.revealed {
 }
 .skip-link:focus { left: 0; }
 :focus-visible { outline: 2px solid #E8E8ED; outline-offset: 3px; }
+button:disabled, .btn-primary[aria-disabled="true"], .btn-ghost[aria-disabled="true"], .nav-cta[aria-disabled="true"] { color: var(--text-muted); background: var(--bg-chassis); border: 1px solid var(--border-steel); cursor: not-allowed; box-shadow: none; transform: none; }
+.copy-btn:focus-visible, .copy-btn:active { color: var(--color-bolt); background: rgba(241,196,15,0.08); }
 
 /* Footer */
 footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; background: rgba(10,10,11,0.5); }
@@ -673,10 +678,10 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
 }
 
 /* MOBILE NAV TOGGLE */
-.nav-toggle { display: none; background: transparent; border: 1px solid var(--border-steel); border-radius: 4px; width: 44px; height: 44px; padding: 0; cursor: pointer; align-items: center; justify-content: center; flex-direction: column; gap: 5px; }
+.nav-toggle { color: var(--text-primary); display: none; background: transparent; border: 1px solid #6b6b73; border-radius: 4px; width: 44px; height: 44px; padding: 0; cursor: pointer; align-items: center; justify-content: center; flex-direction: column; gap: 5px; }
 .nav-toggle span { display: block; width: 20px; height: 2px; background: var(--text-primary); border-radius: 2px; transition: transform 0.2s, opacity 0.2s; }
-.nav-toggle:hover { border-color: var(--border-active); }
-.nav-toggle:focus-visible, .nav-links a:focus-visible { outline: 2px solid var(--border-active); outline-offset: 2px; }
+.nav-toggle:hover { border-color: var(--text-muted); }
+.nav-toggle:focus-visible, .nav-links a:focus-visible { outline: 2px solid #00b0ff; outline-offset: 2px; }
 .nav-toggle[aria-expanded="true"] span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
 .nav-toggle[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
 .nav-toggle[aria-expanded="true"] span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
@@ -756,13 +761,13 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
     </a>
         <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Open menu"><span></span><span></span><span></span></button>
     <div class="nav-links" id="nav-links">
-      <a href="/how-it-works.html">How It Works</a>
-      <a href="/changelog.html">Notes</a>
-      <a href="/use-cases.html">Use Cases</a>
-      <a href="/compare.html">Compare</a>
-      <a href="/evidence.html">Evidence</a>
-      <a href="/autonomy-tiers.html">Autonomy Tiers</a>
-      <a href="/plugins-harnesses.html">Plugins &amp; Harnesses</a>
+      <a href="/how-it-works">How It Works</a>
+      <a href="/changelog">Notes</a>
+      <a href="/use-cases">Use Cases</a>
+      <a href="/compare">Compare</a>
+      <a href="/evidence">Evidence</a>
+      <a href="/autonomy-tiers">Autonomy Tiers</a>
+      <a href="/plugins-harnesses">Plugins &amp; Harnesses</a>
       <a href="https://github.com/mbgulden/prismatic-engine" class="nav-cta">GitHub</a>
     </div>
   </div>
@@ -777,7 +782,7 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
     <p>Prismatic Engine is the <strong>auditable control plane for AI agent work</strong>. It verifies every run, signs the receipt, and gives you visibility into the black box &mdash; across all your harnesses.</p>
     <div class="hero-actions">
       <a href="#install" class="btn-primary">Install in five steps</a>
-      <a href="mailto:michael@prismaticengine.com?subject=Prismatic%20Engine%20early%20access" class="btn-ghost">Get early access</a>
+      <!--email_off--><a href="mailto:michael@prismaticengine.com?subject=Prismatic%20Engine%20early%20access" class="btn-ghost">Get early access</a><!--/email_off-->
     </div>
     <div class="badge-row"><span class="sys-item"><span class="sys-val">v0.2.0</span></span><span class="sys-item"><span class="sys-val">AGPL-3.0-only</span></span><span class="sys-item"><span class="sys-val">Local-first</span></span><span class="sys-item"><span class="sys-val">Python 3.10&ndash;3.13</span></span><span class="sys-item"><span class="sys-val">Harness agnostic</span></span></div>
     <div class="prism-visual">
@@ -1130,7 +1135,7 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
           <div class="agent-details">Verified work merges under earned-autonomy tiers with a signed merge receipt. Unverified work waits. Novel work quarantines. Nothing merges on a claim.</div>
         </div>
       </div>
-</div><p style="margin-top:2rem;"><a href="/how-it-works.html" class="btn-ghost">Read the full verification model</a></p>
+</div><p style="margin-top:2rem;"><a href="/how-it-works" class="btn-ghost">Read the full verification model</a></p>
   </div>
 </section>
 <section class="scroll-reveal">
@@ -1139,8 +1144,8 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
     <h2 class="section-title">Why verification matters</h2>
     <p class="section-subtitle">The agent says done and it is not. The provider dies mid-run. A receipt gets edited. A file changes with no owner. Seven practical scenarios, each mapped to the failure, the fix, and the evidence, labeled LIVE, ADVISORY, or ROADMAP.</p>
     <div class="hero-actions" style="justify-content:center;margin-top:2rem;">
-      <a href="/use-cases.html" class="btn-primary">Read the use cases</a>
-      <a href="/evidence.html" class="btn-ghost">See the evidence</a>
+      <a href="/use-cases" class="btn-primary">Read the use cases</a>
+      <a href="/evidence" class="btn-ghost">See the evidence</a>
     </div>
   </div>
 </section>
@@ -1150,8 +1155,8 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
     <h2 class="section-title">Prismatic vs. everything else</h2>
     <p class="section-subtitle">LangSmith, Langfuse, guardrails, LangGraph, Temporal, GitHub Actions, Sigstore, Sentry: most are complements, not competitors. Where each is stronger, what gap remains, and how Prismatic works in tandem, tool by tool.</p>
     <div class="hero-actions" style="justify-content:center;margin-top:2rem;">
-      <a href="/compare.html" class="btn-primary">Read the comparison</a>
-      <a href="/evidence.html" class="btn-ghost">See the evidence</a>
+      <a href="/compare" class="btn-primary">Read the comparison</a>
+      <a href="/evidence" class="btn-ghost">See the evidence</a>
     </div>
   </div>
 </section>
@@ -1275,7 +1280,7 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
     <div class="section-label">Early access</div>
     <h2 class="section-title">Ready to stop flying blind?</h2>
     
-    <div class="hero-actions" style="justify-content:flex-start;margin-bottom:0;"><a href="#install" class="btn-primary">Install in five steps</a> <a href="mailto:michael@prismaticengine.com?subject=Prismatic%20Engine%20early%20access" class="btn-ghost">Get early access</a></div>
+    <div class="hero-actions" style="justify-content:flex-start;margin-bottom:0;"><a href="#install" class="btn-primary">Install in five steps</a> <!--email_off--><a href="mailto:michael@prismaticengine.com?subject=Prismatic%20Engine%20early%20access" class="btn-ghost">Get early access</a><!--/email_off--></div>
   </div>
 </section>
 
@@ -1317,12 +1322,12 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
         <span>Prismatic Engine</span>
       </div>
       <div class="footer-links">
-        <a href="/compare.html">Compare</a>
-        <a href="/use-cases.html">Use Cases</a>
-        <a href="/evidence.html">Evidence</a>
+        <a href="/compare">Compare</a>
+        <a href="/use-cases">Use Cases</a>
+        <a href="/evidence">Evidence</a>
         <a href="https://github.com/mbgulden/prismatic-engine">GitHub</a>
         <a href="https://www.gnu.org/licenses/agpl-3.0.en.html">License</a>
-        <a href="mailto:michael@prismaticengine.com">Contact</a>
+        <!--email_off--><a href="mailto:michael@prismaticengine.com">Contact</a><!--/email_off-->
       </div>
     </div>
     <div class="footer-bottom">&copy; 2026 Prismatic Engine. Don&rsquo;t trust. Verify.</div>

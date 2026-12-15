@@ -14,19 +14,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Use Cases &mdash; Prismatic Engine</title>
 <meta name="description" content="Why Prismatic Engine matters in practice: seven agent-work scenarios, what goes wrong without verification, and the evidence behind each claim.">
-<link rel="canonical" href="https://prismaticengine.com/use-cases.html">
+<link rel="canonical" href="https://prismaticengine.com/use-cases">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Prismatic Engine">
 <meta property="og:title" content="Use Cases — Prismatic Engine">
 <meta property="og:description" content="Seven practical scenarios: false done, provider outage, tampered receipts, file-edit attribution, bounded refusal, fleet receipts, trust tiers.">
-<meta property="og:url" content="https://prismaticengine.com/use-cases.html">
+<meta property="og:url" content="https://prismaticengine.com/use-cases">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Use Cases — Prismatic Engine">
 <meta name="twitter:description" content="Seven practical scenarios: false done, provider outage, tampered receipts, file-edit attribution, bounded refusal, fleet receipts, trust tiers.">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
 {"@type":"Organization","name":"Prismatic Engine","url":"https://prismaticengine.com/","logo":"https://prismaticengine.com/prismatic_logo.svg"},
-{"@type":"SoftwareApplication","name":"Prismatic Engine","url":"https://prismaticengine.com/use-cases.html","applicationCategory":"DeveloperApplication","operatingSystem":"Python 3.10+","description":"Auditable control plane for AI agents: verdicts derived from check evidence, Ed25519-signed run and merge receipts verifiable offline.","license":"https://www.gnu.org/licenses/agpl-3.0.html","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"WebPage","name":"Use Cases — Prismatic Engine","url":"https://prismaticengine.com/use-cases.html","description":"Practical scenarios for auditable AI agent work, each labeled LIVE, ADVISORY, or ROADMAP."},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://prismaticengine.com/"},{"@type":"ListItem","position":2,"name":"Use Cases","item":"https://prismaticengine.com/use-cases.html"}]}]}
+{"@type":"SoftwareApplication","name":"Prismatic Engine","url":"https://prismaticengine.com/use-cases","applicationCategory":"DeveloperApplication","operatingSystem":"Python 3.10+","description":"Auditable control plane for AI agents: verdicts derived from check evidence, Ed25519-signed run and merge receipts verifiable offline.","license":"https://www.gnu.org/licenses/agpl-3.0.html","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"WebPage","name":"Use Cases — Prismatic Engine","url":"https://prismaticengine.com/use-cases","description":"Practical scenarios for auditable AI agent work, each labeled LIVE, ADVISORY, or ROADMAP."},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://prismaticengine.com/"},{"@type":"ListItem","position":2,"name":"Use Cases","item":"https://prismaticengine.com/use-cases"}]}]}
 </script>
 <meta name="theme-color" content="#080809">
 <script>document.documentElement.classList.add('js');</script>
@@ -114,19 +114,20 @@ nav {
   padding: 1rem 0;
 }
 nav .container { display: flex; align-items: center; justify-content: space-between; }
-.nav-logo { display: flex; align-items: center; gap: 0.75rem; text-decoration: none; }
+.nav-logo { color: var(--text-primary); display: flex; align-items: center; gap: 0.75rem; text-decoration: none; }
 .nav-logo svg { width: 28px; height: 28px; }
 .nav-logo span { font-family: var(--font-mono); font-weight: 700; font-size: 0.95rem; color: var(--text-primary); letter-spacing: 0.05em; }
 .nav-links { display: flex; gap: 2rem; align-items: center; }
 .nav-links a { color: var(--text-muted); text-decoration: none; font-size: 0.875rem; transition: color 0.2s; }
 .nav-links a:hover { color: var(--text-primary); }
 .nav-cta {
-  background: transparent; border: 1px solid var(--border-steel);
+  background: transparent; border: 1px solid #6b6b73;
   color: var(--text-primary); padding: 0.5rem 1.25rem; border-radius: 4px;
   font-family: var(--font-sans); font-weight: 600; font-size: 0.875rem;
   cursor: pointer; transition: all 0.3s ease; text-decoration: none;
 }
-.nav-cta:hover { border-color: var(--border-active); box-shadow: 0 0 20px rgba(255,255,255,0.05); }
+.nav-links a.nav-cta { color: var(--text-primary); }
+.nav-cta:hover, .nav-links a.nav-cta:hover { color: var(--text-primary); border-color: var(--text-muted); box-shadow: 0 0 20px rgba(255,255,255,0.05); }
 
 /* HERO */
 .hero { padding: 6rem 0 4rem; text-align: center; position: relative; }
@@ -153,15 +154,17 @@ nav .container { display: flex; align-items: center; justify-content: space-betw
   font-family: var(--font-sans); font-size: 0.95rem; text-decoration: none;
   transition: all 0.3s ease; border: none; cursor: pointer;
 }
+.btn-primary:hover, .btn-primary:focus-visible, .btn-primary:active, .btn-primary:visited { color: var(--bg-obsidian); background: var(--white-beam); }
 .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 8px 30px rgba(255,255,255,0.15); }
 
 .btn-ghost {
   background: transparent; color: var(--text-primary);
   padding: 0.85rem 2rem; border-radius: 6px; font-weight: 600;
   font-family: var(--font-sans); font-size: 0.95rem; text-decoration: none;
-  border: 1px solid var(--border-steel); transition: all 0.3s ease; cursor: pointer;
+  border: 1px solid #6b6b73; transition: all 0.3s ease; cursor: pointer;
 }
-.btn-ghost:hover { border-color: var(--border-active); transform: translateY(-1px); }
+.btn-ghost:hover, .btn-ghost:focus-visible, .btn-ghost:active, .btn-ghost:visited { color: var(--text-primary); background: rgba(255,255,255,0.06); }
+.btn-ghost:hover { border-color: var(--text-muted); transform: translateY(-1px); }
 
 /* Prism Visual */
 .prism-visual {
@@ -642,6 +645,8 @@ html.js .scroll-reveal.revealed {
 }
 .skip-link:focus { left: 0; }
 :focus-visible { outline: 2px solid #E8E8ED; outline-offset: 3px; }
+button:disabled, .btn-primary[aria-disabled="true"], .btn-ghost[aria-disabled="true"], .nav-cta[aria-disabled="true"] { color: var(--text-muted); background: var(--bg-chassis); border: 1px solid var(--border-steel); cursor: not-allowed; box-shadow: none; transform: none; }
+.copy-btn:focus-visible, .copy-btn:active { color: var(--color-bolt); background: rgba(241,196,15,0.08); }
 
 /* Footer */
 footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; background: rgba(10,10,11,0.5); }
@@ -678,10 +683,10 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
 }
 
 /* MOBILE NAV TOGGLE */
-.nav-toggle { display: none; background: transparent; border: 1px solid var(--border-steel); border-radius: 4px; width: 44px; height: 44px; padding: 0; cursor: pointer; align-items: center; justify-content: center; flex-direction: column; gap: 5px; }
+.nav-toggle { color: var(--text-primary); display: none; background: transparent; border: 1px solid #6b6b73; border-radius: 4px; width: 44px; height: 44px; padding: 0; cursor: pointer; align-items: center; justify-content: center; flex-direction: column; gap: 5px; }
 .nav-toggle span { display: block; width: 20px; height: 2px; background: var(--text-primary); border-radius: 2px; transition: transform 0.2s, opacity 0.2s; }
-.nav-toggle:hover { border-color: var(--border-active); }
-.nav-toggle:focus-visible, .nav-links a:focus-visible { outline: 2px solid var(--border-active); outline-offset: 2px; }
+.nav-toggle:hover { border-color: var(--text-muted); }
+.nav-toggle:focus-visible, .nav-links a:focus-visible { outline: 2px solid #00b0ff; outline-offset: 2px; }
 .nav-toggle[aria-expanded="true"] span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
 .nav-toggle[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
 .nav-toggle[aria-expanded="true"] span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
@@ -748,13 +753,13 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
     </a>
         <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Open menu"><span></span><span></span><span></span></button>
     <div class="nav-links" id="nav-links">
-      <a href="/how-it-works.html">How It Works</a>
-      <a href="/changelog.html">Notes</a>
-      <a href="/use-cases.html">Use Cases</a>
-      <a href="/compare.html">Compare</a>
-      <a href="/evidence.html">Evidence</a>
-      <a href="/autonomy-tiers.html">Autonomy Tiers</a>
-      <a href="/plugins-harnesses.html">Plugins &amp; Harnesses</a>
+      <a href="/how-it-works">How It Works</a>
+      <a href="/changelog">Notes</a>
+      <a href="/use-cases">Use Cases</a>
+      <a href="/compare">Compare</a>
+      <a href="/evidence">Evidence</a>
+      <a href="/autonomy-tiers">Autonomy Tiers</a>
+      <a href="/plugins-harnesses">Plugins &amp; Harnesses</a>
       <a href="https://github.com/mbgulden/prismatic-engine" class="nav-cta">GitHub</a>
     </div>
   </div>
@@ -765,7 +770,7 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
     <div class="hero-label">Use Cases</div>
     <h1>Why verification matters</h1>
     <p>Agent work fails in ordinary ways: a confident summary, a dead provider, an edited record, a file nobody can attribute. Each scenario below maps one failure to what Prismatic Engine does about it, and labels the claim exactly as far as the evidence goes.</p>
-    <p style="margin-top:1.5rem;"><span class="market-badge" style="position:static;">LIVE</span> code exists and was executed. <span class="market-badge" style="position:static;">ADVISORY</span> a real primitive exists; the surrounding system is not claimed. <span class="market-badge" style="position:static;">ROADMAP</span> documented future work. Full classification on the <a style="color:var(--text-primary);text-decoration:underline;" href="/evidence.html">Evidence</a> page.</p>
+    <p style="margin-top:1.5rem;"><span class="market-badge" style="position:static;">LIVE</span> code exists and was executed. <span class="market-badge" style="position:static;">ADVISORY</span> a real primitive exists; the surrounding system is not claimed. <span class="market-badge" style="position:static;">ROADMAP</span> documented future work. Full classification on the <a style="color:var(--text-primary);text-decoration:underline;" href="/evidence">Evidence</a> page.</p>
   </div>
 </section>
 <section class="scroll-reveal">
@@ -776,7 +781,7 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
       <li><strong>The problem.</strong> An agent finishes a task and reports success. The summary reads clean. The work underneath is partial, wrong, or never ran.</li>
       <li><strong>Without Prismatic.</strong> You merge on the strength of the summary, or a human re-checks everything by hand. Either the defect ships, or the agent saved you nothing.</li>
       <li><strong>With Prismatic.</strong> The verdict is derived from check evidence, never from the claim. CLEAN, REPAIR, REJECT, ESCALATE, or BLOCKED comes from the checks; the agent's claimed verdict is recorded, a mismatch is named, and empty or incomplete evidence derives BLOCKED, never a pass.</li>
-      <li><strong>Evidence.</strong> Verdict derivation and empty-evidence BLOCKED were exercised first-hand Dec 13&ndash;14, 2026. Reproduce with the demo on the <a style="color:var(--text-primary);text-decoration:underline;" href="/evidence.html">Evidence</a> page.</li>
+      <li><strong>Evidence.</strong> Verdict derivation and empty-evidence BLOCKED were exercised first-hand Dec 13&ndash;14, 2026. Reproduce with the demo on the <a style="color:var(--text-primary);text-decoration:underline;" href="/evidence">Evidence</a> page.</li>
     </ul>
   </div>
 </section>
@@ -788,7 +793,7 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
       <li><strong>The problem.</strong> A model provider, CI service, or API fails halfway through a run. No checks complete. The run produced nothing verifiable.</li>
       <li><strong>Without Prismatic.</strong> Silence gets read as success, or a retry loop burns budget with no record of why the work stopped. Downstream steps proceed on missing evidence.</li>
       <li><strong>With Prismatic.</strong> The design rule is simple: an outage reports BLOCKED, never PASS. BLOCKED semantics are live in the core today, including a signed BLOCKED receipt. Provider adapters that report the outage automatically are roadmap, and this page does not claim them.</li>
-      <li><strong>Evidence.</strong> BLOCKED receipt signing and verification are live; adapter status is classified on the <a style="color:var(--text-primary);text-decoration:underline;" href="/evidence.html">Evidence</a> page and in the <a style="color:var(--text-primary);text-decoration:underline;" href="/changelog.html">Notes</a>.</li>
+      <li><strong>Evidence.</strong> BLOCKED receipt signing and verification are live; adapter status is classified on the <a style="color:var(--text-primary);text-decoration:underline;" href="/evidence">Evidence</a> page and in the <a style="color:var(--text-primary);text-decoration:underline;" href="/changelog">Notes</a>.</li>
     </ul>
   </div>
 </section>
@@ -800,7 +805,7 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
       <li><strong>The problem.</strong> A run receipt says the checks passed. Later, a field changes: a verdict softened, a check removed, a timestamp moved. Nobody can tell what the original said.</li>
       <li><strong>Without Prismatic.</strong> Logs are editable text. Auditing means trusting whoever holds the file, which is the same trust problem you started with.</li>
       <li><strong>With Prismatic.</strong> Run and merge receipts are Ed25519-signed over canonical JSON and verifiable offline against a public key. Change any signed field, or verify against the wrong key, and verification fails. A receipt also cannot assert a verdict its own embedded checks contradict; signing CLEAN over a failing check is refused at sign time.</li>
-      <li><strong>Evidence.</strong> Tamper and wrong-key cases were run first-hand. The <a style="color:var(--text-primary);text-decoration:underline;" href="/evidence.html">Evidence</a> page has the demo and verify commands; tamper with a field and verify again to see exit code 1.</li>
+      <li><strong>Evidence.</strong> Tamper and wrong-key cases were run first-hand. The <a style="color:var(--text-primary);text-decoration:underline;" href="/evidence">Evidence</a> page has the demo and verify commands; tamper with a field and verify again to see exit code 1.</li>
     </ul>
   </div>
 </section>
@@ -812,7 +817,7 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
       <li><strong>The problem.</strong> An agent edits a config, a script, or a document. Days later something breaks, and the only record is a diff with no owner, no run, and no reason.</li>
       <li><strong>Without Prismatic.</strong> Blame archaeology: search transcripts, guess which session touched it, reconstruct intent from timestamps. Usually the answer stays unknown.</li>
       <li><strong>With Prismatic.</strong> File-access events must name the task, run, and profile, state a reason, and carry pre/post SHA-256 content hashes. Placeholder attribution like <code>unknown</code> is rejected, so an event either identifies its actor or does not validate. The event primitive is live; automatic interception of every edit is not claimed.</li>
-      <li><strong>Evidence.</strong> Event validation, hash matching, and placeholder rejection were exercised Dec 13&ndash;14, 2026. Classification detail on the <a style="color:var(--text-primary);text-decoration:underline;" href="/evidence.html">Evidence</a> page.</li>
+      <li><strong>Evidence.</strong> Event validation, hash matching, and placeholder rejection were exercised Dec 13&ndash;14, 2026. Classification detail on the <a style="color:var(--text-primary);text-decoration:underline;" href="/evidence">Evidence</a> page.</li>
     </ul>
   </div>
 </section>
@@ -824,7 +829,7 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
       <li><strong>The problem.</strong> An automated supervisor queues the next action: out of scope, over budget, or against a hard limit. Speed is the whole point of the fleet, so the bad action starts immediately.</li>
       <li><strong>Without Prismatic.</strong> Guardrails live in prompts and good intentions. When they fail, they fail silently and at machine speed.</li>
       <li><strong>With Prismatic.</strong> The bounded-foreman gate is a pure <code>decide()</code> function: allow or refuse, closed-enum reasons, fail-closed, hard limits refuse, and every decision is emitted as a signed signal. It ships default-off and inert. Adapter one runs advisory, logging agreement per run; binding mode waits for that evidence and an owner decision.</li>
-      <li><strong>Evidence.</strong> Gate merged Dec 14, 2026 with 16 tests including 7 adversarial cases; tampering with a decision signal fails verification. See <a style="color:var(--text-primary);text-decoration:underline;" href="/evidence.html">Evidence</a> and <a style="color:var(--text-primary);text-decoration:underline;" href="/autonomy-tiers.html">Autonomy Tiers</a>.</li>
+      <li><strong>Evidence.</strong> Gate merged Dec 14, 2026 with 16 tests including 7 adversarial cases; tampering with a decision signal fails verification. See <a style="color:var(--text-primary);text-decoration:underline;" href="/evidence">Evidence</a> and <a style="color:var(--text-primary);text-decoration:underline;" href="/autonomy-tiers">Autonomy Tiers</a>.</li>
     </ul>
   </div>
 </section>
@@ -836,7 +841,7 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
       <li><strong>The problem.</strong> A fleet completes hundreds of tasks. Each completion is a claim. Reviewing all of them by hand does not scale, and sampling misses the failures that matter.</li>
       <li><strong>Without Prismatic.</strong> You trust the board, or you staff a review queue that grows with the fleet. The audit trail is whatever the workers wrote about themselves.</li>
       <li><strong>With Prismatic.</strong> Completions carry signed receipts derived from check evidence, so review starts from proof instead of prose. In our own fleet this measured 91% of completions on Dec 14, 2026, with wiring still in Phase 1. That number is ours, dated, and partial; it is not a customer result and not yet every completion.</li>
-      <li><strong>Evidence.</strong> Receipt signing and verdict re-derivation are live in the core. Coverage status is tracked on the <a style="color:var(--text-primary);text-decoration:underline;" href="/evidence.html">Evidence</a> page.</li>
+      <li><strong>Evidence.</strong> Receipt signing and verdict re-derivation are live in the core. Coverage status is tracked on the <a style="color:var(--text-primary);text-decoration:underline;" href="/evidence">Evidence</a> page.</li>
     </ul>
   </div>
 </section>
@@ -848,7 +853,7 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
       <li><strong>The problem.</strong> Some agents, models, and task shapes prove reliable; others keep failing review. Treating them identically wastes the reliable ones and over-trusts the rest.</li>
       <li><strong>Without Prismatic.</strong> Autonomy is a vibe: one global setting, tightened after an incident, loosened when work piles up. Nobody can show the record behind the setting.</li>
       <li><strong>With Prismatic.</strong> Trust tiers start as a report-only metric computed from verdict and receipt history: who passed, who needed repair, who got rejected. Promotion to earned autonomy comes only after the metric proves itself, and that promotion is roadmap. No tier gates work today.</li>
-      <li><strong>Evidence.</strong> Current status, including what is not built, is classified on the <a style="color:var(--text-primary);text-decoration:underline;" href="/evidence.html">Evidence</a> page and <a style="color:var(--text-primary);text-decoration:underline;" href="/autonomy-tiers.html">Autonomy Tiers</a>.</li>
+      <li><strong>Evidence.</strong> Current status, including what is not built, is classified on the <a style="color:var(--text-primary);text-decoration:underline;" href="/evidence">Evidence</a> page and <a style="color:var(--text-primary);text-decoration:underline;" href="/autonomy-tiers">Autonomy Tiers</a>.</li>
     </ul>
   </div>
 </section>
@@ -858,8 +863,8 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
     <h2 class="section-title">Check the claims, then run the demo</h2>
     <p class="section-subtitle">Every scenario above links to its classification. If a claim anywhere on this site is not backed by the LIVE list, treat it as roadmap. That distinction is the product.</p>
     <div class="hero-actions" style="justify-content:center;margin-top:2rem;">
-      <a style="color:var(--text-primary);text-decoration:underline;" href="/evidence.html" class="btn-primary">See the evidence</a>
-      <a style="color:var(--text-primary);text-decoration:underline;" href="/how-it-works.html" class="btn-ghost">How it works</a>
+      <a href="/evidence" class="btn-primary">See the evidence</a>
+      <a style="color:var(--text-primary);text-decoration:underline;" href="/how-it-works" class="btn-ghost">How it works</a>
     </div>
   </div>
 </section>
@@ -901,12 +906,12 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
         <span>Prismatic Engine</span>
       </div>
       <div class="footer-links">
-        <a href="/compare.html">Compare</a>
-        <a href="/use-cases.html">Use Cases</a>
-        <a href="/evidence.html">Evidence</a>
+        <a href="/compare">Compare</a>
+        <a href="/use-cases">Use Cases</a>
+        <a href="/evidence">Evidence</a>
         <a href="https://github.com/mbgulden/prismatic-engine">GitHub</a>
         <a href="https://www.gnu.org/licenses/agpl-3.0.en.html">License</a>
-        <a href="mailto:michael@prismaticengine.com">Contact</a>
+        <!--email_off--><a href="mailto:michael@prismaticengine.com">Contact</a><!--/email_off-->
       </div>
     </div>
     <div class="footer-bottom">&copy; 2026 Prismatic Engine. Don&rsquo;t trust. Verify.</div>

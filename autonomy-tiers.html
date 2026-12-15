@@ -14,12 +14,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Autonomy Tiers &mdash; Prismatic Engine</title>
 <meta name="description" content="Earned autonomy for AI agents: T0 gated on a green verification stack today, T1 deterministic behind a twofold brake, T2/T3 unbuilt by decision. Promotion stays human.">
-<link rel="canonical" href="https://prismaticengine.com/autonomy-tiers.html">
+<link rel="canonical" href="https://prismaticengine.com/autonomy-tiers">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Prismatic Engine">
 <meta property="og:title" content="Autonomy Tiers — Prismatic Engine">
 <meta property="og:description" content="Earned autonomy for AI agents: T0 gated on a green verification stack today, T1 deterministic behind a twofold brake, T2/T3 unbuilt by decision. Promotion stays human.">
-<meta property="og:url" content="https://prismaticengine.com/autonomy-tiers.html">
+<meta property="og:url" content="https://prismaticengine.com/autonomy-tiers">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Autonomy Tiers — Prismatic Engine">
 <meta name="twitter:description" content="Earned autonomy for AI agents: T0 gated on a green verification stack today, T1 deterministic behind a twofold brake, T2/T3 unbuilt by decision. Promotion stays human.">
@@ -109,19 +109,20 @@ nav {
   padding: 1rem 0;
 }
 nav .container { display: flex; align-items: center; justify-content: space-between; }
-.nav-logo { display: flex; align-items: center; gap: 0.75rem; text-decoration: none; }
+.nav-logo { color: var(--text-primary); display: flex; align-items: center; gap: 0.75rem; text-decoration: none; }
 .nav-logo svg { width: 28px; height: 28px; }
 .nav-logo span { font-family: var(--font-mono); font-weight: 700; font-size: 0.95rem; color: var(--text-primary); letter-spacing: 0.05em; }
 .nav-links { display: flex; gap: 2rem; align-items: center; }
 .nav-links a { color: var(--text-muted); text-decoration: none; font-size: 0.875rem; transition: color 0.2s; }
 .nav-links a:hover { color: var(--text-primary); }
 .nav-cta {
-  background: transparent; border: 1px solid var(--border-steel);
+  background: transparent; border: 1px solid #6b6b73;
   color: var(--text-primary); padding: 0.5rem 1.25rem; border-radius: 4px;
   font-family: var(--font-sans); font-weight: 600; font-size: 0.875rem;
   cursor: pointer; transition: all 0.3s ease; text-decoration: none;
 }
-.nav-cta:hover { border-color: var(--border-active); box-shadow: 0 0 20px rgba(255,255,255,0.05); }
+.nav-links a.nav-cta { color: var(--text-primary); }
+.nav-cta:hover, .nav-links a.nav-cta:hover { color: var(--text-primary); border-color: var(--text-muted); box-shadow: 0 0 20px rgba(255,255,255,0.05); }
 
 /* HERO */
 .hero { padding: 6rem 0 4rem; text-align: center; position: relative; }
@@ -148,15 +149,17 @@ nav .container { display: flex; align-items: center; justify-content: space-betw
   font-family: var(--font-sans); font-size: 0.95rem; text-decoration: none;
   transition: all 0.3s ease; border: none; cursor: pointer;
 }
+.btn-primary:hover, .btn-primary:focus-visible, .btn-primary:active, .btn-primary:visited { color: var(--bg-obsidian); background: var(--white-beam); }
 .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 8px 30px rgba(255,255,255,0.15); }
 
 .btn-ghost {
   background: transparent; color: var(--text-primary);
   padding: 0.85rem 2rem; border-radius: 6px; font-weight: 600;
   font-family: var(--font-sans); font-size: 0.95rem; text-decoration: none;
-  border: 1px solid var(--border-steel); transition: all 0.3s ease; cursor: pointer;
+  border: 1px solid #6b6b73; transition: all 0.3s ease; cursor: pointer;
 }
-.btn-ghost:hover { border-color: var(--border-active); transform: translateY(-1px); }
+.btn-ghost:hover, .btn-ghost:focus-visible, .btn-ghost:active, .btn-ghost:visited { color: var(--text-primary); background: rgba(255,255,255,0.06); }
+.btn-ghost:hover { border-color: var(--text-muted); transform: translateY(-1px); }
 
 /* Prism Visual */
 .prism-visual {
@@ -637,6 +640,8 @@ html.js .scroll-reveal.revealed {
 }
 .skip-link:focus { left: 0; }
 :focus-visible { outline: 2px solid #E8E8ED; outline-offset: 3px; }
+button:disabled, .btn-primary[aria-disabled="true"], .btn-ghost[aria-disabled="true"], .nav-cta[aria-disabled="true"] { color: var(--text-muted); background: var(--bg-chassis); border: 1px solid var(--border-steel); cursor: not-allowed; box-shadow: none; transform: none; }
+.copy-btn:focus-visible, .copy-btn:active { color: var(--color-bolt); background: rgba(241,196,15,0.08); }
 
 /* Footer */
 footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; background: rgba(10,10,11,0.5); }
@@ -673,10 +678,10 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
 }
 
 /* MOBILE NAV TOGGLE */
-.nav-toggle { display: none; background: transparent; border: 1px solid var(--border-steel); border-radius: 4px; width: 44px; height: 44px; padding: 0; cursor: pointer; align-items: center; justify-content: center; flex-direction: column; gap: 5px; }
+.nav-toggle { color: var(--text-primary); display: none; background: transparent; border: 1px solid #6b6b73; border-radius: 4px; width: 44px; height: 44px; padding: 0; cursor: pointer; align-items: center; justify-content: center; flex-direction: column; gap: 5px; }
 .nav-toggle span { display: block; width: 20px; height: 2px; background: var(--text-primary); border-radius: 2px; transition: transform 0.2s, opacity 0.2s; }
-.nav-toggle:hover { border-color: var(--border-active); }
-.nav-toggle:focus-visible, .nav-links a:focus-visible { outline: 2px solid var(--border-active); outline-offset: 2px; }
+.nav-toggle:hover { border-color: var(--text-muted); }
+.nav-toggle:focus-visible, .nav-links a:focus-visible { outline: 2px solid #00b0ff; outline-offset: 2px; }
 .nav-toggle[aria-expanded="true"] span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
 .nav-toggle[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
 .nav-toggle[aria-expanded="true"] span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
@@ -742,12 +747,12 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
     </a>
         <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Open menu"><span></span><span></span><span></span></button>
     <div class="nav-links" id="nav-links">
-      <a href="/how-it-works.html">How It Works</a>
-      <a href="/changelog.html">Notes</a>
-      <a href="/use-cases.html">Use Cases</a>
-      <a href="/compare.html">Compare</a>
-      <a href="/autonomy-tiers.html">Autonomy Tiers</a>
-      <a href="/plugins-harnesses.html">Plugins &amp; Harnesses</a>
+      <a href="/how-it-works">How It Works</a>
+      <a href="/changelog">Notes</a>
+      <a href="/use-cases">Use Cases</a>
+      <a href="/compare">Compare</a>
+      <a href="/autonomy-tiers">Autonomy Tiers</a>
+      <a href="/plugins-harnesses">Plugins &amp; Harnesses</a>
       <a href="https://github.com/mbgulden/prismatic-engine" class="nav-cta">GitHub</a>
     </div>
   </div>
@@ -844,12 +849,12 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
         <span>Prismatic Engine</span>
       </div>
       <div class="footer-links">
-        <a href="/compare.html">Compare</a>
-        <a href="/use-cases.html">Use Cases</a>
-        <a href="/evidence.html">Evidence</a>
+        <a href="/compare">Compare</a>
+        <a href="/use-cases">Use Cases</a>
+        <a href="/evidence">Evidence</a>
         <a href="https://github.com/mbgulden/prismatic-engine">GitHub</a>
         <a href="https://www.gnu.org/licenses/agpl-3.0.en.html">License</a>
-        <a href="mailto:michael@prismaticengine.com">Contact</a>
+        <!--email_off--><a href="mailto:michael@prismaticengine.com">Contact</a><!--/email_off-->
       </div>
     </div>
     <div class="footer-bottom">&copy; 2026 Prismatic Engine. Don&rsquo;t trust. Verify.</div>
