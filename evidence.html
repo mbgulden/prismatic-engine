@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-N55QJBGG0S"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-N55QJBGG0S');
+</script>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Evidence &mdash; Prismatic Engine</title>
+<meta name="description" content="Auditable Prismatic Engine claims, classified LIVE, ADVISORY, or ROADMAP, with the demo commands that reproduce each one.">
+<link rel="canonical" href="https://prismaticengine.com/evidence.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Prismatic Engine">
+<meta property="og:title" content="Evidence — Prismatic Engine">
+<meta property="og:description" content="Every public claim, classified LIVE, ADVISORY, or ROADMAP, with reproduction commands.">
+<meta property="og:url" content="https://prismaticengine.com/evidence.html">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"Organization","name":"Prismatic Engine","url":"https://prismaticengine.com/","logo":"https://prismaticengine.com/prismatic_logo.svg"},
+{"@type":"SoftwareApplication","name":"Prismatic Engine","url":"https://prismaticengine.com/evidence.html","applicationCategory":"DeveloperApplication","operatingSystem":"Python 3.10+","description":"Auditable control plane for AI agents: verdicts derived from check evidence, Ed25519-signed run and merge receipts verifiable offline.","license":"https://www.gnu.org/licenses/agpl-3.0.html","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}
+</script>
+<style>body{background:#0a0a0c;color:#f5f5f7;font-family:'Geist','Inter',-apple-system,sans-serif;line-height:1.6;margin:0}main{max-width:820px;margin:0 auto;padding:4rem 1.5rem}a{color:#00b0ff}section{border-top:1px solid rgba(255,255,255,.08);padding:2rem 0}h1{font-size:2.5rem}h2{font-size:1.4rem}h3{font-size:1.1rem;margin-top:1.6rem}.date,.muted{color:#8e8e93}nav a{margin-right:1.2rem;color:#f5f5f7;text-decoration:none}code,pre{font-family:ui-monospace,Menlo,monospace;font-size:.88rem}pre{background:#141418;border:1px solid rgba(255,255,255,.08);border-radius:8px;padding:1rem;overflow-x:auto}.tag{display:inline-block;border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:.05rem .6rem;font-size:.78rem;letter-spacing:.06em}li{margin:.45rem 0}</style>
+</head><body><main><nav><a href="/">Home</a><a href="/how-it-works.html">How It Works</a><a href="/autonomy-tiers.html">Autonomy Tiers</a><a href="/plugins-harnesses.html">Plugins &amp; Harnesses</a><a href="/changelog.html">Notes</a><a href="/evidence.html">Evidence</a></nav>
+<h1>Evidence</h1>
+<p>Your agents say they are done. Prove it. Every claim on this site is classified below, and each class means exactly what it says. Claims were exercised first-hand against the code on December 13&ndash;14, 2026, including tamper, wrong-key, and empty-evidence negative cases.</p>
+<p><span class="tag">LIVE</span> code exists and was executed successfully. <span class="tag">ADVISORY</span> a real primitive exists; the surrounding system is not claimed. <span class="tag">ROADMAP</span> documented future work; no enforcing code yet.</p>
+
+<section><h2>Reproduce it yourself</h2>
+<p>From a clone of the repository, with no dependencies beyond Python 3.10+:</p>
+<pre>PYTHONPATH=src python3 -m prismatic_engine demo --out-dir /tmp/prismatic-demo
+PYTHONPATH=src python3 -m prismatic_engine verify /tmp/prismatic-demo/run-receipt.json \
+  --pubkey "$(cat /tmp/prismatic-demo/public-key.txt)"
+PYTHONPATH=src python3 -m prismatic_engine verify /tmp/prismatic-demo/merge-receipt.json \
+  --pubkey "$(cat /tmp/prismatic-demo/public-key.txt)"
+PYTHONPATH=src python3 -m prismatic_engine validate /tmp/prismatic-demo/signal.json
+PYTHONPATH=src python3 -m unittest discover -s tests -v</pre>
+<p>Then tamper with any signed field in the receipt and verify again: verification fails with exit code 1. Verifying without <code>--pubkey</code> proves internal consistency only, and the CLI says so.</p></section>
+
+<section><h2><span class="tag">LIVE</span> Verified working</h2><ul>
+<li><strong>Verdicts derived from evidence, never from the claim.</strong> CLEAN / REPAIR / REJECT / ESCALATE / BLOCKED are derived from check results; the agent's claimed verdict is recorded and a mismatch is named, but it never decides the outcome.</li>
+<li><strong>Empty or incomplete evidence is BLOCKED, never a pass.</strong> Zero checks, a skipped required check, or advisory-only evidence all derive BLOCKED. CLEAN is the only passing verdict.</li>
+<li><strong>Fail-closed precedence:</strong> REJECT &gt; BLOCKED &gt; ESCALATE &gt; REPAIR &gt; CLEAN. Advisory check failures are named in the reasons and never move the verdict.</li>
+<li><strong>Ed25519-signed run and merge receipts</strong> over canonical JSON (sorted keys, no whitespace, UTF-8, floats rejected), verifiable offline against a published public key. Tampering with any signed field, or verifying against the wrong key, fails verification.</li>
+<li><strong>Receipts cannot assert a contradicted verdict.</strong> Signing and verification both re-derive the verdict from the checks embedded in the receipt; signing CLEAN over a failing check is refused at sign time. A BLOCKED run signs and verifies as BLOCKED.</li>
+<li><strong>Merge receipts</strong> carry repository, base/head/merge SHAs, named checks, and the derived verdict in the same signed envelope.</li>
+<li><strong>Attributed events.</strong> Every signal and file-access event must name its task, run, and profile; placeholder attribution (<code>unknown</code>, empty, whitespace variants) is rejected. File-access events require a stated reason and carry pre/post SHA-256 content hashes.</li>
+<li><strong>Bounded-foreman decision gate (December 14, 2026).</strong> A pure <code>decide()</code> function with closed-enum reasons and fail-closed behavior, covered by 16 tests including 7 adversarial cases. The shipped policy is default-off and inert: it refuses with <code>gate_disabled</code> until an owner enables it. Decisions are emitted as Ed25519-signed signals; tampering fails verification.</li>
+<li><strong>CLI:</strong> <code>demo</code>, <code>verify</code>, <code>validate</code>, <code>keygen-test</code> (test keys only, refuses to overwrite). Zero required dependencies: bare Python stdlib with a pure-Python Ed25519 fallback.</li>
+<li><strong>Repo guard</strong> fails on planted secrets, personal paths, and business leakage, and passes on a clean tree.</li>
+</ul></section>
+
+<section><h2><span class="tag">ADVISORY</span> Real primitive, system not claimed</h2><ul>
+<li><strong>Dedupe keys</strong> are derived and stable on re-emission; there is no ingest store that collapses duplicates.</li>
+<li><strong>File-access events</strong> are a capture/validation primitive; nothing intercepts or logs file access automatically.</li>
+<li><strong>Foreman adapter one</strong> reports advisory decisions from the decision gate and logs agreement per run; decisions bind nothing until an owner arms binding mode.</li>
+<li><strong>BLOCKED semantics</strong> are live; no provider integration exists yet to report a provider outage as BLOCKED.</li>
+</ul></section>
+
+<section><h2><span class="tag">ROADMAP</span> Not built yet</h2><ul>
+<li>Provider adapters (including GitHub/local-git) and harness adapters behind a JSON envelope.</li>
+<li>Binding mode for the foreman gate, and a Hermes plugin wrapping the gate core, both gated on owner decision and adapter evidence.</li>
+<li>Plugin governance enforcement and earned-autonomy tiers beyond report-only, including trust-ledger promotion.</li>
+<li>The full produce &rarr; verify &rarr; receipt &rarr; merge loop as one automated system; today the primitives above are what ship.</li>
+</ul>
+<p class="muted">If a claim anywhere on this site is not backed by the LIVE list above, treat it as roadmap. That distinction is the product.</p></section>
+</main></body></html>
