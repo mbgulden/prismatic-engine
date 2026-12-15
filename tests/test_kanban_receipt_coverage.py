@@ -175,3 +175,28 @@ def test_adapter_post_failure_is_not_silent_success(monkeypatch):
 
     monkeypatch.setattr(kb, "post_comment", lambda task_id, line: None)
     assert kb.run("t_x") == 0
+
+
+def test_adapter_marker_quoted_in_review_does_not_block_post(monkeypatch):
+    """t_d949398b: a review comment quoting the marker (because the
+    adapter's own post had failed) permanently blocked the real receipt
+    comment under substring matching."""
+    from types import SimpleNamespace
+
+    from prismatic.review_factory.adapters import kanban as kb
+
+    kv = SimpleNamespace(
+        verdict=SimpleNamespace(final="CLEAN"),
+        artifact=SimpleNamespace(artifact_id="b7a33e85" + "0" * 56),
+    )
+    quoted = SimpleNamespace(
+        comments=[
+            "VERDICT: PASS — ok.\n\nAdvisory adapter: VERDICT CLEAN — "
+            "artifact b7a33e85 — checks: 4/4 pass. Agree."
+        ]
+    )
+    assert kb.already_posted(quoted, kv) is False
+    posted = SimpleNamespace(
+        comments=["VERDICT CLEAN — artifact b7a33e85 — checks: 4/4 pass — receipt: /x"]
+    )
+    assert kb.already_posted(posted, kv) is True
