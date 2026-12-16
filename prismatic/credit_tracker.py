@@ -40,6 +40,12 @@ MEDIA_COST_MAP = {
     "veo-quality-any": 100,
 }
 
+# GRO-4546: CREDIT_ALERT_DISABLED kill-switch for media-credit alerts.
+# Media credits are NOT AGY rate limits — this flag silences only the
+# media-credit exhaustion warning (Gemini image/video generation).
+# Default-off: unset (or anything but "1"/"true") keeps current behavior.
+CREDIT_ALERT_DISABLED = os.environ.get("CREDIT_ALERT_DISABLED", "").lower() in ("1", "true")
+
 class AIUltraCreditTracker:
     """Manages credit balance tracking and velocity alerting for Google AI Ultra.
 
@@ -241,6 +247,8 @@ class AIUltraCreditTracker:
 
         Returns a dictionary with alert details if triggered, or None.
         """
+        if CREDIT_ALERT_DISABLED:
+            return None
         remaining = self.get_remaining_credits()
         velocity = self.calculate_burn_velocity(lookback_hours=lookback_hours)
 
