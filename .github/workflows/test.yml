@@ -63,12 +63,14 @@ jobs:
             scripts/public_launch_smoke.py \
             scripts/public_security_readiness_audit.py \
             scripts/dashboard_visual_qa.py \
+            scripts/check_site_shell.py \
             tests/test_ci_queue_janitor.py \
             tests/test_plugin_load_gate.py \
             tests/test_pr_contract_lint.py \
             tests/test_public_security_readiness.py \
             tests/test_dashboard_ux_hardening.py \
             tests/test_foreman_gate.py \
+            tests/test_site_shell.py \
             scripts/foreman_gate_advisory.py \
             prismatic/quality/test_smoke.py
           python -m ruff format --check \
@@ -82,14 +84,19 @@ jobs:
             scripts/public_launch_smoke.py \
             scripts/public_security_readiness_audit.py \
             scripts/dashboard_visual_qa.py \
+            scripts/check_site_shell.py \
             tests/test_ci_queue_janitor.py \
             tests/test_plugin_load_gate.py \
             tests/test_pr_contract_lint.py \
             tests/test_public_security_readiness.py \
             tests/test_dashboard_ux_hardening.py \
             tests/test_foreman_gate.py \
+            tests/test_site_shell.py \
             scripts/foreman_gate_advisory.py \
             prismatic/quality/test_smoke.py
+
+      - name: Check site shell consistency
+        run: python3 scripts/check_site_shell.py
 
   contract-lint:
     name: "PR contract lint (structure only)"
