@@ -194,7 +194,7 @@ def check_ga4_presence(pages: list[str], repo_root: Path) -> tuple[bool, str]:
 
 
 def main():
-    repo_root = Path(__file__).parent.parent
+    repo_root = Path.cwd()  # Use current working directory, not script location
     pages = SHELL_PAGES
 
     print("Checking site shell consistency across 7 pages...")
