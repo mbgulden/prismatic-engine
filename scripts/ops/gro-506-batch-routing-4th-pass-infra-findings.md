@@ -17,7 +17,7 @@ dispatcher-fix decision.
 2. Prior triage notes are on disk and current: `gro-559-email-capture-triage.md`
    (`bc86fc63`), `gro-508-agent-ned-batch-triage.md` (`6c6ee952`),
    `gro-509-batch-routing-recurring.md` (`06f1ffb1`). **No new triage content this pass.**
-3. **Genuine new infra finding this run:** GPU node `k3s-node-230` (100.78.237.7) is
+3. **Genuine new infra finding this run:** GPU node `k3s-node-230` (<tailnet-ip>) is
    **OFFLINE** — Tailscale reports `offline, last seen 7d ago`; Ollama endpoint
    `:31434/api/tags` times out at 5s. This is unrelated to the routing bug but
    is the real infra news of this cron run.
@@ -60,7 +60,7 @@ Each prior pass committed ~150 lines of triage; the 5th would be pure noise.
 |--------------------------------|-------------------------------------------------------------------------|
 | Hermes VM `/` disk             | 🟢 30% used (87G / 292G)                                                |
 | GPU node `k3s-node-230` TCP    | 🔴 **offline** — Tailscale `last seen 7d ago`, Ollama `:31434` timed out |
-| PVE6 host `100.90.63.4:22`     | 🟢 reachable (SSH-2.0-Tailscale banner)                                  |
+| PVE6 host `<tailnet-ip>:22`     | 🟢 reachable (SSH-2.0-Tailscale banner)                                  |
 | `prismatic-engine` working tree| 🟢 clean on `ned/GRO-509`, now on fresh branch `ned/GRO-506`            |
 | Active locks (`swarm_locks.json`) | 🟢 only this run's `scripts/ops/` → ned                              |
 | Ned cron jobs.json             | 🟢 1 active job (`a9374c15f022` — this loop)                            |

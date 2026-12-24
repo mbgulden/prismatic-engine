@@ -8,7 +8,7 @@ what "working" looks like in the logs, and every failure mode with its fix.
 
 There is **no inbound GitHub webhook**. The deploy is triggered by
 `.github/workflows/post-merge-deploy.yml` — a GitHub Actions job that runs
-on a **self-hosted runner** on the deploy host (webtop-hermes) and POSTs an
+on a **self-hosted runner** on the deploy host (<fleet-host>) and POSTs an
 HMAC-signed JSON payload to the deploy receiver:
 
 ```
@@ -89,7 +89,7 @@ Each repo that wants post-merge deploys needs **all four**:
    **must** include `repository: ${{ github.repository }}` — without it the
    receiver refuses every trigger with a 400.
 2. **A runner the repo can access.** Today that is a self-hosted runner on
-   the deploy host (webtop-hermes), labelled `self-hosted, linux, x64`.
+   the deploy host (<fleet-host>), labelled `self-hosted, linux, x64`.
    GitHub-hosted runners are a silent no-op: nothing listens on their
    localhost, so the trigger dies and nobody is told.
 3. **The secrets.** As GitHub Actions repository secrets on the repo:
@@ -148,7 +148,7 @@ prismatic deploy validate-repo OWNER/REPO         # dry-run proof, no side effec
 goes. `http://${RECEIVER_HOST:-localhost}:9460/deploy`:
 
 - **Unset** -> `localhost`: the same-box setup (runner and receiver on one
-  host), which is today's webtop-hermes arrangement.
+  host), which is today's <fleet-host> arrangement.
 - **Set to a tailnet address or MagicDNS name** -> the runner POSTs to a
   remote receiver over the tailnet. That is WS7's lightweight fan-out:
   each node runs its own receiver, and a repo's workflow targets the node
@@ -161,7 +161,7 @@ The alternative for true push-from-GitHub instead of Actions-pull: §10.
 
 ## 7. What "working" looks like
 
-**Receiver log** (`~/.prismatic/logs/deploy-receiver.log` on webtop-hermes;
+**Receiver log** (`~/.prismatic/logs/deploy-receiver.log` on <fleet-host>;
 the systemd unit is `prismatic-deploy-receiver.service`). At every receiver
 start:
 
@@ -210,7 +210,7 @@ also lands here with `reason=unknown-repo-not-in-registry`.
 | 9 | Deploy fails mid-pipeline, 500 | `{"status": "failed", "deploy_record": {...}}`; alert `PostMergeDeployFailed` with `failure_reason=...` and `rolled_back=true/false` | Read `failure_reason` in `alerts.log` and the receiver log. If the gateway health checks failed, the receiver already rolled back to the previous release automatically |
 | 10 | Deploy hangs, then 500 | `"deploy timed out after 1800s"` | The deploy exceeded `PRISMATIC_DEPLOY_TIMEOUT_S` (default 1800). The receiver stays up; investigate the stuck step in the receiver log (a previous unbounded rsync hung it for 37 minutes) |
 | 11 | Deploy refused: SHA unknown in mirror | `pr_sha '<sha>' is not a commit in <src>; refusing to deploy` (pre-WS5 behavior) | The merge beat the 15-minute mirror sync timer. WS5 (fetch-before-validate) removes this race; until then, wait for the timer or re-run |
-| 12 | Receiver won't start | `RuntimeError: PRISMATIC_DEPLOY_SOURCE_REPO is not set` at startup | The receiver fail-fasts without an explicit deploy source. Set `PRISMATIC_DEPLOY_SOURCE_REPO` (the unit reads it from `~/.prismatic/secrets/deploy-receiver.env` on webtop-hermes) |
+| 12 | Receiver won't start | `RuntimeError: PRISMATIC_DEPLOY_SOURCE_REPO is not set` at startup | The receiver fail-fasts without an explicit deploy source. Set `PRISMATIC_DEPLOY_SOURCE_REPO` (the unit reads it from `~/.prismatic/secrets/deploy-receiver.env` on <fleet-host>) |
 | 13 | Receiver restarts in a loop / won't bind | Port 9460 already in use, or the env file is missing (the unit has no `-` prefix on `EnvironmentFile`, so a missing file fails the unit by design) | Free the port / restore `~/.prismatic/secrets/deploy-receiver.env` (0600) |
 
 All refusals are loud by design: missing secret, unknown repo, bad
@@ -242,7 +242,7 @@ GitHub's push-event schema (no `repository.full_name` lookup, no
 push event into the receiver's payload shape (with `repository`,
 `pr_sha`, ...).
 
-The receiver is not exposed to the public internet on webtop-hermes, so a
+The receiver is not exposed to the public internet on <fleet-host>, so a
 true webhook needs a tunnel or reverse proxy in front of `:9460` (e.g. a
 tailnet-serve endpoint, Cloudflare Tunnel, or an nginx reverse proxy with
 TLS), plus firewall rules limiting the source. This is a named alternative
