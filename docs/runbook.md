@@ -140,7 +140,7 @@ GROUP BY parent_id;
 
 > **Portability note:** paths below are written with `$HOME` / `$PRISMATIC_HOME`.
 > Concrete values shown in examples come from the reference deployment
-> (webtop-hermes, user `ubuntu`); substitute your own home directory on other machines.
+> (<fleet-host>, user `ubuntu`); substitute your own home directory on other machines.
 
 
 ### 4.1 What is backed up
