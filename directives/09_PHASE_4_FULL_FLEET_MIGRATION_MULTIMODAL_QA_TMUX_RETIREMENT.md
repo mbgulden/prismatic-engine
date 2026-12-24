@@ -3,7 +3,7 @@
 **Status:** Approved Architecture Directive & Operational Standard
 **Owner:** Prismatic Engine Core & Swarm Quality Assurance Maintainers
 **Target Linear Issue:** [GRO-4864](https://prismatic.growthwebdev.com/tab/tasks?issue=GRO-4864)
-**Applicable Nodes:** PVE Cluster (PVE1 Server GPU for Fred & Ned, PVE3 for George & Kai), `webtop-hermes` (Central Gateway/Hub), Lightbringer (Operator Satellite Client)
+**Applicable Nodes:** PVE Cluster (PVE1 Server GPU for Fred & Ned, PVE3 for George & Kai), `<fleet-host>` (Central Gateway/Hub), Lightbringer (Operator Satellite Client)
 **Prerequisite Commits:** Phase 1 (`[GRO-4861](https://prismatic.growthwebdev.com/tab/tasks?issue=GRO-4861)`), Phase 2 (`[GRO-4862](https://prismatic.growthwebdev.com/tab/tasks?issue=GRO-4862)`), Phase 3 (`[GRO-4863](https://prismatic.growthwebdev.com/tab/tasks?issue=GRO-4863)`)
 **System of Record:** `prismatic/fleet/manager.py` + `prismatic/verification/multimodal_qa.py` + OKF Standard
 
