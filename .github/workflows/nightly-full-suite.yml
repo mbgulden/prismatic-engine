@@ -20,6 +20,8 @@ jobs:
   full-suite:
     name: "review factory gate (tier B)"
     runs-on: ubuntu-latest
+    env:
+      PRISMATIC_DEPLOY_REQUIRE_HTTP: "0"
     timeout-minutes: 120
     steps:
       - name: Checkout Repository
