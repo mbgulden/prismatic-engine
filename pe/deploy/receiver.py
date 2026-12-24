@@ -985,11 +985,14 @@ class DeployReceiverPipeline:
         # require_http=True: the deploy path must not report success while
         # the gateway is unreachable (2026-09-28: the check passed with the
         # gateway down because STRICT_HTTP_HEALTH is unset in production).
+        # PRISMATIC_DEPLOY_REQUIRE_HTTP=0 is the explicit opt-out for CI on
+        # GitHub-hosted runners, where no gateway listens; production keeps
+        # the strict default.
         health_res = self.health_checker.check(
             version_dir=version_dir,
             release_symlink=runner.release_symlink,
             dry_run=is_dry_run,
-            require_http=True,
+            require_http=os.environ.get("PRISMATIC_DEPLOY_REQUIRE_HTTP", "1") not in ("0", "false", "False"),
         )
 
         if not health_res["passed"]:
