@@ -8,7 +8,7 @@ It is the starting point for any new machine: set `User=`, review `ExecStart` an
 
 - `templates/systemd/` — **portable.** No hardcoded usernames, home directories, or
   release paths. Use this on fresh installs.
-- `scripts/*.service` — **this box's installed units** (webtop-hermes). They pin
+- `scripts/*.service` — **this box's installed units** (<fleet-host>). They pin
   `/home/ubuntu/.prismatic/venv_stable` and the runtime checkout on purpose, guarded by
   `prismatic/review_factory/tests/test_systemd_unit_install_paths.py`. Copy from them as
   reference, but do not install them verbatim on another machine.

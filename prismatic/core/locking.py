@@ -105,7 +105,7 @@ class _LegacyTolerantFileBackend(FileBackend):
         return _normalize_registry_data(super()._read_data())
 
 # Default values if not provided
-PRISMATIC_HOME = os.environ.get("PRISMATIC_HOME", "/home/ubuntu")
+PRISMATIC_HOME = os.environ.get("PRISMATIC_HOME", os.path.expanduser("~"))
 DEFAULT_LOCK_FILE = Path(PRISMATIC_HOME) / ".antigravity" / "swarm_locks.json"
 DEFAULT_AUDIT_LOG_DIR = Path(PRISMATIC_HOME) / ".antigravity" / "audit"
 DEFAULT_AUDIT_LOG_FILE = DEFAULT_AUDIT_LOG_DIR / "swarmlock_audit.jsonl"
