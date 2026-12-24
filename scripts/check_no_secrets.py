@@ -8,7 +8,10 @@ A line may carry an explicit `secret-scan: allow` marker for a reviewed
 dummy fixture; that marker is auditable in review.
 """
 import re
+import io
 import subprocess
+import tarfile
+import zipfile
 import sys
 import tempfile
 from pathlib import Path
@@ -78,6 +81,42 @@ def scan_text(rel: str, text: str) -> list[str]:
     return hits
 
 
+ARCHIVE_SUFFIXES = (".tar", ".tar.gz", ".tgz", ".zip")
+
+
+def scan_archive(rel: str, data: bytes) -> list[str]:
+    """Scan archive member names + credential patterns (counts only)."""
+    hits = []
+    members: list[tuple[str, bytes]] = []
+    try:
+        if rel.endswith(".zip"):
+            with zipfile.ZipFile(io.BytesIO(data)) as zf:
+                for info in zf.infolist():
+                    if info.file_size <= 5_000_000:
+                        members.append((info.filename, zf.read(info)))
+        else:
+            with tarfile.open(fileobj=io.BytesIO(data)) as tf:
+                for m in tf.getmembers():
+                    if m.isfile() and m.size <= 5_000_000:
+                        f = tf.extractfile(m)
+                        if f:
+                            members.append((m.name, f.read()))
+    except Exception:
+        return [f"{rel}:0 unreadable-archive"]
+    for name, blob in members:
+        if forbidden_name(name):
+            hits.append(f"{rel}!{name}:0 forbidden-tracked-filename")
+        try:
+            text = blob.decode()
+        except UnicodeDecodeError:
+            continue
+        hits.extend(
+            f"{rel}!{h}" for h in scan_text(name, text)
+            if "forbidden-tracked" not in h
+        )
+    return hits
+
+
 def scan_repo(root: Path) -> list[str]:
     files = subprocess.check_output(
         ["git", "-C", str(root), "ls-files"], text=True
@@ -88,10 +127,18 @@ def scan_repo(root: Path) -> list[str]:
             continue
         p = root / rel
         try:
-            if not p.is_file() or p.stat().st_size > 2_000_000:
+            if not p.is_file():
+                continue
+            if rel.endswith(ARCHIVE_SUFFIXES):
+                if p.stat().st_size <= 100_000_000:
+                    hits.extend(scan_archive(rel, p.read_bytes()))
+                continue
+            if p.stat().st_size > 2_000_000:
                 continue
             text = p.read_text()
-        except (OSError, UnicodeDecodeError):
+        except OSError:
+            continue
+        except UnicodeDecodeError:
             continue
         hits.extend(scan_text(rel, text))
     return hits
@@ -114,9 +161,16 @@ def self_test() -> int:
     if failures or clean:
         print(f"self-test FAIL missed={failures} clean_hits={clean}")
         return 1
-    with tempfile.TemporaryDirectory() as td:
-        Path(td, "x.txt").write_text("clean\n")
-    print("self-test PASS known-bad=4/4 caught clean=0 hits")
+    buf = io.BytesIO()
+    with tarfile.open(fileobj=buf, mode="w") as tf:
+        payload = ("EXAMPLE_API_KEY=" + "z" * 32 + "\n").encode()
+        info = tarfile.TarInfo(".env.clean")
+        info.size = len(payload)
+        tf.addfile(info, io.BytesIO(payload))
+    if not scan_archive("source.tar", buf.getvalue()):
+        print("self-test FAIL missed=archive")
+        return 1
+    print("self-test PASS known-bad=5/5 caught clean=0 hits")
     return 0
 
 
