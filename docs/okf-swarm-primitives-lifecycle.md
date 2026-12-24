@@ -126,10 +126,10 @@ bash /home/ubuntu/.prismatic/update-all-primitives.sh
 ### Option B: Remote One-Liner from Windows / Dev Machine
 ```powershell
 # Update a single primitive via SSH
-ssh ubuntu@100.83.32.92 "bash /home/ubuntu/.prismatic/update-swarmcron.sh"
+ssh ubuntu@<tailnet-ip> "bash /home/ubuntu/.prismatic/update-swarmcron.sh"
 
 # Or update all primitives across the server
-ssh ubuntu@100.83.32.92 "bash /home/ubuntu/.prismatic/update-all-primitives.sh"
+ssh ubuntu@<tailnet-ip> "bash /home/ubuntu/.prismatic/update-all-primitives.sh"
 ```
 
 ---
