@@ -343,7 +343,13 @@ def _git_dir(
         .decode()
         .strip()
     )
-    return _safe_path(Path(value), kind="git directory")
+    # Git may prepend warnings (e.g. an alternates file pointing at a
+    # missing object store) to stdout; the git dir is the absolute-path
+    # line. Without this, a partial-object repo misreports invalid_path
+    # instead of incomplete_objects on hosts where that path is absent.
+    lines = [line.strip() for line in value.splitlines() if line.strip()]
+    absolute = [line for line in lines if line.startswith("/")]
+    return _safe_path(Path(absolute[-1] if absolute else value), kind="git directory")
 
 
 def _assert_detached(
