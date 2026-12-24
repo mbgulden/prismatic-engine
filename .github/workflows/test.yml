@@ -99,7 +99,9 @@ jobs:
     # The `contract-waiver` label + a `## Waiver reason` section is the
     # audited escape hatch (waiver use is surfaced in the autonomy digest).
     # pull_request-only: push events have no PR body to check.
-    if: github.event_name == 'pull_request'
+    # Dependabot bodies can never carry the contract sections; gating them
+    # only kept every dependency PR red. Human/agent PRs still gated.
+    if: github.event_name == 'pull_request' && github.event.pull_request.user.login != 'dependabot[bot]'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
