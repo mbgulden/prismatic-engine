@@ -2,7 +2,7 @@
 Unified Multi-Agent Streaming Swarm Audit Engine.
 
 Coordinates Fred, George, Kai, and Ned across ALL streaming surfaces:
-1. Telegram progressive edit-streaming to Michael Gulden (8190664947).
+1. Telegram progressive edit-streaming to Michael Gulden (chat id from TELEGRAM_CHAT_ID env).
 2. Prismatic Gateway SwarmLock lease acquisition and release.
 3. Prismatic Hub Signals console real-time SSE telemetry emission.
 4. Hermes Agent Dashboard (port 9119) state and session synchronization.
@@ -11,6 +11,7 @@ Coordinates Fred, George, Kai, and Ned across ALL streaming surfaces:
 import datetime
 import hashlib
 import json
+import os
 import sqlite3
 import time
 import urllib.request
@@ -21,32 +22,32 @@ from prismatic.fleet.telegram import DynamicTelegramThrottler, TelegramStreamer
 
 GATEWAY_URL = "http://127.0.0.1:9000"
 DASHBOARD_URL = "http://127.0.0.1:9119"
-TELEGRAM_CHAT_ID = "8190664947"
+TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "")
 AUDIT_DOC = Path("/home/ubuntu/work/prismatic-engine/docs/UNIFIED_STREAMING_SWARM_AUDIT.md")
 DOC_RESOURCE = "docs/UNIFIED_STREAMING_SWARM_AUDIT.md"
 
 AGENTS = {
     "fred": {
         "name": "Fred (Orchestrator)",
-        "token": "8929563456:AAGRh-zbn7F0em1XzAg3701aBybTqTfK34w",
+        "token": os.environ.get("TELEGRAM_BOT_TOKEN_FRED", ""),
         "profile": "orchestrator",
         "color": "🟣",
     },
     "george": {
         "name": "George (Concurrency)",
-        "token": "8942228457:AAHBRxm4Ax7kv28FgLRi3K7C2QelpAt9W10",
+        "token": os.environ.get("TELEGRAM_BOT_TOKEN_GEORGE", ""),
         "profile": "george",
         "color": "🔵",
     },
     "kai": {
         "name": "Kai (UI/UX & Mobile)",
-        "token": "8927071276:AAEN4QSMJp5UGIZk_u9qIG-XT-H9cwizru4",
+        "token": os.environ.get("TELEGRAM_BOT_TOKEN_KAI", ""),
         "profile": "kai",
         "color": "🟢",
     },
     "ned": {
         "name": "Ned (Security & Proof)",
-        "token": "8733866063:AAFZHwqeWoccPA0R7c-oY3iL7E6olFM3WwU",
+        "token": os.environ.get("TELEGRAM_BOT_TOKEN_NED", ""),
         "profile": "ned",
         "color": "🟠",
     },
@@ -166,9 +167,25 @@ def record_hermes_dashboard_session(profile: str, user_prompt: str, assistant_re
 
 
 def execute_unified_audit():
+    _missing = [
+        name
+        for name in (
+            "TELEGRAM_CHAT_ID",
+            "TELEGRAM_BOT_TOKEN_FRED",
+            "TELEGRAM_BOT_TOKEN_GEORGE",
+            "TELEGRAM_BOT_TOKEN_KAI",
+            "TELEGRAM_BOT_TOKEN_NED",
+        )
+        if not os.environ.get(name)
+    ]
+    if _missing:
+        raise SystemExit(
+            "Missing required environment variables (set via secret store, "
+            "never commit): " + ", ".join(_missing)
+        )
     print("=========================================================================")
     print("STARTING UNIFIED STREAMING SWARM AUDIT ACROSS ALL SURFACES")
-    print("1. Telegram Progressive Stream (chat 8190664947)")
+    print("1. Telegram Progressive Stream (chat id from TELEGRAM_CHAT_ID env)")
     print("2. Prismatic Engine Signals Tab (SSE stream)")
     print("3. SwarmLock Distributed Leases (/locks)")
     print("4. Hermes Chat Desktop Portal (port 9119)")
