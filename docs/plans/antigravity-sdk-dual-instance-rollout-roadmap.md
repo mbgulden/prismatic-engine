@@ -4,10 +4,10 @@
 **Owner:** Prismatic Engine Core & Swarm Orchestration Maintainers
 **Decision Target:** [`docs/okf-antigravity-sdk-dual-instance-integration.md`](https://prismatic.growthwebdev.com/workspaces?file=docs/okf-antigravity-sdk-dual-instance-integration.md)
 **Applicable Nodes:**
-- **PVE1** (`100.114.18.91`): Dedicated Server with **Always-On Server GPU** (Fred & Ned)
-- **PVE3** (`100.115.231.48`): Dedicated Server (George & Kai)
-- **`webtop-hermes`** (`100.83.32.92`): 24/7 Central Gateway, Swarm Hub & SQLite WAL Authority
-- **Lightbringer** (`100.93.104.46`): Windows 11 Laptop — **Operator Satellite Client** (Zero Background Queue Dependency)
+- **PVE1** (`<tailnet-ip>`): Dedicated Server with **Always-On Server GPU** (Fred & Ned)
+- **PVE3** (`<tailnet-ip>`): Dedicated Server (George & Kai)
+- **`<fleet-host>`** (`<tailnet-ip>`): 24/7 Central Gateway, Swarm Hub & SQLite WAL Authority
+- **Lightbringer** (`<tailnet-ip>`): Windows 11 Laptop — **Operator Satellite Client** (Zero Background Queue Dependency)
 **Associated Linear Epics:** [GRO-4860](https://prismatic.growthwebdev.com/tab/tasks?issue=GRO-4860), [GRO-4852](https://prismatic.growthwebdev.com/tab/tasks?issue=GRO-4852), [GRO-4203](https://prismatic.growthwebdev.com/tab/tasks?issue=GRO-4203)
 
 ---
@@ -20,7 +20,7 @@ This master roadmap coordinates the operational deployment of the **Google Antig
 1. **Server-Grade Always-On Fleet**: 24/7 autonomous swarm tasks execute exclusively on dedicated server hardware:
    - **PVE1**: Dedicated enterprise server equipped with an **always-on server GPU**. Executes compute-heavy tasks for **Fred** (Lead Orchestrator) and **Ned** (Verification/Proof).
    - **PVE3**: Dedicated server hosting **George** (Concurrency/Leases) and **Kai** (UI/Mobile/Browser QA).
-   - **`webtop-hermes`**: Linux VM 800 hosting the Central Gateway, SQLite WAL store authority, and SwarmLock coordinator.
+   - **`<fleet-host>`**: Linux VM 800 hosting the Central Gateway, SQLite WAL store authority, and SwarmLock coordinator.
 2. **Resilient Operator Satellite Client**:
    - **Lightbringer** is Michael's personal mobile development laptop.
    - It is integrated via the **Operator Satellite Protocol**: gains interactive in-session SwarmLock protection, live telemetry streaming, and ad-hoc local GPU acceleration for Michael's personal prompt turns.
