@@ -7,13 +7,13 @@ fixture is caught (dummy values are built at runtime, never committed).
 A line may carry an explicit `secret-scan: allow` marker for a reviewed
 dummy fixture; that marker is auditable in review.
 """
+
 import re
 import io
 import subprocess
 import tarfile
 import zipfile
 import sys
-import tempfile
 from pathlib import Path
 
 PATTERNS = {
@@ -43,9 +43,7 @@ SELF = "scripts/check_no_secrets.py"
 
 def forbidden_name(rel: str) -> bool:
     name = Path(rel).name
-    if name.startswith(".env") and not re.search(
-        r"\.(example|template|sample)$", name
-    ):
+    if name.startswith(".env") and not re.search(r"\.(example|template|sample)$", name):
         return True
     if re.search(r"private-key|\.private\.pem$|\.p12$|\.pfx$", name):
         return True
@@ -60,8 +58,8 @@ def scan_text(rel: str, text: str) -> list[str]:
     hits = []
     if forbidden_name(rel):
         hits.append(f"{rel}:0 forbidden-tracked-filename")
-    assign_scope = (
-        Path(rel).suffix in ASSIGN_SUFFIXES or Path(rel).name.startswith(".env")
+    assign_scope = Path(rel).suffix in ASSIGN_SUFFIXES or Path(rel).name.startswith(
+        ".env"
     )
     for i, line in enumerate(text.splitlines(), 1):
         if "secret-scan: allow" in line:
@@ -111,8 +109,7 @@ def scan_archive(rel: str, data: bytes) -> list[str]:
         except UnicodeDecodeError:
             continue
         hits.extend(
-            f"{rel}!{h}" for h in scan_text(name, text)
-            if "forbidden-tracked" not in h
+            f"{rel}!{h}" for h in scan_text(name, text) if "forbidden-tracked" not in h
         )
     return hits
 

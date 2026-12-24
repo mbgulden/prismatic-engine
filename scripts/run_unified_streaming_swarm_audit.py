@@ -18,7 +18,7 @@ import urllib.request
 from pathlib import Path
 
 from prismatic.fleet.db import execute_with_retry, init_sqlite_connection
-from prismatic.fleet.telegram import DynamicTelegramThrottler, TelegramStreamer
+from prismatic.fleet.telegram import TelegramStreamer
 
 GATEWAY_URL = "http://127.0.0.1:9000"
 DASHBOARD_URL = "http://127.0.0.1:9119"
