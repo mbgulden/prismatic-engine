@@ -3,7 +3,7 @@
 **Status:** Approved Architecture Directive & Operational Standard
 **Owner:** Prismatic Engine Core & Swarm Concurrency Maintainers
 **Target Linear Issue:** [GRO-4862](https://prismatic.growthwebdev.com/tab/tasks?issue=GRO-4862)
-**Applicable Nodes:** PVE Cluster (PVE1 Server GPU for Fred & Ned, PVE3 for George & Kai), `webtop-hermes` (Central Gateway/Hub), Lightbringer (Operator Satellite Client)
+**Applicable Nodes:** PVE Cluster (PVE1 Server GPU for Fred & Ned, PVE3 for George & Kai), `<fleet-host>` (Central Gateway/Hub), Lightbringer (Operator Satellite Client)
 **Prerequisite Commits:** Phase 1 (`[GRO-4861](https://prismatic.growthwebdev.com/tab/tasks?issue=GRO-4861)`), `3429b787` (Directive 05), `d7f7b649` (Directive 04)
 **System of Record:** `prismatic/harnesses/agy_sdk_hooks.py` + `tests/test_agy_sdk_hooks_and_fencing.py` + OKF Standard
 
