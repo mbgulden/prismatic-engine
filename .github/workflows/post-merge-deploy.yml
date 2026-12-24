@@ -30,10 +30,10 @@ jobs:
     # listens -- a correctly-signed POST triggers the actual post-merge
     # deploy pipeline. On GitHub-hosted runners this was a silent
     # no-op because nothing listened on the runner's localhost.
-    runs-on: [self-hosted, linux, x64]
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 5
 

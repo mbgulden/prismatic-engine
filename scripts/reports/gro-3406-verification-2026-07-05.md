@@ -9,7 +9,7 @@ Verified at: 2026-07-05T12:33:36Z
 ## Findings
 
 - The original Fred job `558b141146ed` is intentionally disabled in `/home/ubuntu/.hermes/profiles/fred/cron/jobs.json`.
-- Its `paused_reason` states it was auto-disabled by Golden Thread sync on 2026-06-30 16:10 UTC because `http://100.78.237.7:31435/api/quota` was unreachable.
+- Its `paused_reason` states it was auto-disabled by Golden Thread sync on 2026-06-30 16:10 UTC because `http://<tailnet-ip>:31435/api/quota` was unreachable.
 - The old Fred output artifacts in `/home/ubuntu/.hermes/profiles/fred/cron/output/558b141146ed/` all fail with the same endpoint-unreachable error, matching the paused reason.
 - The same old job record/output is mirrored in the orchestrator profile; this is the same obsolete endpoint-specific watcher family already verified for [GRO-3409](https://prismatic.growthwebdev.com/tab/tasks?issue=GRO-3409).
 - A successor quota job exists and is enabled in both Fred and orchestrator ledgers: `47d47b744c4c` (`AGY Quota Poller — every 15min, writes to quota_state.db`) running `agy_quota_poller.sh` every 15 minutes.
