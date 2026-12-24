@@ -211,7 +211,7 @@ from prismatic.gateway.verification_daemon import (
     stop_verification_daemon,
 )
 from prismatic.gateway.webhook_receipt_emitter import handle_github_webhook_event
-from prismatic.gateway.release_info import get_running_sha
+from prismatic.gateway.release_info import get_running_sha, write_deployed_sha_marker
 from prismatic.gateway.truth import get_truth_snapshot
 from prismatic.linear_rate_limit import (
     LINEAR_RATE_LIMIT_CIRCUIT_BREAKER_MARKER,
@@ -412,6 +412,7 @@ async def lifespan(app: FastAPI):
     global _started_at, _run_store, _ipc_listener, _uds_proxy
 
     _started_at = time.time()
+    write_deployed_sha_marker()
 
     # Initialize EventBus (ensure singleton)
     get_event_bus()
