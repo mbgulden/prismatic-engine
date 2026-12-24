@@ -9,7 +9,7 @@ void. The canary's *intent* (prove a harness path before fleet rollout) is uncha
 only the harness assumption changes.
 **Owner:** Prismatic Engine Core & Swarm Orchestration Maintainers
 **Target Linear Issue:** [GRO-4861](https://prismatic.growthwebdev.com/tab/tasks?issue=GRO-4861) (historical; AGY-SDK scope closed)
-**Applicable Nodes:** PVE Cluster (PVE1 Server GPU for Fred & Ned, PVE3 for George & Kai), `webtop-hermes` (Central Gateway/Hub), Lightbringer (Operator Satellite Client)
+**Applicable Nodes:** PVE Cluster (PVE1 Server GPU for Fred & Ned, PVE3 for George & Kai), `<fleet-host>` (Central Gateway/Hub), Lightbringer (Operator Satellite Client)
 **System of Record:** `prismatic/harnesses/base.py` (`AgentHarness` contract) + `prismatic/harnesses/README.md`
 
 > **Original AGY-SDK version (2026-09-0X) — retained for the record, DO NOT EXECUTE:**

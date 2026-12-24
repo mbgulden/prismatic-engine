@@ -70,15 +70,15 @@ cronjob create no_agent=true schedule="every 10m" \
 ## Proxmox Access
 
 Cluster nodes accessible via Tailscale SSH:
-- pve1: 100.114.18.91 (377 GiB RAM, 2 VMs)
-- pve2: 100.119.225.27 (62 GiB, 2 VMs) — watch RAM (currently 84%)
-- pve3: 100.115.231.48 (62 GiB, 1 VM)
-- pve6: 100.90.63.4 (188 GiB, 3 VMs including webtop-hermes)
+- pve1: <tailnet-ip> (377 GiB RAM, 2 VMs)
+- pve2: <tailnet-ip> (62 GiB, 2 VMs) — watch RAM (currently 84%)
+- pve3: <tailnet-ip> (62 GiB, 1 VM)
+- pve6: <tailnet-ip> (188 GiB, 3 VMs including <fleet-host>)
 - pve4, pve5: offline (last seen 45+ days)
 
 SSH command pattern:
 ```bash
-ssh -o StrictHostKeyChecking=no -o ConnectTimeout=5 root@100.114.18.91 'uptime; free -h; qm list'
+ssh -o StrictHostKeyChecking=accept-new -o ConnectTimeout=5 root@<tailnet-ip> 'uptime; free -h; qm list'
 ```
 
 ## Pitfalls
