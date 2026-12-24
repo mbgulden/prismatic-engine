@@ -49,3 +49,32 @@ def get_running_sha(anchor: Path | None = None) -> str | None:
             break
         current = parent
     return None
+
+
+def write_deployed_sha_marker(sha: str | None = None) -> bool:
+    """Write ~/prismatic-engine/DEPLOYED_SHA with the running release SHA.
+
+    The foreman advisory gate reads that marker; nothing wrote it, so it
+    froze at a Dec 15 manual value. The deploy receiver runs from a pinned
+    stable venv, so the gateway (redeployed every merge) is the writer
+    that actually updates. Best-effort: never fail startup.
+    Override path with PRISMATIC_DEPLOYED_SHA_FILE (tests).
+    """
+    sha = sha or get_running_sha()
+    if not sha:
+        return False
+    target = Path(
+        os.environ.get(
+            "PRISMATIC_DEPLOYED_SHA_FILE",
+            str(Path.home() / "prismatic-engine" / "DEPLOYED_SHA"),
+        )
+    )
+    try:
+        if not target.parent.is_dir():
+            return False
+        tmp = target.with_suffix(".tmp")
+        tmp.write_text(sha.strip() + "\n", encoding="utf-8")
+        tmp.replace(target)
+        return True
+    except OSError:
+        return False
