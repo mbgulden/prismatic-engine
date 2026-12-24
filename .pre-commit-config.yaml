@@ -33,3 +33,10 @@ repos:
         language: system
         pass_filenames: false
         files: ^(plugins/|prismatic/core/registry\.py|prismatic/quality/plugin_load\.py)
+  - repo: local
+    hooks:
+      - id: check-no-secrets
+        name: Secret scan (hardcoded credentials)
+        entry: python3 scripts/check_no_secrets.py .
+        language: system
+        pass_filenames: false
