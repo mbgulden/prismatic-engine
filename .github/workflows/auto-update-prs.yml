@@ -17,8 +17,10 @@ name: auto-update-prs
 on:
   push:
     branches: [main]
-  pull_request:
-    types: [opened, synchronize, reopened]
+  # No pull_request trigger: the global concurrency group below cancels
+  # in-progress runs, and a cancelled run attached to a PR head kept every
+  # PR UNSTABLE. Behind-PRs are updated on every push to main (when they
+  # actually fall behind) and via workflow_dispatch.
   workflow_dispatch:
 
 # Concurrent runs could push conflicting updates to the same PR
