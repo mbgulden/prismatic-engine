@@ -355,7 +355,7 @@ def test_agent_governance_full_payload_redacts_untrusted_display_secret_material
                     "issue_identifier": "GRO-4100",
                     "proof": {
                         "log": "contains\nDUMMY_CONTROL_VALUE",
-                        "marker": "github_pat_DUMMY_MARKER_VALUE1234567890",
+                        "marker": "github_pat_DUMMY_MARKER_VALUE1234567890",  # secret-scan: allow dummy fixture
                         "result": "secret=DUMMY_AUDIT_VALUE",
                     },
                     "nested": {"marker": "DUMMY_MARKER_VALUE"},
