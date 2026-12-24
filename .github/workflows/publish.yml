@@ -79,7 +79,7 @@ jobs:
           if-no-files-found: error
 
       - name: Generate build provenance
-        uses: actions/attest-build-provenance@v1
+        uses: actions/attest-build-provenance@v4
         with:
           subject-path: "dist/*"
 
