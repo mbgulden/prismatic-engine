@@ -25,7 +25,7 @@ something new breaks on the infra side.").
    4th-pass note (`/home/ubuntu/.hermes/profiles/orchestrator/scripts/ned_delta_dispatcher.py`
    line 195/201) is still the unblocker. I'm not touching it from the ned profile.
 2. **Infra health snapshot at this cron tick (NEW vs. 5th pass):**
-   - 🔴 GPU node `k3s-node-230` (100.78.237.7) — **still OFFLINE**, now `last
+   - 🔴 GPU node `k3s-node-230` (<tailnet-ip>) — **still OFFLINE**, now `last
      seen 7d+` (same as 5th pass; no change). Ollama `:31434/api/tags` times
      out. SSH times out. **Has been down ~7+ days** — physical power check
      needed at Michael's earliest convenience. Affects all local-model cron
@@ -54,11 +54,11 @@ something new breaks on the infra side.").
      in the **"active; relay 'sea'; offline"** state with **TX bytes
      but zero RX** — this means Tailscale coordination knows about them
      but they cannot actually receive packets. Affected:
-     - `k3s-node-230` (100.78.237.7) — 7d ago
-     - `pve1` (100.114.18.91) — **5d ago** (the only one newer than 7d)
-     - `pve2` (100.119.225.27) — 7d ago
-     - `pve3` (100.115.231.48) — 7d ago
-     - `pve6` (100.90.63.4) is the **only PVE host with `active; direct`**
+     - `k3s-node-230` (<tailnet-ip>) — 7d ago
+     - `pve1` (<tailnet-ip>) — **5d ago** (the only one newer than 7d)
+     - `pve2` (<tailnet-ip>) — 7d ago
+     - `pve3` (<tailnet-ip>) — 7d ago
+     - `pve6` (<tailnet-ip>) is the **only PVE host with `active; direct`**
        and is fully reachable.
      This looks like a **coordinated outage** at the SEA DERP relay or
      a power/network event at the home lab around 5–7 days ago. Was

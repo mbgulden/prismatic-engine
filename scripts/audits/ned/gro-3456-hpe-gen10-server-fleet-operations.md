@@ -13,8 +13,8 @@
 
 - ✅ Fleet source-of-truth topology identifies two HPE Gen10 hosts: `pve5` and `pve6`, both listed as **HP DL360 Gen10** CPU worker/subnet-router hosts.
 - ✅ Current Sovereign Sentinel inventory was refreshed at `2026-07-05T20:01:04Z` and contains Proxmox/OS-level hardware state for `pve6`.
-- 🟢 `pve6` is reachable on LAN (`192.168.1.205`) and Tailscale (`100.90.63.4`): ping 0% packet loss; TCP 22 and 8006 open.
-- 🔴 `pve5` is down/unreachable on LAN (`192.168.1.204`) and Tailscale (`100.65.32.83`): ping 100% packet loss; TCP 22/443/623/8006 all closed or filtered.
+- 🟢 `pve6` is reachable on LAN (`<lan-ip>`) and Tailscale (`<tailnet-ip>`): ping 0% packet loss; TCP 22 and 8006 open.
+- 🔴 `pve5` is down/unreachable on LAN (`<lan-ip>`) and Tailscale (`<tailnet-ip>`): ping 100% packet loss; TCP 22/443/623/8006 all closed or filtered.
 - 🟡 No iLO/IPMI/Redfish credentials or host variables were found in Ned/orchestrator env files (`ILO_*`, `IPMI_*`, `HPE_ILO_*` all absent).
 - 🟡 No iLO alert/event-log collector was found in the current code search. The only HPE-specific action surface is a dashboard “fan overdrive” path that stops `hp_thermostat.service` over SSH; that is not health monitoring.
 - 🟡 Firmware evidence exists only in stale snapshot artifacts (`Snapshot_2026-04-26_001645`), mostly disk/NIC firmware lines. There is no current HPE SPP/iLO/BIOS firmware status ledger.
@@ -26,8 +26,8 @@ Topology source: `/home/ubuntu/work/SovereignSentinel/topology.json`.
 
 | Host | Hardware | LAN | Tailscale | Role | Current state |
 |---|---|---:|---:|---|---|
-| `pve5` | HP DL360 Gen10 | `192.168.1.204` | `100.65.32.83` | CPU Worker / Subnet Router | 🔴 unreachable/offline |
-| `pve6` | HP DL360 Gen10 | `192.168.1.205` | `100.90.63.4` | CPU Worker / Subnet Router | 🟢 reachable; inventory says online |
+| `pve5` | HP DL360 Gen10 | `<lan-ip>` | `<tailnet-ip>` | CPU Worker / Subnet Router | 🔴 unreachable/offline |
+| `pve6` | HP DL360 Gen10 | `<lan-ip>` | `<tailnet-ip>` | CPU Worker / Subnet Router | 🟢 reachable; inventory says online |
 
 Related resale inventory also contains one decommissioned `HPE ProLiant DL380 Gen10` (`HW-RACK-001`) in `/home/ubuntu/work/homelab/inventory.json`; that is not part of the active Proxmox fleet.
 
@@ -39,11 +39,11 @@ Probe timestamp: `2026-07-05T20:25:33Z`.
 
 | Target | IP | Ping loss | TCP 22 | TCP 443 | TCP 623/IPMI | TCP 8006/PVE |
 |---|---:|---:|---:|---:|---:|---:|
-| `pve5_lan` | `192.168.1.204` | 100% | closed/filtered | closed/filtered | closed/filtered | closed/filtered |
-| `pve5_ts` | `100.65.32.83` | 100% | closed/filtered | closed/filtered | closed/filtered | closed/filtered |
-| `pve6_lan` | `192.168.1.205` | 0% | open | closed/filtered | closed/filtered | open |
-| `pve6_ts` | `100.90.63.4` | 0% | open | closed/filtered | closed/filtered | open |
-| `gpu_230_ts` | `100.78.237.7` | 100% | closed/filtered | closed/filtered | closed/filtered | closed/filtered |
+| `pve5_lan` | `<lan-ip>` | 100% | closed/filtered | closed/filtered | closed/filtered | closed/filtered |
+| `pve5_ts` | `<tailnet-ip>` | 100% | closed/filtered | closed/filtered | closed/filtered | closed/filtered |
+| `pve6_lan` | `<lan-ip>` | 0% | open | closed/filtered | closed/filtered | open |
+| `pve6_ts` | `<tailnet-ip>` | 0% | open | closed/filtered | closed/filtered | open |
+| `gpu_230_ts` | `<tailnet-ip>` | 100% | closed/filtered | closed/filtered | closed/filtered | closed/filtered |
 
 Interpretation:
 
@@ -67,13 +67,13 @@ Current inventory summary for the active HPE hosts:
 | Host | Inventory state | Evidence |
 |---|---:|---|
 | `pve5` | offline | `proxmox_status.status = offline`; no VMs/storage/disks collected in current inventory. |
-| `pve6` | online | `proxmox_status.status = online`; host `192.168.1.205`; scanned at `2026-07-05T20:01:01.703789+00:00`. |
+| `pve6` | online | `proxmox_status.status = online`; host `<lan-ip>`; scanned at `2026-07-05T20:01:01.703789+00:00`. |
 
 `pve6` current inventory excerpts:
 
 - Memory: 377.5 GiB total, 158.5–158.6 GiB used (~42%).
 - Root disk: ~9.4 GiB used / 46.1 GiB total (~20.4%).
-- VMs: `webtop-hermes` running, `k3s-node-235` running, `hb-master-3` running, `sriov-flasher-6` stopped.
+- VMs: `<fleet-host>` running, `k3s-node-235` running, `hb-master-3` running, `sriov-flasher-6` stopped.
 - Storage: `Synology_NAS` enabled at ~81.7%; local pools well below warning thresholds.
 
 Assessment:
