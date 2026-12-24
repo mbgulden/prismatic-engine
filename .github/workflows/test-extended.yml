@@ -28,7 +28,10 @@ jobs:
     env:
       PRISMATIC_DEPLOY_REQUIRE_HTTP: "0"
     timeout-minutes: 30
-    continue-on-error: true
+    # NOTE: continue-on-error lives on the test step below, not the job:
+    # job-level continue-on-error still records a FAILURE check on the PR,
+    # which kept every PR UNSTABLE for quarantined failures that are
+    # informational by design.
     steps:
       - name: Checkout Repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -47,4 +50,12 @@ jobs:
           python -m pip install -e ".[release]" pytest-xdist pytest-timeout
 
       - name: Run extended suite
-        run: python -m pytest tests --quarantine-mode=extended -q -p no:cacheprovider -n 4 --dist loadfile --timeout=300 -rfE
+        continue-on-error: true
+        run: |
+          set +e
+          python -m pytest tests --quarantine-mode=extended -q -p no:cacheprovider -n 4 --dist loadfile --timeout=300 -rfE
+          rc=$?
+          if [ $rc -ne 0 ]; then
+            echo "::warning::extended suite exited $rc (informational; quarantined failures expected — see log above)"
+          fi
+          exit $rc
