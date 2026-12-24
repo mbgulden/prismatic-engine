@@ -618,7 +618,8 @@ box-shadow: 0 0 30px rgba(213,0,249,0.2)
   transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
 }
 html.js .scroll-reveal {
-  opacity: 0;
+  /* Wave2 Lane6: never hide content behind scroll reveal (full-page/print/no-scroll = black void) */
+  opacity: 1;
   transform: translateY(20px);
 }
 html.js .scroll-reveal.revealed {
@@ -1366,7 +1367,7 @@ function initScrollReveal() {
       }
     });
   }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
-  revealElements.forEach(el => observer.observe(el));
+  revealElements.forEach(el => observer.observe(el)); setTimeout(()=>revealElements.forEach(el=>el.classList.add('revealed')),1200); /* wave2-reveal-fallback */
 }
 document.addEventListener('DOMContentLoaded', () => {
   initCopyCommands();
