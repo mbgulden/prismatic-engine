@@ -233,7 +233,14 @@ def classify_candidate_export(
             return False, "unverified_hook_or_config_pair"
 
         # 10. Only after all evidence succeeds may hook existence be evaluated and admission considered
-        if not Path(executable).is_file():
+        # An unreadable host path (EACCES, e.g. /home/ubuntu on a hosted
+        # runner) is not evidence the hook exists: treat it as absent.
+        # pathlib does not ignore EACCES, so guard explicitly.
+        try:
+            hook_present = Path(executable).is_file()
+        except PermissionError:
+            hook_present = False
+        if not hook_present:
             return False, "absent_hook_binary"
 
     return True, "admissible"
