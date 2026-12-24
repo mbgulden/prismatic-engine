@@ -24,7 +24,7 @@ jobs:
     name: "extended (full suite — informational)"
     # WS2: the full 3,213-test suite including quarantined tests.
     # Informational only — never blocks merge.
-    runs-on: [self-hosted, linux, x64]
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     continue-on-error: true
     steps:

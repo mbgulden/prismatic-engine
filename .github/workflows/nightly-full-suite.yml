@@ -19,7 +19,7 @@ concurrency:
 jobs:
   full-suite:
     name: "review factory gate (tier B)"
-    runs-on: [self-hosted, linux, x64]
+    runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
       - name: Checkout Repository

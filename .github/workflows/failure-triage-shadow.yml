@@ -48,7 +48,7 @@ permissions:
 jobs:
   triage-shadow:
     name: shadow triage
-    runs-on: [self-hosted, linux, x64]
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     # Failures only. Success/cancelled runs are ignored.
     if: >

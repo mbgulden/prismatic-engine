@@ -40,7 +40,7 @@ jobs:
     if: >
       (github.event_name == 'pull_request') ||
       (github.event_name == 'workflow_dispatch' && inputs.pr_number != '')
-    runs-on: [self-hosted, linux, x64]
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - name: Checkout observer code
@@ -51,7 +51,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           PR_NUMBER="${{ github.event.pull_request.number || inputs.pr_number }}"
-          /home/ubuntu/.prismatic/venv_current/bin/python \
+          python3 \
             scripts/quarantine_routing_shadow.py route-pr \
               --pr-number "$PR_NUMBER" --repo "${{ github.repository }}"
 
@@ -60,5 +60,5 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: novelty-quarantine-routing-shadow-${{ github.run_id }}
-          path: /home/ubuntu/.prismatic/audit/novelty-quarantine-routing-shadow.jsonl
+          path: ~/.prismatic/audit/novelty-quarantine-routing-shadow.jsonl
           if-no-files-found: warn

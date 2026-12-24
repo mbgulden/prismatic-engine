@@ -32,7 +32,7 @@ jobs:
   smoke:
     name: smoke (ruff lint)
     # Self-hosted webtop-hermes runner (free minutes).
-    runs-on: [self-hosted, linux, x64]
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - name: Checkout Repository
@@ -100,7 +100,7 @@ jobs:
     # audited escape hatch (waiver use is surfaced in the autonomy digest).
     # pull_request-only: push events have no PR body to check.
     if: github.event_name == 'pull_request'
-    runs-on: [self-hosted, linux, x64]
+    runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - name: Checkout Repository
@@ -124,7 +124,7 @@ jobs:
     # own tests shipped un-gated -- including 3 tests red on main since #496.
     # This job runs them. Blocking: the active-retry safety logic must stay
     # green. Self-hosted webtop-hermes runner (free minutes).
-    runs-on: [self-hosted, linux, x64]
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - name: Checkout Repository
@@ -155,7 +155,7 @@ jobs:
     name: "signal (suite minus quarantine — must be green)"
     # WS2 true-green signal. Blocking: the suite minus tests/quarantine.yaml
     # must be 100% green. Self-hosted webtop-hermes runner (free minutes).
-    runs-on: [self-hosted, linux, x64]
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - name: Checkout Repository
@@ -181,7 +181,7 @@ jobs:
     name: "review factory gate (tier A)"
     # Self-hosted webtop-hermes runner — minutes are free. If the runner is
     # ever offline this job waits; the smoke job above still reports.
-    runs-on: [self-hosted, linux, x64]
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - name: Checkout Repository

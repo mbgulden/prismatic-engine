@@ -34,7 +34,7 @@ permissions:
 jobs:
   update-behind-prs:
     name: merge main into behind PRs
-    runs-on: [self-hosted, linux, x64]
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - name: Update PR branches
