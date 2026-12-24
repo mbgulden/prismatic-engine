@@ -79,6 +79,35 @@ RECEIVER_BIND_HOST = "0.0.0.0"
 #: unbounded rsync hung the receiver for 37 minutes and starved /health.)
 DEPLOY_TIMEOUT_S = deploy_timeout_s()
 
+
+def write_deployed_sha_file(pr_sha: str) -> bool:
+    """Record the deployed SHA in ~/prismatic-engine/DEPLOYED_SHA.
+
+    The foreman advisory gate reads that marker to know what is deployed;
+    nothing wrote it, so it froze at a Dec 15 manual value while deploys
+    moved on. Best-effort: a marker write must never fail a deploy.
+    Override path with PRISMATIC_DEPLOYED_SHA_FILE (tests).
+    """
+    if not pr_sha:
+        return False
+    target = Path(
+        os.environ.get(
+            "PRISMATIC_DEPLOYED_SHA_FILE",
+            str(Path.home() / "prismatic-engine" / "DEPLOYED_SHA"),
+        )
+    )
+    try:
+        if not target.parent.is_dir():
+            return False
+        tmp = target.with_suffix(".tmp")
+        tmp.write_text(pr_sha.strip() + "\n", encoding="utf-8")
+        tmp.replace(target)
+        return True
+    except OSError:
+        logger.warning("could not write DEPLOYED_SHA marker %s", target, exc_info=True)
+        return False
+
+
 MIRROR_FETCH_TIMEOUT_S = 120
 
 #: TTL for a mirror-fetch swarmlock lease: the fetch timeout plus margin, so
@@ -1041,6 +1070,7 @@ class DeployReceiverPipeline:
         # the timer stays as the backstop.
         if success and not is_dry_run:
             record.mirror_refresh = self.refresh_repo_mirror(repo)
+            write_deployed_sha_file(pr_sha)
         elif is_dry_run:
             record.mirror_refresh = {"refreshed": False, "reason": "skipped: dry-run"}
         else:
