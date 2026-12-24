@@ -63,7 +63,7 @@ Objective → Key Result → Function → Evidence
                         ▼                   ▼                   ▼               ▼
             ┌───────────────────────────────────────────────────────────────────────────┐
             │                  Local LLM Server (vLLM Engine)                           │
-            │       http://192.168.1.230:8000/v1 (`local-qwen-27b-q8-fred`)            │
+            │       http://<lan-ip>:8000/v1 (`local-qwen-27b-q8-fred`)            │
             │       Authentication: `VLLM_FRED_API_KEY` (Scoped & Verified)             │
             └───────────────────────────────────────────────────────────────────────────┘
 ```

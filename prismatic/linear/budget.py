@@ -8,7 +8,7 @@ def _default_state_dir() -> str:
     """Return the Prismatic state directory without importing optional settings glue."""
     return os.environ.get(
         "PRISMATIC_STATE_DIR",
-        "/home/ubuntu/work/prismatic-engine/prismatic_state",
+        os.path.expanduser("~/work/prismatic-engine/prismatic_state"),
     )
 
 
