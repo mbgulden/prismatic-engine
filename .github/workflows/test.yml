@@ -32,14 +32,14 @@ jobs:
   smoke:
     name: smoke (ruff lint)
     # Self-hosted webtop-hermes runner (free minutes).
-    runs-on: [self-hosted, linux, x64]
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.12"
 
@@ -100,14 +100,14 @@ jobs:
     # audited escape hatch (waiver use is surfaced in the autonomy digest).
     # pull_request-only: push events have no PR body to check.
     if: github.event_name == 'pull_request'
-    runs-on: [self-hosted, linux, x64]
+    runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.12"
 
@@ -124,19 +124,19 @@ jobs:
     # own tests shipped un-gated -- including 3 tests red on main since #496.
     # This job runs them. Blocking: the active-retry safety logic must stay
     # green. Self-hosted webtop-hermes runner (free minutes).
-    runs-on: [self-hosted, linux, x64]
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.12"
 
       - name: Install test dependencies
-        run: python -m pip install pyyaml pytest
+        run: python -m pip install pyyaml pytest -e ".[release]"
 
       - name: Run triage unit tests
         # Scoped to the triage files (not the whole tests/ dir): the dir also
@@ -153,18 +153,20 @@ jobs:
 
   signal:
     name: "signal (suite minus quarantine — must be green)"
+    env:
+      PRISMATIC_DEPLOY_REQUIRE_HTTP: "0"
     # WS2 true-green signal. Blocking: the suite minus tests/quarantine.yaml
     # must be 100% green. Self-hosted webtop-hermes runner (free minutes).
-    runs-on: [self-hosted, linux, x64]
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.12"
           cache: "pip"
@@ -179,18 +181,20 @@ jobs:
 
   review-factory-gate:
     name: "review factory gate (tier A)"
+    env:
+      PRISMATIC_DEPLOY_REQUIRE_HTTP: "0"
     # Self-hosted webtop-hermes runner — minutes are free. If the runner is
     # ever offline this job waits; the smoke job above still reports.
-    runs-on: [self-hosted, linux, x64]
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.12"
           cache: "pip"
@@ -205,7 +209,7 @@ jobs:
 
       - name: Upload verification logs
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: review-factory-receipt-${{ github.run_id }}
           path: rf-gate-logs/
