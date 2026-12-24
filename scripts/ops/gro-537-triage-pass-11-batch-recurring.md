@@ -13,7 +13,7 @@ issue, still labeled `agent:ned` in `Todo` state per Michael's deliberate placem
 1. The 10-issue `agent:ned` backlog is **unchanged** — still all content / marketing / launch / phase-planning.
 2. Prior triage notes are on disk and current (see §Cumulative dequeue history below). **No new triage content this pass.**
 3. **Infra health snapshot this run:**
-   - GPU node `k3s-node-230` (100.78.237.7): **OFFLINE** — Tailscale still reports `active; relay "sea"; offline, last seen 7d ago`. Ollama `:31434/api/tags` returns empty body. **Unchanged from 4th-pass finding.** This is now an 7d+ outage.
+   - GPU node `k3s-node-230` (<tailnet-ip>): **OFFLINE** — Tailscale still reports `active; relay "sea"; offline, last seen 7d ago`. Ollama `:31434/api/tags` returns empty body. **Unchanged from 4th-pass finding.** This is now an 7d+ outage.
    - Hermes VM disk: **30%** (healthy, well below 85% threshold).
    - NAS mounts `synology-photo` / `synology-agentic-context`: **82%** (stable, below 85% threshold — unchanged).
    - `beyondsaas.com`: **HTTP 000** (connection refused — unchanged from 9th-pass finding; was TLS internal error, now connection-refused, possible full service down).

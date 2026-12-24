@@ -457,7 +457,7 @@ def test_complete_object_guards_reject_every_partial_state(
                     env=env,
                     deadline=time.monotonic() + 10,
                 )
-        assert error.value.code == "incomplete_objects"
+        assert error.value.code == "incomplete_objects", (name, error.value.code, str(error.value))
 
 
 def test_complete_object_reachability_and_valid_baseline(

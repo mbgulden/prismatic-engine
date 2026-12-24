@@ -19,13 +19,13 @@ ago). Standing dequeue still active per Michael 06:44Z 2026-06-28.**
    `recurring-batch-suppress-pattern.md` recipe (proven across 20+ prior
    passes on this exact batch).
 3. **Infra health snapshot this run (2026-06-28 21:00Z):**
-   - GPU node `k3s-node-230` (100.78.237.7): **OFFLINE** — Tailscale still
+   - GPU node `k3s-node-230` (<tailnet-ip>): **OFFLINE** — Tailscale still
      reports `active; relay "sea"; offline, last seen 7d ago`. Ollama
      `:31434/api/tags` returns HTTP 000 / 5s timeout. **Unchanged from 4th-pass
      finding — 7d+ outage.**
-   - PVE6 (100.90.63.4) Proxmox web UI: **HTTP 301** ✅ **NEW/RECOVERED** —
+   - PVE6 (<tailnet-ip>) Proxmox web UI: **HTTP 301** ✅ **NEW/RECOVERED** —
      previously full timeout, now responds with HTTP→HTTPS redirect. Tailscale
-     shows `active; direct 192.168.1.205:41641` with real traffic (tx 31MB rx
+     shows `active; direct <lan-ip>:41641` with real traffic (tx 31MB rx
      33MB). Substantial change vs. pass-11 (which had it as relay-offline).
    - Hermes VM disk: **30%** (healthy, 87G used of 292G).
    - NAS mounts `synology-agentic-context` / `synology-photo`:
@@ -78,7 +78,7 @@ matches any of the 10 issues.**
 | `beyondsaas.com` HTTPS | 000 (refused) | 000 (refused) | unchanged |
 | `growthwebdev.com` apex | 530 (CF origin) | 530 (CF origin) | unchanged |
 | PVE6 Proxmox UI | 000 (timeout) | **301 (HTTP→HTTPS)** ✅ | **RECOVERED** |
-| Tailscale pve6 | active; relay "sea"; offline | **active; direct 192.168.1.205; tx 31MB** | **DIRECT/RECOVERED** |
+| Tailscale pve6 | active; relay "sea"; offline | **active; direct <lan-ip>; tx 31MB** | **DIRECT/RECOVERED** |
 | Hermes VM disk | 30% (87G/292G) | 30% (87G/292G) | unchanged |
 | NAS synology-agentic-context | 82% | 82% | unchanged |
 | NAS synology-photo | 82% | 82% | unchanged |
