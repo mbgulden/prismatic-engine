@@ -1,0 +1,98 @@
+{
+  "lane": "active-oahu-tours",
+  "timestamp": "2026-12-25T09:45:35.015663",
+  "sitemap_path": "/home/ubuntu/work/review-20261225-0114/p6-parity-finish/test-sitemap.xml",
+  "sampling": {
+    "n": 3,
+    "seed": 88888,
+    "sample_size": 2
+  },
+  "critical": {
+    "total": 3,
+    "passed": 3,
+    "failed": 0,
+    "results": [
+      {
+        "url": "https://activeoahutours.com/",
+        "passed": true,
+        "status": 200,
+        "attempts": [
+          {
+            "attempt": 1,
+            "timestamp": "2026-12-25T09:45:34.209268",
+            "status": 200,
+            "passed": true,
+            "body_snippet": "<!DOCTYPE html>\n<html lang=\"en-US\" prefix=\"og: http://ogp.me/ns#\" data-no-instant>\n\n<head>\n  <meta charset=\"UTF-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>O\u02bbah"
+          }
+        ]
+      },
+      {
+        "url": "https://activeoahutours.com/tours/",
+        "passed": true,
+        "status": 200,
+        "attempts": [
+          {
+            "attempt": 1,
+            "timestamp": "2026-12-25T09:45:34.554682",
+            "status": 200,
+            "passed": true,
+            "body_snippet": "<!DOCTYPE html>\n<html lang=\"en-US\" prefix=\"og: http://ogp.me/ns#\" data-no-instant>\n\n<head>\n  <meta charset=\"UTF-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>Oahu"
+          }
+        ]
+      },
+      {
+        "url": "https://activeoahutours.com/contact/",
+        "passed": true,
+        "status": 200,
+        "attempts": [
+          {
+            "attempt": 1,
+            "timestamp": "2026-12-25T09:45:34.636341",
+            "status": 200,
+            "passed": true,
+            "body_snippet": "<!DOCTYPE html>\n<html lang=\"en-US\" prefix=\"og: http://ogp.me/ns#\" data-no-instant>\n\n<head>\n  <meta charset=\"UTF-8\">\n<!-- Gravity Forms removed - replaced with Formspree static form -->\n\n  <meta name=\""
+          }
+        ]
+      }
+    ]
+  },
+  "longtail": {
+    "total": 2,
+    "sampled": 2,
+    "passed": 2,
+    "failed": 0,
+    "results": [
+      {
+        "url": "https://activeoahutours.com/about-active-oahu-tours/",
+        "passed": true,
+        "status": 200,
+        "attempts": [
+          {
+            "attempt": 1,
+            "timestamp": "2026-12-25T09:45:34.840678",
+            "status": 200,
+            "passed": true,
+            "body_snippet": "<!DOCTYPE html>\n<html lang=\"en-US\" prefix=\"og: http://ogp.me/ns#\" data-no-instant>\n\n<head>\n  <meta charset=\"UTF-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>Abou"
+          }
+        ]
+      },
+      {
+        "url": "https://activeoahutours.com/activities/",
+        "passed": true,
+        "status": 200,
+        "attempts": [
+          {
+            "attempt": 1,
+            "timestamp": "2026-12-25T09:45:34.931120",
+            "status": 200,
+            "passed": true,
+            "body_snippet": "<!DOCTYPE html>\n<html lang=\"en-US\" prefix=\"og: http://ogp.me/ns#\" data-no-instant>\n\n<head>\n  <meta charset=\"UTF-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>Oahu"
+          }
+        ]
+      }
+    ]
+  },
+  "verdict": "PASS",
+  "drift_rate": 0.0,
+  "proof_hash": "e42d86fba24c8d6aedc39fbd5fde0bf871e3de51e4085d6ce219e9eadf998276"
+}

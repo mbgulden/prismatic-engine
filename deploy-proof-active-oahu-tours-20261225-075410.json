@@ -1,0 +1,154 @@
+{
+  "lane": "active-oahu-tours",
+  "timestamp": "2026-12-25T07:54:10.116194",
+  "sitemap_path": "/home/ubuntu/work/active-oahu-tours/sitemap.xml",
+  "sampling": {
+    "n": 2,
+    "seed": 77777,
+    "sample_size": 2
+  },
+  "critical": {
+    "total": 4,
+    "passed": 0,
+    "failed": 4,
+    "results": [
+      {
+        "url": "https://active-oahu-tours-mirror.pages.dev/site/contact-us/",
+        "passed": false,
+        "status": 404,
+        "attempts": [
+          {
+            "attempt": 1,
+            "timestamp": "2026-12-25T07:54:03.029468",
+            "status": 404,
+            "passed": false,
+            "error": "HTTP Error 404: Not Found"
+          },
+          {
+            "attempt": 2,
+            "timestamp": "2026-12-25T07:54:04.125677",
+            "status": 404,
+            "passed": false,
+            "error": "HTTP Error 404: Not Found"
+          }
+        ]
+      },
+      {
+        "url": "https://active-oahu-tours-mirror.pages.dev/site/contact-us.html",
+        "passed": false,
+        "status": 404,
+        "attempts": [
+          {
+            "attempt": 1,
+            "timestamp": "2026-12-25T07:54:04.217275",
+            "status": 404,
+            "passed": false,
+            "error": "HTTP Error 404: Not Found"
+          },
+          {
+            "attempt": 2,
+            "timestamp": "2026-12-25T07:54:05.297161",
+            "status": 404,
+            "passed": false,
+            "error": "HTTP Error 404: Not Found"
+          }
+        ]
+      },
+      {
+        "url": "https://active-oahu-tours-mirror.pages.dev/site/ja/contact-us/",
+        "passed": false,
+        "status": 404,
+        "attempts": [
+          {
+            "attempt": 1,
+            "timestamp": "2026-12-25T07:54:05.380479",
+            "status": 404,
+            "passed": false,
+            "error": "HTTP Error 404: Not Found"
+          },
+          {
+            "attempt": 2,
+            "timestamp": "2026-12-25T07:54:06.474233",
+            "status": 404,
+            "passed": false,
+            "error": "HTTP Error 404: Not Found"
+          }
+        ]
+      },
+      {
+        "url": "https://active-oahu-tours-mirror.pages.dev/site/tours/",
+        "passed": false,
+        "status": 404,
+        "attempts": [
+          {
+            "attempt": 1,
+            "timestamp": "2026-12-25T07:54:06.551622",
+            "status": 404,
+            "passed": false,
+            "error": "HTTP Error 404: Not Found"
+          },
+          {
+            "attempt": 2,
+            "timestamp": "2026-12-25T07:54:07.645435",
+            "status": 404,
+            "passed": false,
+            "error": "HTTP Error 404: Not Found"
+          }
+        ]
+      }
+    ]
+  },
+  "longtail": {
+    "total": 191,
+    "sampled": 2,
+    "passed": 0,
+    "failed": 2,
+    "results": [
+      {
+        "url": "https://active-oahu-tours-mirror.pages.dev/site/self-guided/",
+        "passed": false,
+        "status": 404,
+        "attempts": [
+          {
+            "attempt": 1,
+            "timestamp": "2026-12-25T07:54:07.742257",
+            "status": 404,
+            "passed": false,
+            "error": "HTTP Error 404: Not Found"
+          },
+          {
+            "attempt": 2,
+            "timestamp": "2026-12-25T07:54:08.825163",
+            "status": 404,
+            "passed": false,
+            "error": "HTTP Error 404: Not Found"
+          }
+        ]
+      },
+      {
+        "url": "https://active-oahu-tours-mirror.pages.dev/site/ja/oahu-equipment-rentals/",
+        "passed": false,
+        "status": 404,
+        "attempts": [
+          {
+            "attempt": 1,
+            "timestamp": "2026-12-25T07:54:08.922948",
+            "status": 404,
+            "passed": false,
+            "error": "HTTP Error 404: Not Found"
+          },
+          {
+            "attempt": 2,
+            "timestamp": "2026-12-25T07:54:10.010296",
+            "status": 404,
+            "passed": false,
+            "error": "HTTP Error 404: Not Found"
+          }
+        ]
+      }
+    ]
+  },
+  "verdict": "FAIL",
+  "drift_rate": 1.0,
+  "proof_hash": "2eb4120d91fae5aec9a9a28ec9fa9d8f3471122a834dd268228423b74c97ec5c"
+}

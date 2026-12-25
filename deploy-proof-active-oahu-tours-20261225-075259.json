@@ -1,0 +1,217 @@
+{
+  "lane": "active-oahu-tours",
+  "timestamp": "2026-12-25T07:52:59.635865",
+  "sitemap_path": "/home/ubuntu/work/active-oahu-tours/sitemap.xml",
+  "sampling": {
+    "n": 5,
+    "seed": 99999,
+    "sample_size": 5
+  },
+  "critical": {
+    "total": 4,
+    "passed": 0,
+    "failed": 4,
+    "results": [
+      {
+        "url": "https://active-oahu-tours-mirror.pages.dev/site/contact-us/",
+        "passed": false,
+        "status": 404,
+        "attempts": [
+          {
+            "attempt": 1,
+            "timestamp": "2026-12-25T07:52:49.075193",
+            "status": 404,
+            "passed": false,
+            "error": "HTTP Error 404: Not Found"
+          },
+          {
+            "attempt": 2,
+            "timestamp": "2026-12-25T07:52:50.189353",
+            "status": 404,
+            "passed": false,
+            "error": "HTTP Error 404: Not Found"
+          }
+        ]
+      },
+      {
+        "url": "https://active-oahu-tours-mirror.pages.dev/site/contact-us.html",
+        "passed": false,
+        "status": 404,
+        "attempts": [
+          {
+            "attempt": 1,
+            "timestamp": "2026-12-25T07:52:50.278001",
+            "status": 404,
+            "passed": false,
+            "error": "HTTP Error 404: Not Found"
+          },
+          {
+            "attempt": 2,
+            "timestamp": "2026-12-25T07:52:51.365133",
+            "status": 404,
+            "passed": false,
+            "error": "HTTP Error 404: Not Found"
+          }
+        ]
+      },
+      {
+        "url": "https://active-oahu-tours-mirror.pages.dev/site/ja/contact-us/",
+        "passed": false,
+        "status": 404,
+        "attempts": [
+          {
+            "attempt": 1,
+            "timestamp": "2026-12-25T07:52:51.445271",
+            "status": 404,
+            "passed": false,
+            "error": "HTTP Error 404: Not Found"
+          },
+          {
+            "attempt": 2,
+            "timestamp": "2026-12-25T07:52:52.531304",
+            "status": 404,
+            "passed": false,
+            "error": "HTTP Error 404: Not Found"
+          }
+        ]
+      },
+      {
+        "url": "https://active-oahu-tours-mirror.pages.dev/site/tours/",
+        "passed": false,
+        "status": 404,
+        "attempts": [
+          {
+            "attempt": 1,
+            "timestamp": "2026-12-25T07:52:52.616553",
+            "status": 404,
+            "passed": false,
+            "error": "HTTP Error 404: Not Found"
+          },
+          {
+            "attempt": 2,
+            "timestamp": "2026-12-25T07:52:53.701084",
+            "status": 404,
+            "passed": false,
+            "error": "HTTP Error 404: Not Found"
+          }
+        ]
+      }
+    ]
+  },
+  "longtail": {
+    "total": 191,
+    "sampled": 5,
+    "passed": 0,
+    "failed": 5,
+    "results": [
+      {
+        "url": "https://active-oahu-tours-mirror.pages.dev/site/activities/sharks-cove-self-guided-snorkel/",
+        "passed": false,
+        "status": 404,
+        "attempts": [
+          {
+            "attempt": 1,
+            "timestamp": "2026-12-25T07:52:53.784053",
+            "status": 404,
+            "passed": false,
+            "error": "HTTP Error 404: Not Found"
+          },
+          {
+            "attempt": 2,
+            "timestamp": "2026-12-25T07:52:54.856679",
+            "status": 404,
+            "passed": false,
+            "error": "HTTP Error 404: Not Found"
+          }
+        ]
+      },
+      {
+        "url": "https://active-oahu-tours-mirror.pages.dev/site/ja/faq-oahu-beach-gear-rentals/",
+        "passed": false,
+        "status": 404,
+        "attempts": [
+          {
+            "attempt": 1,
+            "timestamp": "2026-12-25T07:52:54.955131",
+            "status": 404,
+            "passed": false,
+            "error": "HTTP Error 404: Not Found"
+          },
+          {
+            "attempt": 2,
+            "timestamp": "2026-12-25T07:52:56.044182",
+            "status": 404,
+            "passed": false,
+            "error": "HTTP Error 404: Not Found"
+          }
+        ]
+      },
+      {
+        "url": "https://active-oahu-tours-mirror.pages.dev/site/ja/trip-cancellation-insurance-terms-and-conditions/",
+        "passed": false,
+        "status": 404,
+        "attempts": [
+          {
+            "attempt": 1,
+            "timestamp": "2026-12-25T07:52:56.142994",
+            "status": 404,
+            "passed": false,
+            "error": "HTTP Error 404: Not Found"
+          },
+          {
+            "attempt": 2,
+            "timestamp": "2026-12-25T07:52:57.224705",
+            "status": 404,
+            "passed": false,
+            "error": "HTTP Error 404: Not Found"
+          }
+        ]
+      },
+      {
+        "url": "https://active-oahu-tours-mirror.pages.dev/site/rentals/oahu-beach-chair-rentals/",
+        "passed": false,
+        "status": 404,
+        "attempts": [
+          {
+            "attempt": 1,
+            "timestamp": "2026-12-25T07:52:57.295544",
+            "status": 404,
+            "passed": false,
+            "error": "HTTP Error 404: Not Found"
+          },
+          {
+            "attempt": 2,
+            "timestamp": "2026-12-25T07:52:58.364978",
+            "status": 404,
+            "passed": false,
+            "error": "HTTP Error 404: Not Found"
+          }
+        ]
+      },
+      {
+        "url": "https://active-oahu-tours-mirror.pages.dev/site/what-to-bring/",
+        "passed": false,
+        "status": 404,
+        "attempts": [
+          {
+            "attempt": 1,
+            "timestamp": "2026-12-25T07:52:58.446554",
+            "status": 404,
+            "passed": false,
+            "error": "HTTP Error 404: Not Found"
+          },
+          {
+            "attempt": 2,
+            "timestamp": "2026-12-25T07:52:59.535596",
+            "status": 404,
+            "passed": false,
+            "error": "HTTP Error 404: Not Found"
+          }
+        ]
+      }
+    ]
+  },
+  "verdict": "FAIL",
+  "drift_rate": 1.0,
+  "proof_hash": "79e77884831b561f41145f0cb106c39c035f64d02880fa67d332cfa5decffc50"
+}

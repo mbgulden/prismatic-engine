@@ -1,0 +1,175 @@
+{
+  "lane": "active-oahu-tours",
+  "timestamp": "2026-12-25T07:54:02.487109",
+  "sitemap_path": "/home/ubuntu/work/active-oahu-tours/sitemap.xml",
+  "sampling": {
+    "n": 3,
+    "seed": 88888,
+    "sample_size": 3
+  },
+  "critical": {
+    "total": 4,
+    "passed": 0,
+    "failed": 4,
+    "results": [
+      {
+        "url": "https://active-oahu-tours-mirror.pages.dev/site/contact-us/",
+        "passed": false,
+        "status": 404,
+        "attempts": [
+          {
+            "attempt": 1,
+            "timestamp": "2026-12-25T07:53:54.259636",
+            "status": 404,
+            "passed": false,
+            "error": "HTTP Error 404: Not Found"
+          },
+          {
+            "attempt": 2,
+            "timestamp": "2026-12-25T07:53:55.352270",
+            "status": 404,
+            "passed": false,
+            "error": "HTTP Error 404: Not Found"
+          }
+        ]
+      },
+      {
+        "url": "https://active-oahu-tours-mirror.pages.dev/site/contact-us.html",
+        "passed": false,
+        "status": 404,
+        "attempts": [
+          {
+            "attempt": 1,
+            "timestamp": "2026-12-25T07:53:55.442383",
+            "status": 404,
+            "passed": false,
+            "error": "HTTP Error 404: Not Found"
+          },
+          {
+            "attempt": 2,
+            "timestamp": "2026-12-25T07:53:56.517411",
+            "status": 404,
+            "passed": false,
+            "error": "HTTP Error 404: Not Found"
+          }
+        ]
+      },
+      {
+        "url": "https://active-oahu-tours-mirror.pages.dev/site/ja/contact-us/",
+        "passed": false,
+        "status": 404,
+        "attempts": [
+          {
+            "attempt": 1,
+            "timestamp": "2026-12-25T07:53:56.615909",
+            "status": 404,
+            "passed": false,
+            "error": "HTTP Error 404: Not Found"
+          },
+          {
+            "attempt": 2,
+            "timestamp": "2026-12-25T07:53:57.709979",
+            "status": 404,
+            "passed": false,
+            "error": "HTTP Error 404: Not Found"
+          }
+        ]
+      },
+      {
+        "url": "https://active-oahu-tours-mirror.pages.dev/site/tours/",
+        "passed": false,
+        "status": 404,
+        "attempts": [
+          {
+            "attempt": 1,
+            "timestamp": "2026-12-25T07:53:57.796734",
+            "status": 404,
+            "passed": false,
+            "error": "HTTP Error 404: Not Found"
+          },
+          {
+            "attempt": 2,
+            "timestamp": "2026-12-25T07:53:58.887745",
+            "status": 404,
+            "passed": false,
+            "error": "HTTP Error 404: Not Found"
+          }
+        ]
+      }
+    ]
+  },
+  "longtail": {
+    "total": 191,
+    "sampled": 3,
+    "passed": 0,
+    "failed": 3,
+    "results": [
+      {
+        "url": "https://active-oahu-tours-mirror.pages.dev/site/self-guided/",
+        "passed": false,
+        "status": 404,
+        "attempts": [
+          {
+            "attempt": 1,
+            "timestamp": "2026-12-25T07:53:58.972677",
+            "status": 404,
+            "passed": false,
+            "error": "HTTP Error 404: Not Found"
+          },
+          {
+            "attempt": 2,
+            "timestamp": "2026-12-25T07:54:00.054893",
+            "status": 404,
+            "passed": false,
+            "error": "HTTP Error 404: Not Found"
+          }
+        ]
+      },
+      {
+        "url": "https://active-oahu-tours-mirror.pages.dev/site/rentals/oahu-cooler-rentals/",
+        "passed": false,
+        "status": 404,
+        "attempts": [
+          {
+            "attempt": 1,
+            "timestamp": "2026-12-25T07:54:00.127788",
+            "status": 404,
+            "passed": false,
+            "error": "HTTP Error 404: Not Found"
+          },
+          {
+            "attempt": 2,
+            "timestamp": "2026-12-25T07:54:01.221251",
+            "status": 404,
+            "passed": false,
+            "error": "HTTP Error 404: Not Found"
+          }
+        ]
+      },
+      {
+        "url": "https://active-oahu-tours-mirror.pages.dev/site/chinamans-hat-tide-guide/",
+        "passed": false,
+        "status": 404,
+        "attempts": [
+          {
+            "attempt": 1,
+            "timestamp": "2026-12-25T07:54:01.318475",
+            "status": 404,
+            "passed": false,
+            "error": "HTTP Error 404: Not Found"
+          },
+          {
+            "attempt": 2,
+            "timestamp": "2026-12-25T07:54:02.393694",
+            "status": 404,
+            "passed": false,
+            "error": "HTTP Error 404: Not Found"
+          }
+        ]
+      }
+    ]
+  },
+  "verdict": "FAIL",
+  "drift_rate": 1.0,
+  "proof_hash": "4873cd3a9f8ba7e258ae3e01806df07b11997857c47194d1b444bd100a5ecd38"
+}

@@ -1,0 +1,133 @@
+{
+  "lane": "active-oahu-tours",
+  "timestamp": "2026-12-25T09:49:09.567805",
+  "sitemap_path": "/home/ubuntu/work/review-20261225-0114/p6-parity-finish/fixtures/known-bad-critical-sitemap.xml",
+  "sampling": {
+    "n": 3,
+    "seed": 88888,
+    "sample_size": 1
+  },
+  "critical": {
+    "total": 4,
+    "passed": 0,
+    "failed": 4,
+    "results": [
+      {
+        "url": "https://activeoahutours.com/pricing-nonexistent/",
+        "passed": false,
+        "status": 404,
+        "attempts": [
+          {
+            "attempt": 1,
+            "timestamp": "2026-12-25T09:49:02.473857",
+            "status": 404,
+            "passed": false,
+            "error": "HTTP Error 404: Not Found"
+          },
+          {
+            "attempt": 2,
+            "timestamp": "2026-12-25T09:49:03.561333",
+            "status": 404,
+            "passed": false,
+            "error": "HTTP Error 404: Not Found"
+          }
+        ]
+      },
+      {
+        "url": "https://activeoahutours.com/book-nonexistent/",
+        "passed": false,
+        "status": 404,
+        "attempts": [
+          {
+            "attempt": 1,
+            "timestamp": "2026-12-25T09:49:03.643477",
+            "status": 404,
+            "passed": false,
+            "error": "HTTP Error 404: Not Found"
+          },
+          {
+            "attempt": 2,
+            "timestamp": "2026-12-25T09:49:04.757898",
+            "status": 404,
+            "passed": false,
+            "error": "HTTP Error 404: Not Found"
+          }
+        ]
+      },
+      {
+        "url": "https://activeoahutours.com/tours-nonexistent/",
+        "passed": false,
+        "status": 404,
+        "attempts": [
+          {
+            "attempt": 1,
+            "timestamp": "2026-12-25T09:49:04.886940",
+            "status": 404,
+            "passed": false,
+            "error": "HTTP Error 404: Not Found"
+          },
+          {
+            "attempt": 2,
+            "timestamp": "2026-12-25T09:49:06.013055",
+            "status": 404,
+            "passed": false,
+            "error": "HTTP Error 404: Not Found"
+          }
+        ]
+      },
+      {
+        "url": "https://activeoahutours.com/contact-nonexistent/",
+        "passed": false,
+        "status": 404,
+        "attempts": [
+          {
+            "attempt": 1,
+            "timestamp": "2026-12-25T09:49:06.105736",
+            "status": 404,
+            "passed": false,
+            "error": "HTTP Error 404: Not Found"
+          },
+          {
+            "attempt": 2,
+            "timestamp": "2026-12-25T09:49:07.221612",
+            "status": 404,
+            "passed": false,
+            "error": "HTTP Error 404: Not Found"
+          }
+        ]
+      }
+    ]
+  },
+  "longtail": {
+    "total": 1,
+    "sampled": 1,
+    "passed": 0,
+    "failed": 1,
+    "results": [
+      {
+        "url": "https://activeoahutours.com/some-long-tail-page/",
+        "passed": false,
+        "status": 404,
+        "attempts": [
+          {
+            "attempt": 1,
+            "timestamp": "2026-12-25T09:49:07.322050",
+            "status": 404,
+            "passed": false,
+            "error": "HTTP Error 404: Not Found"
+          },
+          {
+            "attempt": 2,
+            "timestamp": "2026-12-25T09:49:09.478171",
+            "status": 404,
+            "passed": false,
+            "error": "HTTP Error 404: Not Found"
+          }
+        ]
+      }
+    ]
+  },
+  "verdict": "FAIL",
+  "drift_rate": 1.0,
+  "proof_hash": "4a3267deec3f524e0b29177ebf6c83a7f2abcd7ceb8649a708b8de68c4f9034f"
+}

@@ -1,0 +1,119 @@
+{
+  "lane": "active-oahu-tours",
+  "timestamp": "2026-12-25T09:48:11.864711",
+  "sitemap_path": "/home/ubuntu/work/review-20261225-0114/p6-parity-finish/fixtures/known-bad-critical-sitemap.xml",
+  "sampling": {
+    "n": 3,
+    "seed": 88888,
+    "sample_size": 3
+  },
+  "critical": {
+    "total": 2,
+    "passed": 2,
+    "failed": 0,
+    "results": [
+      {
+        "url": "https://activeoahutours.com/",
+        "passed": true,
+        "status": 200,
+        "attempts": [
+          {
+            "attempt": 1,
+            "timestamp": "2026-12-25T09:48:07.912540",
+            "status": 200,
+            "passed": true,
+            "body_snippet": "<!DOCTYPE html>\n<html lang=\"en-US\" prefix=\"og: http://ogp.me/ns#\" data-no-instant>\n\n<head>\n  <meta charset=\"UTF-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>O\u02bbah"
+          }
+        ]
+      },
+      {
+        "url": "https://activeoahutours.com/contact/",
+        "passed": true,
+        "status": 200,
+        "attempts": [
+          {
+            "attempt": 1,
+            "timestamp": "2026-12-25T09:48:07.999081",
+            "status": 200,
+            "passed": true,
+            "body_snippet": "<!DOCTYPE html>\n<html lang=\"en-US\" prefix=\"og: http://ogp.me/ns#\" data-no-instant>\n\n<head>\n  <meta charset=\"UTF-8\">\n<!-- Gravity Forms removed - replaced with Formspree static form -->\n\n  <meta name=\""
+          }
+        ]
+      }
+    ]
+  },
+  "longtail": {
+    "total": 3,
+    "sampled": 3,
+    "passed": 0,
+    "failed": 3,
+    "results": [
+      {
+        "url": "https://activeoahutours.com/bad-tours/",
+        "passed": false,
+        "status": 404,
+        "attempts": [
+          {
+            "attempt": 1,
+            "timestamp": "2026-12-25T09:48:08.182375",
+            "status": 404,
+            "passed": false,
+            "error": "HTTP Error 404: Not Found"
+          },
+          {
+            "attempt": 2,
+            "timestamp": "2026-12-25T09:48:09.296734",
+            "status": 404,
+            "passed": false,
+            "error": "HTTP Error 404: Not Found"
+          }
+        ]
+      },
+      {
+        "url": "https://activeoahutours.com/bad-pricing/",
+        "passed": false,
+        "status": 404,
+        "attempts": [
+          {
+            "attempt": 1,
+            "timestamp": "2026-12-25T09:48:09.394977",
+            "status": 404,
+            "passed": false,
+            "error": "HTTP Error 404: Not Found"
+          },
+          {
+            "attempt": 2,
+            "timestamp": "2026-12-25T09:48:10.504655",
+            "status": 404,
+            "passed": false,
+            "error": "HTTP Error 404: Not Found"
+          }
+        ]
+      },
+      {
+        "url": "https://activeoahutours.com/bad-book/",
+        "passed": false,
+        "status": 404,
+        "attempts": [
+          {
+            "attempt": 1,
+            "timestamp": "2026-12-25T09:48:10.624680",
+            "status": 404,
+            "passed": false,
+            "error": "HTTP Error 404: Not Found"
+          },
+          {
+            "attempt": 2,
+            "timestamp": "2026-12-25T09:48:11.748991",
+            "status": 404,
+            "passed": false,
+            "error": "HTTP Error 404: Not Found"
+          }
+        ]
+      }
+    ]
+  },
+  "verdict": "PASS",
+  "drift_rate": 1.0,
+  "proof_hash": "22a6300e01509a98583dce4649623dcca43cab415c58af935afaa6b612df7a8c"
+}
