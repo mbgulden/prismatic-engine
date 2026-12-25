@@ -1,7 +1,7 @@
 name: nightly full suite
 
 # Nightly review-factory tier B run (focused + FULL unit suite + package)
-# on the self-hosted webtop-hermes runner, where minutes are free.
+# on the self-hosted runner, where minutes are free.
 # This replaces the old per-PR 8-job matrix: the full suite is tracked
 # daily instead of billed per push. Non-blocking by design — failures
 # here are reported as an issue signal, not a PR gate.

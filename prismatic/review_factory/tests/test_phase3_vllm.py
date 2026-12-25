@@ -202,7 +202,7 @@ def _vllm_config(**overrides):
     base = dict(
         enabled=True,
         protocol="vllm",
-        endpoint="http://192.168.1.230:8003/v1",
+        endpoint="http://127.0.0.1:8003/v1",
         model_full="ned-served-id",
         model_bounded="qwen3.8-27b-ned",
         timeout_seconds=5.0,
@@ -289,7 +289,7 @@ class TestProtocolSelection:
         monkeypatch.delenv("VLLM_NED_API_KEY", raising=False)
         adapter = LLMDeepReviewAdapter(_vllm_config())
         assert isinstance(adapter.client, VLLMClient)
-        assert adapter.client.base_url == "http://192.168.1.230:8003/v1"
+        assert adapter.client.base_url == "http://127.0.0.1:8003/v1"
 
     def test_adapter_builds_ollama_client_by_default(self):
         from prismatic.providers.ollama import OllamaClient

@@ -1,7 +1,7 @@
 name: test
 
 # PR gate: fast smoke (~2 min) + the review factory verifier, both on
-# the self-hosted webtop-hermes runner (free minutes; GitHub-hosted
+# the self-hosted runner (free minutes; GitHub-hosted
 # minutes are blocked by the account billing state).
 #
 # What changed (Sep 2026): the old 8-job matrix (4 Python versions x 2 shards,
@@ -31,7 +31,7 @@ concurrency:
 jobs:
   smoke:
     name: smoke (ruff lint)
-    # Self-hosted webtop-hermes runner (free minutes).
+    # Self-hosted runner (free minutes).
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -125,7 +125,7 @@ jobs:
     # (testpaths=["tests"] and no workflow ran it), so the retry executor's
     # own tests shipped un-gated -- including 3 tests red on main since #496.
     # This job runs them. Blocking: the active-retry safety logic must stay
-    # green. Self-hosted webtop-hermes runner (free minutes).
+    # green. Self-hosted runner (free minutes).
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -158,7 +158,7 @@ jobs:
     env:
       PRISMATIC_DEPLOY_REQUIRE_HTTP: "0"
     # WS2 true-green signal. Blocking: the suite minus tests/quarantine.yaml
-    # must be 100% green. Self-hosted webtop-hermes runner (free minutes).
+    # must be 100% green. Self-hosted runner (free minutes).
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -185,7 +185,7 @@ jobs:
     name: "review factory gate (tier A)"
     env:
       PRISMATIC_DEPLOY_REQUIRE_HTTP: "0"
-    # Self-hosted webtop-hermes runner — minutes are free. If the runner is
+    # Self-hosted runner — minutes are free. If the runner is
     # ever offline this job waits; the smoke job above still reports.
     runs-on: ubuntu-latest
     timeout-minutes: 30

@@ -16,7 +16,7 @@ RUN apt-get update \
 COPY pyproject.toml README.md LICENSE ./
 COPY prismatic ./prismatic
 COPY plugins ./plugins
-COPY scripts ./scripts
+COPY scripts/release_smoke.py ./scripts/release_smoke.py
 COPY docs ./docs
 COPY config ./config
 COPY .env.example ./

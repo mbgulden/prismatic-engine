@@ -811,7 +811,7 @@ except ImportError:
 #            User explicitly moved active work off NAS Jun 26 2026: NAS is archive,
 #            not the active read/write area for AGY.
 #   ARCHIVE: NAS-backed NFS mount at ~/mounts/synology-agentic-context
-#            (Synology /volume1/agentic-context, 192.168.1.40). Use for completed
+#            (NAS agentic-context share). Use for completed
 #            artifact archival / evidence bundles, not active sandbox I/O.
 #   FALLBACK: local tmpfs at /tmp/agy_sandboxes (20G, fstab-mounted).
 # NEVER rm -rf sandbox roots blindly (Jun 25 incident). Archive first.

@@ -5705,7 +5705,7 @@
                     category: "infra",
                     type: "endpoint",
                     fulfilled: Boolean(latestCredentialsPayload.credentials?.HERMES_ENDPOINT?.configured),
-                    details: latestCredentialsPayload.credentials?.HERMES_ENDPOINT?.redacted_value || "http://100.83.32.92:9000"
+                    details: latestCredentialsPayload.credentials?.HERMES_ENDPOINT?.redacted_value || "http://127.0.0.1:9000"
                 },
                 {
                     key: "LINEAR_API_KEY",

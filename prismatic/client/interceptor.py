@@ -284,12 +284,12 @@ def get_candidate_transports(explicit_endpoint: str | None = None) -> list[Trans
             candidates.append(TransportCandidate("http", u, f"Loopback: {u}"))
 
     # 3. Tailscale / remote-mesh candidates. Override with PRISMATIC_TAILSCALE_CANDIDATES
-    # (comma-separated host or host:port entries, e.g. "gpu-box:9000,100.64.0.5").
-    # Defaults preserve the original single-box behavior; other machines set the
-    # env var to their own mesh hosts (or to empty to skip this tier entirely).
+    # (comma-separated host or host:port entries, e.g. "gpu-box:9000").
+    # No mesh hosts are baked in: set the env var to your own mesh hosts
+    # (or leave it unset/empty to skip this tier entirely).
     _mesh_env = os.environ.get("PRISMATIC_TAILSCALE_CANDIDATES")
     if _mesh_env is None:
-        _mesh_hosts = ["webtop-hermes", "100.83.32.92"]
+        _mesh_hosts = []
     else:
         _mesh_hosts = [h.strip() for h in _mesh_env.split(",") if h.strip()]
     tailscale_urls = []
@@ -400,7 +400,7 @@ class HypervisorClient:
     Enforces automatic multi-transport failover across:
     1. Local Unix Domain Sockets (/tmp/prismatic-gateway.sock, /run/prismatic/gateway.sock)
     2. Local loopback HTTP (http://127.0.0.1:9000)
-    3. Distributed Tailscale mesh (http://webtop-hermes:9000 or http://100.83.32.92:9000)
+    3. Distributed Tailscale mesh (hosts from PRISMATIC_TAILSCALE_CANDIDATES)
     """
 
     def __init__(self, endpoint: str | None = None, fallback: bool | None = None) -> None:

@@ -60,7 +60,7 @@ class VLLMClient:
 
         Args:
             base_url: The vLLM server base URL, including the ``/v1``
-                prefix (e.g. ``http://192.168.1.230:8003/v1``).
+                prefix (e.g. ``http://localhost:8003/v1``).
             api_key: Bearer key for the server. When None, read from the
                 ``VLLM_API_KEY`` environment variable, then
                 ``VLLM_NED_API_KEY``. The value is never logged.

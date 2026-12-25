@@ -208,7 +208,7 @@ class HarnessDiscoveryManager:
         endpoints = [
             ("ollama", "http://127.0.0.1:11434/api/tags"),
             ("vllm", "http://127.0.0.1:8010/v1/models"),
-            ("deepseek-local", "http://192.168.1.232:8080/v1/models"),
+            ("deepseek-local", "http://127.0.0.1:8080/v1/models"),
         ]
 
         for name, url in endpoints:

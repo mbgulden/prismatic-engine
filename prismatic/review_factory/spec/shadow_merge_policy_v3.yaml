@@ -31,7 +31,7 @@ enabled: true
 # Gate ids map to fields on the observer's input — no network calls.
 gates:
   - id: ci_green_self_hosted
-    description: CI green on the self-hosted webtop-hermes runner
+    description: CI green on the self-hosted runner
   - id: ruff_clean
     description: ruff check and ruff format clean (CI-pinned ruff)
   - id: verdict_not_reject

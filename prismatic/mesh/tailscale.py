@@ -293,7 +293,7 @@ class TailscaleMeshClient:
             stdout, stderr = await asyncio.wait_for(proc.communicate(), timeout=5.0)
             out_str = stdout.decode("utf-8") + stderr.decode("utf-8")
 
-            # Parse e.g. "pong from lightbringer-windows (100.93.104.46) via 192.168.1.58:41641 in 5ms"
+            # Parse e.g. "pong from <peer> (<tailnet-ip>) via <addr>:41641 in 5ms"
             rtt_match = re.search(r"in\s+([0-9.]+)(ms|s)", out_str)
             via_match = re.search(r"via\s+([^\s]+)", out_str)
             peer_match = re.search(r"pong from\s+([^\s]+)", out_str)

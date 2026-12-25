@@ -88,9 +88,9 @@ class AGYSDKHarness(AgentHarness):
         self._hypervisor = hypervisor_client or get_hypervisor_client()
         self._agent_factory = agent_factory
         self._runs: dict[str, dict[str, Any]] = {}
-        self._node_id = str(self._config.get("node_id", "webtop-hermes"))
+        self._node_id = str(self._config.get("node_id") or os.getenv("PRISMATIC_NODE_ID", "local-node"))
         self._default_model = str(self._config.get("default_model", "gemini-3.7-flash"))
-        self._vllm_url = str(self._config.get("vllm_url", "http://192.168.1.230:8000/v1"))
+        self._vllm_url = str(self._config.get("vllm_url") or os.getenv("VLLM_BASE_URL", "http://127.0.0.1:8000/v1"))
 
     @property
     def name(self) -> str:

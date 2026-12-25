@@ -7,3 +7,16 @@
 prismatic_state/
 __pycache__/
 .venv_dev/
+# Internal scripts stay out of the image; only the release smoke ships.
+scripts/*
+!scripts/release_smoke.py
+tests/
+portable-skills/
+reports/
+research/
+artifacts/
+node_modules/
+*.tar
+*.tar.gz
+*.tgz
+*.zip

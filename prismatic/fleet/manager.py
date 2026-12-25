@@ -272,7 +272,7 @@ class PrismaticFleetManager:
             if not info["api_key"]:
                 info["api_key"] = os.getenv("VLLM_FRED_API_KEY") or os.getenv("OPENAI_API_KEY")
             if not info["base_url"]:
-                info["base_url"] = os.getenv("VLLM_BASE_URL", "http://192.168.1.230:8000/v1")
+                info["base_url"] = os.getenv("VLLM_BASE_URL", "http://127.0.0.1:8000/v1")
 
         except Exception as e:
             logger.debug("Failed to extract model info for profile %s: %s", profile, e)
