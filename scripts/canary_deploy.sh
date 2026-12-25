@@ -305,4 +305,31 @@ cat <<EOF > "$STATUS_FILE"
 EOF
 
 info "Deployment status saved to $STATUS_FILE"
+
+# ============================================================
+# Phase 8: Post-Deploy Parity Gate (NEW - Task t_514a25b5)
+# ============================================================
+info "[Phase 8] Running post-deploy parity gate..."
+
+# Load parity gate configuration from environment or defaults
+export PARITY_GATE_LANE="${PARITY_GATE_LANE:-active-oahu-tours}"
+export PARITY_GATE_SITEMAP="${PARITY_GATE_SITEMAP:-$HOME/work/active-oahu-tours/sitemap.xml}"
+export PARITY_GATE_SAMPLE_N="${PARITY_GATE_SAMPLE_N:-10}"
+export PARITY_GATE_SEED="${PARITY_GATE_SEED:-12345}"
+
+# Run post-deploy gate
+if bash "$HOME/work/deploy-hook-public/scripts/post_deploy_parity_gate.sh"; then
+    ok "Post-deploy parity gate PASSED"
+    PASSED_CHECKS=$((PASSED_CHECKS + 1))
+else
+    GATE_EXIT=$?
+    if [ $GATE_EXIT -eq 1 ]; then
+        err "Post-deploy parity gate FAILED: critical drift detected"
+        err "Rollback required or manual intervention needed"
+        FAILURES=$((FAILURES + 1))
+    else
+        err "Post-deploy parity gate ERROR: invalid configuration"
+        FAILURES=$((FAILURES + 1))
+    fi
+fi
 info "=== Deployment Script Finished ==="
