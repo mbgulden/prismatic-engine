@@ -14,7 +14,7 @@ import logging
 import sqlite3
 import time
 from pathlib import Path
-from typing import Any, Callable, Optional, Sequence, Union
+from typing import Any, Callable, Sequence, Union
 
 logger = logging.getLogger("prismatic.db")
 
@@ -60,6 +60,62 @@ def init_sqlite_connection(
     return conn
 
 
+# Default bound for retry_transient_call: three attempts total (two retries).
+# The dispatch-consumer startup gate previously used the same bound (3)
+# before it migrated onto the shared helper.
+TRANSIENT_RETRY_MAX_ATTEMPTS = 3
+
+
+def is_transient_db_error(exc: BaseException) -> bool:
+    """True when ``exc`` is a transient SQLite lock-contention failure.
+
+    The shared classification for every retry in this module: only
+    ``database is locked`` / ``busy`` OperationalErrors are transient. Any
+    other error (missing table, malformed DB, programming error) is stable
+    and must fail immediately, never be retried.
+    """
+    if not isinstance(exc, sqlite3.OperationalError):
+        return False
+    err_msg = str(exc).lower()
+    return "database is locked" in err_msg or "busy" in err_msg
+
+
+def retry_transient_call(
+    func: Callable[[], Any],
+    *,
+    max_attempts: int = TRANSIENT_RETRY_MAX_ATTEMPTS,
+    initial_delay: float = 0.05,
+) -> Any:
+    """Call zero-arg ``func`` with bounded retries on transient DB errors.
+
+    Unlike :func:`execute_with_retry`, this takes no connection and opens no
+    transaction: it fits read-only callers whose attempt body manages its own
+    connection (e.g. the dispatch-consumer startup-gate read, which opens a
+    fresh read-only connection per attempt). The backoff is the same
+    deterministic exponential schedule ``execute_with_retry`` uses
+    (``initial_delay * 2 ** attempt``). A non-transient error propagates
+    immediately; after the final attempt the last transient error is
+    re-raised for the caller to fail closed.
+    """
+    if max_attempts < 1:
+        raise ValueError("max_attempts must be >= 1")
+    for attempt in range(max_attempts):
+        try:
+            return func()
+        except Exception as exc:
+            if not is_transient_db_error(exc) or attempt == max_attempts - 1:
+                raise
+            sleep_time = initial_delay * (2**attempt)
+            logger.warning(
+                "Transient DB error, retrying in %.2fs (attempt %d/%d)",
+                sleep_time,
+                attempt + 1,
+                max_attempts,
+            )
+            time.sleep(sleep_time)
+    raise AssertionError("unreachable: loop above always returns or raises")
+
+
 def execute_with_retry(
     conn: sqlite3.Connection,
     query_or_func: Union[str, Callable[[sqlite3.Connection], Any]],
@@ -78,8 +134,7 @@ def execute_with_retry(
                     return query_or_func(conn)
                 return conn.execute(query_or_func, params)
         except sqlite3.OperationalError as exc:
-            err_msg = str(exc).lower()
-            if ("database is locked" in err_msg or "busy" in err_msg) and attempt < max_retries - 1:
+            if is_transient_db_error(exc) and attempt < max_retries - 1:
                 sleep_time = initial_delay * (2 ** attempt)
                 logger.warning(
                     "Database locked, retrying in %.2fs (attempt %d/%d)",
