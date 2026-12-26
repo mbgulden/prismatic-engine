@@ -805,6 +805,49 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
   </div>
 </section><section class="scroll-reveal">
   <div class="container">
+    <div class="section-label">Idempotency</div>
+    <h2 class="section-title">Every receipt replays safely.</h2>
+    <p class="section-subtitle">Idempotency means the same action produces the same result every time. In Prismatic, receipts carry an idempotency key derived from the work itself &mdash; reviewer ID, candidate tree, and verdict hash. Retry a verification run, and you get the same signed receipt, not a duplicate decision.</p>
+    
+    <div class="card-grid card-grid-2" style="margin-top:2.5rem;">
+      <div class="agent-card">
+        <div class="agent-card-inner">
+          <div class="agent-dot"></div>
+          <div class="agent-role">RETRY-SAFE</div>
+          <div class="agent-name">Replays, not duplicates.</div>
+          <div class="agent-details">Idempotency keys are deterministic: same inputs produce the same key. A retry hits the existing receipt instead of creating a second verdict. The system records the outcome once and proves it again on demand.</div>
+        </div>
+      </div>
+      <div class="agent-card">
+        <div class="agent-card-inner">
+          <div class="agent-dot"></div>
+          <div class="agent-role">AUDITABLE</div>
+          <div class="agent-name">Re-emit the proof.</div>
+          <div class="agent-details">Every merge and run receipt is Ed25519-signed and keyed for replay. Auditors re-fetch the receipt bundle with the same key and verify offline. No trust in the re-emitter &mdash; only the signature and the evidence.</div>
+        </div>
+      </div>
+    </div>
+    
+    <p style="margin-top:2rem; color:var(--text-muted); font-size:1.05rem; line-height:1.7;">
+      The deduplication logic lives in the merge factory and review factory: database operations check for existing receipts before inserting, and retry paths share the caller&rsquo;s idempotency key. Installation scripts are idempotent too &mdash; re-running them never overwrites or corrupts state. Both layers are tested: replays produce identical outcomes, and the evidence ledger stays append-only.
+    </p>
+    
+    <p style="margin-top:1.5rem;">
+      <a href="/evidence" class="btn-ghost">See the evidence</a>
+      <a href="/how-it-works" class="btn-ghost" style="margin-left:1rem;">How verification works</a>
+    </p>
+  </div>
+</section>
+
+</section><section class="scroll-reveal">
+  <div class="container">
+    <div class="section-label">The review factory</div>
+    <h2 class="section-title">The factory floor.</h2>
+    <p class="section-subtitle">In production the loop runs as a review factory &mdash; the <code>prismatic/review_factory</code> package. Work arrives as kanban tasks carrying acceptance criteria. A deterministic verifier runs first, a receipt judge checks the evidence bundle, and verdicts land on the pull request. Merges execute under standing policy, and a learn loop feeds every outcome back into the trust ledger.</p>
+    <p style="margin-top:1.5rem;">Judgment, kept advisory. The factory labels what it sees. Deterministic labels record facts. Judgment labels (JEV) call out risk, scope creep, intent drift, and thin tests. A judgment label is metadata, never authorization: it cannot close, merge, revert, or retry anything. Each label class earns the right to act only after a 14-day advisory soak at 90% agreement with human calls, and the judgment path ships off by default until it does.</p>
+    <p style="margin-top:1.5rem;"><a href="https://github.com/mbgulden/prismatic-engine/tree/main/prismatic/review_factory" class="btn-ghost">See the review factory package</a></p>
+<section class="scroll-reveal">
+  <div class="container">
     <div class="section-label">The review factory</div>
     <h2 class="section-title">The factory floor.</h2>
     <p class="section-subtitle">In production the loop runs as a review factory &mdash; the <code>prismatic/review_factory</code> package. Work arrives as kanban tasks carrying acceptance criteria. A deterministic verifier runs first, a receipt judge checks the evidence bundle, and verdicts land on the pull request. Merges execute under standing policy, and a learn loop feeds every outcome back into the trust ledger.</p>
