@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prismatic Advisory Receipts: How Verdicts Are Recorded</title>
+<meta name="description" content="What a Prismatic advisory receipt contains, how multi-agent verdicts are recorded together, and why today's receipts are advisory rather than binding.">
+<style>
+  :root { --ink: #1a1d21; --muted: #5b6270; --line: #e3e6ea; --bg: #ffffff; --accent: #1f6feb; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 56px 24px 96px; }
+  .brand { font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 40px; }
+  h1 { font-size: 34px; line-height: 1.2; margin: 0 0 20px; letter-spacing: -.01em; }
+  h2 { font-size: 23px; margin: 44px 0 14px; }
+  p { margin: 0 0 18px; }
+  ul { margin: 0 0 18px; padding-left: 22px; }
+  li { margin: 0 0 6px; }
+  details { border-top: 1px solid var(--line); padding: 18px 0; }
+  details:first-of-type { border-top: 0; }
+  summary { cursor: pointer; font-weight: 600; }
+  details p { margin: 12px 0 0; }
+  footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <p class="brand">Prismatic</p>
+
+  <h1>Prismatic Advisory Receipts: How Verdicts Are Recorded</h1>
+
+  <p>Every Prismatic advisory run produces a receipt. A receipt is the written record of what the system found, what it checked, and what verdict it reached. Receipts are the audit trail behind every advisory output: they make each verdict inspectable after the fact, not just visible in the moment.</p>
+
+  <p>For anyone who relies on automated analysis, that matters more than the answer itself. A conclusion you can trace is a conclusion you can weigh. A receipt is how Prismatic puts the reasoning where you can read it.</p>
+
+  <p>This section explains what an advisory receipt is, how one is built from a multi-agent run, what it contains, and why it is worth keeping. It also marks the boundary clearly: today&rsquo;s receipts are advisory, and binding enforcement is a planned capability rather than a live one.</p>
+
+  <h2>How a receipt is built</h2>
+
+  <p>Prismatic operates as a multi-agent orchestration engine in early access. When you submit a review task, multiple agents examine it in parallel. Each agent forms an advisory verdict &mdash; a judgment, not a binding ruling. The system then collects those verdicts into a single advisory receipt that documents the reasoning chain.</p>
+
+  <p>That single receipt is what you keep. Instead of reading a stream of separate answers, you get one document that shows how the individual verdicts fit together, including where they disagreed.</p>
+
+  <h2>What a receipt contains</h2>
+
+  <p>Each advisory receipt includes:</p>
+
+  <ul>
+    <li>the original task description,</li>
+    <li>the individual agent verdicts with their reasoning, and</li>
+    <li>a consolidated summary of where the agents agreed or diverged.</li>
+  </ul>
+
+  <p>The receipt preserves the full decision trail, so you can trace any conclusion back to the specific agent reasoning that produced it. Because binding enforcement is not live, receipts serve as reference documents: a structured record of automated analysis that you can consult, share with collaborators, or file for future reference. Think of them as documented opinions from multiple perspectives on the same question.</p>
+
+  <h2>How to read a receipt</h2>
+
+  <p>Start with the original task description so you know what was asked of the system. Then read the individual agent verdicts and the reasoning behind each one, which is where the evidence for each judgment lives. Check the consolidated summary next: it shows where the agents agreed and where they diverged, so you can see the shape of the answer before you rely on any single verdict. From there, trace any conclusion back to the specific agent reasoning that produced it, then weigh the verdicts against what you already know and decide the action yourself. The receipt supports that decision; it does not make it.</p>
+
+  <h2>Why receipts matter for advisory work</h2>
+
+  <p>In early-access advisory work, transparency is essential. When multiple agents contribute verdicts, you need a way to see exactly how each conclusion was reached. Receipts provide that visibility, and they turn each advisory session into a citable artifact rather than a transient output.</p>
+
+  <p>That usefulness grows over time. A receipt from a December run stays available as a record of what the system knew and concluded at that point. You can compare receipts across runs, track how verdicts evolve, and build a history of advisory analysis on any task.</p>
+
+  <h2>Roadmap: binding enforcement</h2>
+
+  <p>Binding enforcement &mdash; where a receipt&rsquo;s verdict would carry automatic authority &mdash; is a planned capability, not a current feature. It is not live today, and no timeline for it has been announced. Current receipts are strictly advisory. If binding enforcement arrives in a future release, it will be a deliberate design decision with its own announcement process.</p>
+
+  <h2>Frequently asked questions</h2>
+
+  <details>
+    <summary>Is a receipt a binding decision?</summary>
+    <p>No. Receipts are advisory by design. They record what the agents observed and concluded, but they do not enforce anything automatically. You read the receipt, weigh the verdicts, and decide the action yourself.</p>
+  </details>
+
+  <details>
+    <summary>What is inside a receipt?</summary>
+    <p>The original task description, the individual agent verdicts with their reasoning, and a consolidated summary of where the agents agreed or diverged. That is the full decision trail in one place.</p>
+  </details>
+
+  <details>
+    <summary>Can I keep a receipt and use it later?</summary>
+    <p>Yes. Because binding enforcement is not live, receipts are reference documents. You can consult them, share them with collaborators, or file them for future reference, and each stays with the run that produced it.</p>
+  </details>
+
+  <details>
+    <summary>Can I compare two receipts?</summary>
+    <p>Yes. Because each receipt stays available as a record, you can compare receipts across runs and track how verdicts evolve over time. That comparison is one of the practical reasons a receipt is worth keeping rather than discarding.</p>
+  </details>
+
+  <details>
+    <summary>Do receipts replace your own review?</summary>
+    <p>They document what the system found and why; they do not decide the action for you. A receipt tells you what Prismatic found and why, not what you must do next.</p>
+  </details>
+
+  <details>
+    <summary>Will a future receipt enforce its verdict?</summary>
+    <p>Not today. Binding enforcement is a planned capability, not a live feature, and no timeline has been announced. If it arrives, it will be a deliberate design decision with its own announcement process.</p>
+  </details>
+
+  <footer>Prismatic advisory receipts staging page.</footer>
+</main>
+</body>
+</html>
