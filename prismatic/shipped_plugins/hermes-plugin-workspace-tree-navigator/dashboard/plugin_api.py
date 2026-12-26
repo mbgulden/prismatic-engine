@@ -51,26 +51,72 @@ IGNORED_DIRS = {
     ".ruff_cache",
     "dist",
     "build",
+    "cache",
+    ".cache",
+    "target",
 }
 
 
+MAX_WORKSPACE_ROOTS = 60
+
+
 def get_workspace_roots() -> dict[str, str]:
-    """Dynamically discover all workspace roots in /home/ubuntu/work/"""
+    """Configured roots + most recently modified dirs in /home/ubuntu/work/.
+
+    Bounded and O(n): ~/work holds ~8.5k entries / ~1.5k dirs, and the old
+    discover-all + resolve-per-root dedupe made /health take ~36s and /tree
+    build ~1.5k recursive trees (2026-12-12). Preview/download scope is
+    unchanged in effect: every ~/work dir was a root before; see
+    _is_allowed_path.
+    """
     roots = dict(WORKSPACE_ROOTS)
+    seen = {str(Path(p).expanduser().resolve()) for p in roots.values()}
     work_dir = Path("/home/ubuntu/work")
-    if work_dir.exists() and work_dir.is_dir():
-        for item in work_dir.iterdir():
-            if item.is_dir() and not item.name.startswith("."):
-                label = " ".join(
-                    word.capitalize()
-                    for word in item.name.replace("-", " ").replace("_", " ").split()
-                )
-                resolved_item = str(item.resolve())
-                if resolved_item not in [
-                    str(Path(p).resolve()) for p in roots.values()
-                ]:
-                    roots[label] = resolved_item
+    candidates = []
+    try:
+        entries = list(work_dir.iterdir())
+    except OSError:
+        entries = []
+    for item in entries:
+        if item.name.startswith("."):
+            continue
+        try:
+            if not item.is_dir():
+                continue
+            mtime = item.stat().st_mtime
+        except OSError:
+            continue
+        candidates.append((mtime, item))
+    candidates.sort(key=lambda x: x[0], reverse=True)
+    for _mtime, item in candidates:
+        if len(roots) >= MAX_WORKSPACE_ROOTS:
+            break
+        resolved_item = str(item.resolve())
+        if resolved_item in seen:
+            continue
+        seen.add(resolved_item)
+        label = " ".join(
+            word.capitalize()
+            for word in item.name.replace("-", " ").replace("_", " ").split()
+        )
+        if label in roots:
+            label = f"{label} ({item.name})"
+        roots[label] = resolved_item
     return roots
+
+
+def _is_allowed_path(target: Path) -> bool:
+    """Under a configured root or anywhere under /home/ubuntu/work (the
+    effective scope when every ~/work dir was auto-discovered as a root)."""
+    bases = [Path(p).expanduser() for p in WORKSPACE_ROOTS.values()]
+    bases.append(Path("/home/ubuntu/work"))
+    for base in bases:
+        try:
+            if target.is_relative_to(base.resolve()):
+                return True
+        except (ValueError, OSError):
+            continue
+    return False
 
 
 # File extensions we can preview as text
@@ -104,7 +150,11 @@ MAX_PREVIEW_SIZE = int(
 # ── Helpers ────────────────────────────────────────────────
 
 
-def _resolve_tree(root_path: str, rel: str = "") -> dict[str, Any]:
+MAX_TREE_DEPTH = 5
+MAX_CHILDREN_PER_DIR = 200
+
+
+def _resolve_tree(root_path: str, rel: str = "", depth: int = 0) -> dict[str, Any]:
     """Build a recursive tree node for a directory or file."""
     full = Path(root_path) / rel if rel else Path(root_path)
     if not full.exists():
@@ -131,18 +181,31 @@ def _resolve_tree(root_path: str, rel: str = "") -> dict[str, Any]:
             "is_video": ctype.startswith("video/"),
         }
 
-    # Directory
+    # Directory (bounded: depth + fan-out caps, no symlinked dirs, OSError-safe;
+    # unbounded recursion through ~/work wedged the dashboard event loop and
+    # crashed with NotADirectoryError on deep pnpm-store paths, 2026-12-12)
     children = []
-    try:
-        for entry in sorted(
-            full.iterdir(), key=lambda e: (not e.is_dir(), e.name.lower())
-        ):
+    truncated = False
+    if depth < MAX_TREE_DEPTH:
+        try:
+            entries = sorted(
+                full.iterdir(), key=lambda e: (not e.is_dir(), e.name.lower())
+            )
+        except OSError:
+            entries = []
+        for entry in entries:
             if entry.name.startswith(".") or entry.name in IGNORED_DIRS:
                 continue
+            if entry.is_symlink() and entry.is_dir():
+                continue
+            if len(children) >= MAX_CHILDREN_PER_DIR:
+                truncated = True
+                break
             child_rel = f"{rel}/{entry.name}" if rel else entry.name
-            children.append(_resolve_tree(root_path, child_rel))
-    except PermissionError:
-        pass
+            try:
+                children.append(_resolve_tree(root_path, child_rel, depth + 1))
+            except OSError:
+                continue
 
     return {
         "name": full.name,
@@ -150,6 +213,7 @@ def _resolve_tree(root_path: str, rel: str = "") -> dict[str, Any]:
         "path": str(full),
         "relative_path": rel if rel else full.name,
         "children": children,
+        "truncated": truncated or depth >= MAX_TREE_DEPTH,
     }
 
 
@@ -166,7 +230,7 @@ def _human_bytes(n: int) -> str:
 
 
 @router.get("/health")
-async def health():
+def health():
     roots = get_workspace_roots()
     return {
         "ok": True,
@@ -177,7 +241,7 @@ async def health():
 
 
 @router.get("/tree")
-async def get_tree():
+def get_tree():
     """Return the full workspace tree."""
     workspaces = []
     roots = get_workspace_roots()
@@ -213,16 +277,7 @@ async def preview_file(path: str = Query(..., description="Absolute file path"))
     target = Path(path).expanduser().resolve()
 
     # Security: must be under a configured workspace root
-    allowed = False
-    roots = get_workspace_roots()
-    for root in roots.values():
-        root_path = Path(root).expanduser().resolve()
-        try:
-            if target.is_relative_to(root_path):
-                allowed = True
-                break
-        except (ValueError, OSError):
-            continue
+    allowed = _is_allowed_path(target)
 
     if not allowed:
         raise HTTPException(
@@ -271,16 +326,7 @@ async def download_file(
     target = Path(path).expanduser().resolve()
 
     # Security: must be under a configured workspace root
-    allowed = False
-    roots = get_workspace_roots()
-    for root in roots.values():
-        root_path = Path(root).expanduser().resolve()
-        try:
-            if target.is_relative_to(root_path):
-                allowed = True
-                break
-        except (ValueError, OSError):
-            continue
+    allowed = _is_allowed_path(target)
 
     if not allowed:
         raise HTTPException(status_code=403, detail="Access denied")
