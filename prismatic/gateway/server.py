@@ -406,6 +406,17 @@ class GatewayUdsProxy:
 _uds_proxy: GatewayUdsProxy | None = None
 
 
+async def _event_loop_lag_monitor(interval: float = 1.0, threshold: float = 2.0) -> None:
+    """Log when the event loop is blocked >threshold (hub stall attribution)."""
+    loop = asyncio.get_running_loop()
+    while True:
+        start = loop.time()
+        await asyncio.sleep(interval)
+        lag = loop.time() - start - interval
+        if lag > threshold:
+            logger.warning("event loop lag %.2fs (threshold %.2fs)", lag, threshold)
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Lifecycle manager for EventBus, IPC bridge, WebSocket broadcaster, and store."""
@@ -462,6 +473,7 @@ async def lifespan(app: FastAPI):
     store_path = os.path.join(state_dir, "run_records.json")
     _run_store = AgentRunRecordStore(store_path)
 
+    lag_task = asyncio.create_task(_event_loop_lag_monitor())
     logger.info(
         "Gateway started at %s, store=%s, ipc=%s",
         time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
@@ -469,6 +481,7 @@ async def lifespan(app: FastAPI):
         _ipc_listener.socket_path,
     )
     yield
+    lag_task.cancel()
     if _uds_proxy:
         await _uds_proxy.stop()
         _uds_proxy = None
@@ -4237,7 +4250,9 @@ async def gateway_agent_signals(
     """Return durable assigned-agent signal/chat/transcript stream for dashboard Signals."""
     from prismatic.agent_signal_stream import list_agent_signals
 
-    return list_agent_signals(limit=limit, agent=agent, include_log_tails=True)
+    return await asyncio.to_thread(
+        list_agent_signals, limit=limit, agent=agent, include_log_tails=True
+    )
 
 
 @app.get("/api/signals/stream")
@@ -4277,7 +4292,9 @@ async def gateway_agent_signals_stream(
 
             # 2. Replay recent snapshot if requested
             if limit > 0:
-                snapshot = list_agent_signals(limit=limit, agent=agent, include_log_tails=False)
+                snapshot = await asyncio.to_thread(
+                    list_agent_signals, limit=limit, agent=agent, include_log_tails=False
+                )
                 snapshot_event = {
                     "type": "signals.snapshot",
                     "count": len(snapshot.get("items", [])),
