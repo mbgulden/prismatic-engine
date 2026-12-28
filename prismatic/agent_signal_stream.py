@@ -82,25 +82,110 @@ def record_agent_signal(
     }
     path = signal_stream_path()
     path.parent.mkdir(parents=True, exist_ok=True)
+    maybe_rotate_signal_stream(path)
     with path.open("a", encoding="utf-8") as handle:
         handle.write(json.dumps(item, sort_keys=True, default=str) + "\n")
     return item
 
 
-def _read_jsonl(path: Path) -> list[dict[str, Any]]:
-    if not path.exists():
-        return []
+# Bounded tail reads: the stream file grows unbounded (671MB on 2026-12-27);
+# reading/parsing all of it per dashboard poll blocked the gateway event loop
+# long enough for /health to time out and the watchdog to false-restart.
+TAIL_CHUNK_BYTES = 256 * 1024
+TAIL_MAX_SCAN_BYTES = 32 * 1024 * 1024
+
+
+def _parse_jsonl_lines(lines: list[bytes]) -> list[dict[str, Any]]:
     items: list[dict[str, Any]] = []
-    for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+    for line in lines:
         if not line.strip():
             continue
         try:
-            raw = json.loads(line)
-        except json.JSONDecodeError:
+            raw = json.loads(line.decode("utf-8", errors="replace"))
+        except (json.JSONDecodeError, UnicodeDecodeError):
             continue
         if isinstance(raw, dict):
             items.append(raw)
     return items
+
+
+def _tail_jsonl(
+    path: Path,
+    max_items: int,
+    *,
+    max_scan_bytes: int = TAIL_MAX_SCAN_BYTES,
+) -> list[dict[str, Any]]:
+    """Return at most the last ``max_items`` JSON objects in ``path``.
+
+    Reads backwards in chunks and never loads the whole file. Scan is capped
+    at ``max_scan_bytes``; semantics are therefore "recent window" rather
+    than full history (documented change, 2026-12-27 hub stall fix).
+    """
+    if max_items <= 0:
+        return []
+    try:
+        size = path.stat().st_size
+    except OSError:
+        return []
+    if size == 0:
+        return []
+    chunks: list[bytes] = []
+    scanned = 0
+    pos = size
+    newlines = 0
+    try:
+        with path.open("rb") as handle:
+            while pos > 0 and scanned < max_scan_bytes:
+                step = min(TAIL_CHUNK_BYTES, pos, max_scan_bytes - scanned)
+                pos -= step
+                handle.seek(pos)
+                chunk = handle.read(step)
+                chunks.append(chunk)
+                scanned += len(chunk)
+                newlines += chunk.count(b"\n")
+                # +1: first line in window may be partial / no trailing NL.
+                if newlines > max_items:
+                    break
+    except OSError:
+        return []
+    data = b"".join(reversed(chunks))
+    lines = data.splitlines()
+    if pos > 0 and lines:
+        lines = lines[1:]  # drop partial first line
+    return _parse_jsonl_lines(lines)[-max_items:]
+
+
+def _read_jsonl(path: Path, max_items: int = 1000) -> list[dict[str, Any]]:
+    """Backward-compatible bounded read (was: whole-file read_text)."""
+    return _tail_jsonl(path, max_items)
+
+
+def maybe_rotate_signal_stream(path: Path) -> Path | None:
+    """Archive-rename the stream when it exceeds the configured cap.
+
+    Default OFF: only acts when PRISMATIC_SIGNAL_STREAM_MAX_BYTES is set to a
+    positive integer. Never deletes: the old file is renamed to a timestamped
+    ``.archive-<ts>`` sibling. Retention/deletion policy is Michael's call.
+    """
+    raw = os.environ.get("PRISMATIC_SIGNAL_STREAM_MAX_BYTES", "")
+    try:
+        cap = int(raw)
+    except ValueError:
+        return None
+    if cap <= 0:
+        return None
+    try:
+        if path.stat().st_size < cap:
+            return None
+    except OSError:
+        return None
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    archive = path.with_name(f"{path.name}.archive-{stamp}")
+    try:
+        path.rename(archive)
+    except OSError:
+        return None
+    return archive
 
 
 def _tail_file(path_text: str, *, max_chars: int = 2400) -> str:
@@ -121,7 +206,12 @@ def _tail_file(path_text: str, *, max_chars: int = 2400) -> str:
     except OSError:
         return ""
     try:
-        return _redact(path.read_text(encoding="utf-8", errors="replace")[-max_chars:])
+        size = path.stat().st_size
+        window = max_chars * 4  # bytes; covers multibyte for max_chars chars
+        with path.open("rb") as handle:
+            handle.seek(max(0, size - window))
+            data = handle.read(window)
+        return _redact(data.decode("utf-8", errors="replace")[-max_chars:])
     except OSError:
         return ""
 
@@ -146,7 +236,7 @@ def _candidate_signal_paths() -> list[Path]:
     return result
 
 
-def _synthesize_swarmlock_signals() -> list[dict[str, Any]]:
+def _synthesize_swarmlock_signals(max_items: int = 1000) -> list[dict[str, Any]]:
     """Synthesize live agent signals from SwarmLock audit stream."""
     home = Path(os.environ.get("PRISMATIC_HOME", os.path.expanduser("~")))
     candidates = [
@@ -157,7 +247,7 @@ def _synthesize_swarmlock_signals() -> list[dict[str, Any]]:
     signals: list[dict[str, Any]] = []
     for candidate in candidates:
         if candidate.exists():
-            for rec in _read_jsonl(candidate):
+            for rec in _tail_jsonl(candidate, max_items):
                 evt_id = rec.get("id") or f"sig-lock-{rec.get('timestamp')}"
                 ts = rec.get("iso_timestamp")
                 if not ts and rec.get("timestamp"):
@@ -201,15 +291,18 @@ def list_agent_signals(
     safe_limit = max(1, min(int(limit or 200), 1000))
     agent_filter = (agent or "").strip().lower()
     
-    # Collect items from all known signal stream files
+    # Collect recent items from all known signal stream files. Bounded tail
+    # read per path (recent-window semantics); a filtered query scans a wider
+    # but still bounded window so matches are not starved by other agents.
+    per_path = min(safe_limit * 3, 3000) if not agent_filter or agent_filter == "all" else min(safe_limit * 20, 5000)  # overscan for cross-path dedupe
     items_by_id: dict[str, dict[str, Any]] = {}
     for path in _candidate_signal_paths():
-        for item in _read_jsonl(path):
+        for item in _tail_jsonl(path, per_path):
             item_id = item.get("id") or f"sig-{item.get('timestamp')}-{item.get('agent')}"
             items_by_id[item_id] = item
 
     # Synthesize SwarmLock lease lifecycle events
-    for syn in _synthesize_swarmlock_signals():
+    for syn in _synthesize_swarmlock_signals(per_path):
         if syn["id"] not in items_by_id:
             items_by_id[syn["id"]] = syn
 
@@ -221,7 +314,12 @@ def list_agent_signals(
             for item in items
             if str(item.get("agent") or "").lower() == agent_filter
         ]
-    items.sort(key=lambda item: str(item.get("timestamp") or ""), reverse=True)
+    # Secondary key = file position so equal timestamps keep newest last-in-file first.
+    items = [item for _, item in sorted(
+        enumerate(items),
+        key=lambda pair: (str(pair[1].get("timestamp") or ""), pair[0]),
+        reverse=True,
+    )]
     items = items[:safe_limit]
     if include_log_tails:
         for item in items:
