@@ -406,6 +406,26 @@ class GatewayUdsProxy:
 _uds_proxy: GatewayUdsProxy | None = None
 
 
+async def _record_agent_signal_offloop(**kwargs: Any) -> dict[str, Any]:
+    """Record a signal without blocking the event loop on file IO.
+
+    The append is small, but under IO pressure a synchronous write (and the
+    ledger fsync below) stalls every other request, including /health
+    (loop-lag warnings to 27s, Dec 27 2026). Durability is unchanged: the
+    caller still awaits completion, just on a worker thread.
+    """
+    from prismatic.agent_signal_stream import record_agent_signal
+
+    return await asyncio.to_thread(record_agent_signal, **kwargs)
+
+
+async def _ledger_record_offloop(**kwargs: Any) -> Any:
+    """Hypervisor ledger write (SQLite synchronous=FULL fsync) off-loop."""
+    from prismatic.hypervisor.ledger import get_hypervisor_ledger
+
+    return await asyncio.to_thread(get_hypervisor_ledger().record_event, **kwargs)
+
+
 async def _event_loop_lag_monitor(interval: float = 1.0, threshold: float = 2.0) -> None:
     """Log when the event loop is blocked >threshold (hub stall attribution)."""
     loop = asyncio.get_running_loop()
@@ -4188,7 +4208,6 @@ async def gateway_ledger_spans(limit: int = 50) -> dict[str, Any]:
 async def gateway_decision_resolve(body: dict[str, Any]) -> dict[str, Any]:
     """Operator endpoint to approve or reject a Tier 3 Attention Barrier decision."""
     from swarmgate.bridge import PendingDecisionStore
-    from prismatic.agent_signal_stream import record_agent_signal
 
     decision_id = body.get("decision_id") or body.get("id")
     approved = bool(body.get("approved", True))
@@ -4204,7 +4223,7 @@ async def gateway_decision_resolve(body: dict[str, Any]) -> dict[str, Any]:
 
     # Emit & broadcast decision resolution
     action_text = "Approved" if approved else "Rejected"
-    sig_item = record_agent_signal(
+    sig_item = await _record_agent_signal_offloop(
         agent="operator",
         severity="info" if approved else "warning",
         event_type="decision_resolved",
@@ -4346,7 +4365,6 @@ async def gateway_swarmlock_acquire(body: dict[str, Any]) -> dict[str, Any]:
     """Acquire a workspace or file lock with rich metadata, emit signal, record to Hypervisor Ledger, and broadcast to WebSocket."""
     import uuid
     from prismatic.lock import _get_lock_manager
-    from prismatic.agent_signal_stream import record_agent_signal
 
     paths = body.get("paths") or ([body["resource"]] if body.get("resource") else [])
     resource = body.get("resource") or (paths[0] if paths else "")
@@ -4387,7 +4405,7 @@ async def gateway_swarmlock_acquire(body: dict[str, Any]) -> dict[str, Any]:
     # Record to Hypervisor Ledger
     try:
         from prismatic.hypervisor.ledger import get_hypervisor_ledger
-        get_hypervisor_ledger().record_event(
+        await _ledger_record_offloop(
             task_id=task_id,
             producer=agent_id,
             action="SWARMLOCK_ACQUIRE" if acquired_all else "SWARMLOCK_COLLISION_DEFLECTED",
@@ -4398,7 +4416,7 @@ async def gateway_swarmlock_acquire(body: dict[str, Any]) -> dict[str, Any]:
 
     # Emit & broadcast real-time telemetry signal
     try:
-        sig_item = record_agent_signal(
+        sig_item = await _record_agent_signal_offloop(
             agent=agent_id,
             severity="lease",
             event_type="lock_acquired" if acquired_all else "collision_deflected",
@@ -4453,7 +4471,6 @@ async def gateway_swarmlock_heartbeat(body: dict[str, Any]) -> dict[str, Any]:
 async def gateway_swarmlock_release(body: dict[str, Any]) -> dict[str, Any]:
     """Release a lock, emit release signal, record to Hypervisor Ledger, and broadcast updated status to WebSocket."""
     from prismatic.lock import _get_lock_manager
-    from prismatic.agent_signal_stream import record_agent_signal
 
     paths = body.get("paths") or ([body["resource"]] if body.get("resource") else [])
     resource = body.get("resource") or (paths[0] if paths else "")
@@ -4475,7 +4492,7 @@ async def gateway_swarmlock_release(body: dict[str, Any]) -> dict[str, Any]:
     # Record to Hypervisor Ledger
     try:
         from prismatic.hypervisor.ledger import get_hypervisor_ledger
-        get_hypervisor_ledger().record_event(
+        await _ledger_record_offloop(
             task_id=task_id,
             producer=agent_id,
             action="SWARMLOCK_RELEASE",
@@ -4486,7 +4503,7 @@ async def gateway_swarmlock_release(body: dict[str, Any]) -> dict[str, Any]:
 
     # Emit & broadcast real-time telemetry signal
     try:
-        sig_item = record_agent_signal(
+        sig_item = await _record_agent_signal_offloop(
             agent=agent_id,
             severity="lease",
             event_type="lock_released",
@@ -4506,7 +4523,6 @@ async def gateway_swarmlock_release(body: dict[str, Any]) -> dict[str, Any]:
 async def gateway_swarmlock_evict(body: dict[str, Any]) -> dict[str, Any]:
     """Operator endpoint to force-evict a stale or abandoned lock."""
     from prismatic.lock import _get_lock_manager
-    from prismatic.agent_signal_stream import record_agent_signal
 
     resource = body.get("resource", "")
     reason = body.get("reason", "operator_eviction")
@@ -4518,7 +4534,7 @@ async def gateway_swarmlock_evict(body: dict[str, Any]) -> dict[str, Any]:
     enriched = mgr.get_enriched_status()
 
     try:
-        sig_item = record_agent_signal(
+        sig_item = await _record_agent_signal_offloop(
             agent="operator",
             severity="warning",
             event_type="lock_evicted",
@@ -4537,7 +4553,6 @@ async def gateway_swarmlock_evict(body: dict[str, Any]) -> dict[str, Any]:
 async def gateway_swarmlock_evict_all(body: dict[str, Any] | None = None) -> dict[str, Any]:
     """Operator endpoint to force-evict ALL active lock leases across the fleet."""
     from prismatic.lock import _get_lock_manager
-    from prismatic.agent_signal_stream import record_agent_signal
 
     body = body or {}
     reason = body.get("reason", "operator_emergency_evict_all")
@@ -4554,7 +4569,7 @@ async def gateway_swarmlock_evict_all(body: dict[str, Any] | None = None) -> dic
 
     enriched = mgr.get_enriched_status()
     try:
-        sig_item = record_agent_signal(
+        sig_item = await _record_agent_signal_offloop(
             agent="operator",
             severity="warning",
             event_type="fleet_locks_evicted",
@@ -4659,13 +4674,12 @@ async def gateway_agents_summary() -> dict[str, Any]:
 @app.post("/api/gateway/signals/emit")
 async def gateway_emit_signal(body: dict[str, Any]) -> dict[str, Any]:
     """Emit a durable signal event from CLI, agent harness, or webhook."""
-    from prismatic.agent_signal_stream import record_agent_signal
 
     raw_agent = str(body.get("agent") or body.get("agent_id") or "unknown").strip().lower()
     if raw_agent == "orchestrator":
         raw_agent = "fred"
 
-    item = record_agent_signal(
+    item = await _record_agent_signal_offloop(
         agent=raw_agent,
         event_type=body.get("event_type") or body.get("stage") or "custom",
         issue_id=body.get("issue_id", ""),
@@ -4683,7 +4697,7 @@ async def gateway_emit_signal(body: dict[str, Any]) -> dict[str, Any]:
         pass
     try:
         from prismatic.hypervisor.ledger import get_hypervisor_ledger
-        get_hypervisor_ledger().record_event(
+        await _ledger_record_offloop(
             task_id=body.get("task_id") or body.get("issue_id") or "SYSTEM",
             producer=body.get("agent", "unknown"),
             action=body.get("event_type", "signal"),
@@ -4702,11 +4716,10 @@ async def gateway_emit_signal(body: dict[str, Any]) -> dict[str, Any]:
 @app.post("/api/gateway/signals/nudge")
 async def gateway_nudge_agent(body: dict[str, Any]) -> dict[str, Any]:
     """Inject operator guidance or nudge to an active agent process."""
-    from prismatic.agent_signal_stream import record_agent_signal
 
     agent = body.get("agent", "all")
     message = body.get("message", "")
-    item = record_agent_signal(
+    item = await _record_agent_signal_offloop(
         agent=agent,
         event_type="nudge_injected",
         status="waiting_input",
@@ -4886,7 +4899,6 @@ async def gateway_preview_deliverable(project_slug: str) -> HTMLResponse:
 async def gateway_control_pause(body: dict[str, Any] | None = None) -> dict[str, Any]:
     """Pause the entire swarm fleet or a specific agent."""
     from prismatic.core.fleet_control import FleetControlManager
-    from prismatic.agent_signal_stream import record_agent_signal
 
     body = body or {}
     agent_id = body.get("agent_id", "all")
@@ -4895,7 +4907,7 @@ async def gateway_control_pause(body: dict[str, Any] | None = None) -> dict[str,
     state = mgr.pause(agent_id=agent_id, reason=reason)
 
     try:
-        sig_item = record_agent_signal(
+        sig_item = await _record_agent_signal_offloop(
             agent=agent_id,
             severity="warning",
             event_type="fleet_paused",
@@ -4914,7 +4926,6 @@ async def gateway_control_pause(body: dict[str, Any] | None = None) -> dict[str,
 async def gateway_control_resume(body: dict[str, Any] | None = None) -> dict[str, Any]:
     """Resume the entire swarm fleet or a specific agent."""
     from prismatic.core.fleet_control import FleetControlManager
-    from prismatic.agent_signal_stream import record_agent_signal
 
     body = body or {}
     agent_id = body.get("agent_id", "all")
@@ -4922,7 +4933,7 @@ async def gateway_control_resume(body: dict[str, Any] | None = None) -> dict[str
     state = mgr.resume(agent_id=agent_id)
 
     try:
-        sig_item = record_agent_signal(
+        sig_item = await _record_agent_signal_offloop(
             agent=agent_id,
             severity="info",
             event_type="fleet_resumed",
@@ -5367,10 +5378,9 @@ async def gateway_credentials_update(request: Request) -> dict[str, Any]:
 @app.post("/api/gateway/oauth/{service}/initiate")
 async def gateway_oauth_initiate(service: str) -> dict[str, Any]:
     """Initiate or refresh an OAuth flow for Google Antigravity or Jules CLI."""
-    from prismatic.agent_signal_stream import record_agent_signal
 
     srv = service.lower().replace("-", "_")
-    item = record_agent_signal(
+    item = await _record_agent_signal_offloop(
         agent="oauth_manager",
         event_type="oauth_initiated",
         status="active",
