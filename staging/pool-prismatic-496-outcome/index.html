@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prismatic Receipt Trail: Understanding Advisory Verdicts</title>
+<meta name="description" content="How Prismatic creates a receipt trail from advisory verdicts. Each receipt documents what was suggested and why, giving you a searchable record of your project's history.">
+<style>
+  :root { --ink: #1a1d21; --muted: #5b6270; --line: #e3e6ea; --bg: #ffffff; --accent: #1f6feb; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 56px 24px 96px; }
+  .brand { font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 40px; }
+  h1 { font-size: 34px; line-height: 1.2; margin: 0 0 20px; letter-spacing: -.01em; }
+  h2 { font-size: 23px; margin: 44px 0 14px; }
+  p { margin: 0 0 18px; }
+  ul { margin: 0 0 18px; padding-left: 22px; }
+  li { margin: 0 0 6px; }
+  details { border-top: 1px solid var(--line); padding: 18px 0; }
+  details:first-of-type { border-top: 0; }
+  summary { cursor: pointer; font-weight: 600; }
+  details p { margin: 12px 0 0; }
+  footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+  .early-access-banner { background: #fef3c7; border: 1px solid #fbbf24; padding: 12px 16px; border-radius: 6px; margin-bottom: 32px; font-size: 14px; color: #92400e; }
+  .cta-section { margin-top: 48px; padding-top: 32px; border-top: 1px solid var(--line); }
+  .cta-button { display: inline-block; background: var(--accent); color: white; padding: 12px 24px; border-radius: 6px; text-decoration: none; font-weight: 600; }
+</style>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-N55QJBGG0S"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-N55QJBGG0S');
+</script>
+</head>
+<body>
+<main>
+  <p class="brand">Prismatic</p>
+  
+  <div class="early-access-banner">
+    <strong>Early Access Staging Preview</strong> — This section describes live advisory features. Binding enforcement is a roadmap item, not a current feature.
+  </div>
+
+  <h1>Prismatic receipt trail existing page</h1>
+
+  <p>Every time an agent finishes work on your project, Prismatic creates a receipt. A receipt is a plain record of what happened: which task ran, what the agent found, and where the output lives. You can read it later, share it with a teammate, or come back to it weeks later and see exactly how a decision got made.</p>
+
+  <h2>How receipts and advisory verdicts work together</h2>
+
+  <p>Receipts are one half of how Prismatic keeps your work provable. The other half is the advisory verdict. After each task, the system reviews what was produced against the acceptance criteria that were set at the start. If the work passes, the verdict is advisory — it tells you the criteria were met. If the work falls short, the verdict tells you what is missing. An advisory verdict is guidance, not a gate. It does not block anything and it does not force anything through. You stay in control of every decision.</p>
+
+  <h2>Early access and the roadmap</h2>
+
+  <p>That distinction matters. Prismatic is currently in early access, and advisory verdicts are the feature that is live today. Binding enforcement — where the system would automatically reject or approve work without your sign-off — is not live. It is on the roadmap. When it arrives, it will be a deliberate choice you make, not something that switches on by default. The timing and scope of that decision rest with you.</p>
+
+  <h2>Your growing trail</h2>
+
+  <p>Here is what this means for you right now. As tasks complete, you accumulate a trail of receipts and advisory verdicts that document your project's history. You can trace any output back to the task that produced it, the criteria it was checked against, and the verdict it received. This trail grows as your projects grow. It gives you a searchable record without requiring you to organize anything yourself.</p>
+
+  <h2>Receipts do not pile up</h2>
+
+  <p>You might wonder whether receipts pile up or become noise. They do not. Each receipt is scoped to a single task. If you run fifty tasks in a week, you get fifty receipts — not one undifferentiated log. You can look at any one of them in isolation, or scan across a series to see patterns in how work is landing.</p>
+
+  <h2>Getting started</h2>
+
+  <p>If you are evaluating Prismatic for a team or a workflow, start with a single project. Let the receipts and advisory verdicts accumulate naturally. Review them after the first batch of tasks. That gives you a concrete sense of whether the trail meets your standards for documentation and accountability — before you commit to scaling up.</p>
+
+  <div class="cta-section">
+    <p><strong>Learn about early access</strong></p>
+    <p>Prismatic is early access software. The features described here — receipts and advisory verdicts — are what ship today. What comes next depends on feedback from users like you. If something in the receipt trail does not work the way you need it to, that is the signal that shapes what gets built next.</p>
+    <p><a href="/" class="cta-button" onclick="gtag('event', 'cta_click', {'event_category': 'engagement', 'event_label': 'receipt-trail-early-access'});">Learn about early access</a></p>
+  </div>
+
+  <h2>Common questions</h2>
+
+  <details>
+    <summary>Are receipts binding decisions?</summary>
+    <p>No. Receipts document what happened and what the advisory verdict was. They are guidance, not gates. You stay in control of every decision.</p>
+  </details>
+
+  <details>
+    <summary>When does binding enforcement arrive?</summary>
+    <p>Binding enforcement is on the roadmap, not live today. When it arrives, it will be a deliberate choice you make, not something that switches on by default.</p>
+  </details>
+
+  <details>
+    <summary>How many receipts will I get?</summary>
+    <p>One receipt per task. If you run fifty tasks in a week, you get fifty receipts. Each is scoped to a single task and can be reviewed in isolation.</p>
+  </details>
+
+  <details>
+    <summary>Can I trace a decision back to its origin?</summary>
+    <p>Yes. Every output can be traced back to the task that produced it, the criteria it was checked against, and the verdict it received.</p>
+  </details>
+
+  <details>
+    <summary>Is this production-ready?</summary>
+    <p>Prismatic is early access software. The features described here are what ship today. Feedback from users shapes what gets built next.</p>
+  </details>
+
+  <footer>
+    <p>This is an early access staging preview. Advisory verdicts are live; binding enforcement is a roadmap item. No production features are described as binding or enforced.</p>
+  </footer>
+</main>
+</body>
+</html>
