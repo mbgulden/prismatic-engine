@@ -13,16 +13,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>How It Works &mdash; Prismatic Engine</title>
-<meta name="description" content="How Prismatic Engine verifies agent work: the Guide-Produce-Verify-Solve loop, the verification contract, and signed run and merge receipts.">
+<meta name="description" content="How Prismatic Engine verifies agent work: the loop, the verification contract, signed run and merge receipts, and how to read a receipt.">
 <link rel="canonical" href="https://prismaticengine.com/how-it-works">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Prismatic Engine">
 <meta property="og:title" content="How It Works — Prismatic Engine">
-<meta property="og:description" content="How Prismatic Engine verifies agent work: the Guide-Produce-Verify-Solve loop, the verification contract, and signed run and merge receipts.">
+<meta property="og:description" content="How Prismatic Engine verifies agent work: the loop, the verification contract, signed run and merge receipts, and how to read a receipt.">
 <meta property="og:url" content="https://prismaticengine.com/how-it-works">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="How It Works — Prismatic Engine">
-<meta name="twitter:description" content="How Prismatic Engine verifies agent work: the Guide-Produce-Verify-Solve loop, the verification contract, and signed run and merge receipts.">
+<meta name="twitter:description" content="How Prismatic Engine verifies agent work: the loop, the verification contract, signed run and merge receipts, and how to read a receipt.">
 <meta name="theme-color" content="#080809">
 <script>document.documentElement.classList.add('js');</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -807,6 +807,19 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
   </div>
 </section><section class="scroll-reveal">
   <div class="container">
+    <div class="section-label">Reader guide</div>
+    <h2 class="section-title">How to read a receipt.</h2>
+    <p class="section-subtitle">A receipt is a record of what the system observed and concluded. Read it in the order the run produced it, so the verdict always has its evidence behind it:</p>
+    <ul class="rule-list">
+      <li><strong>Read the verdict first.</strong> Verdicts come from the checks, not from an agent&rsquo;s claim of done: CLEAN, REPAIR, REJECT, ESCALATE, or BLOCKED. Empty or incomplete evidence is BLOCKED, never a pass.</li>
+      <li><strong>Read the evidence next.</strong> A receipt carries the exact SHAs, digests, commands, exit codes, and signature behind that verdict. If the evidence does not support the verdict, treat that as a signal, not a nuisance.</li>
+      <li><strong>Decide last.</strong> Every verdict stays advisory. Nothing in a receipt asks you to act automatically, and no receipt binds you today. Binding enforcement and T1 arming are planned, not live, and arming T1 is Michael&rsquo;s decision.</li>
+    </ul>
+    <p style="margin-top:1.5rem;">What a receipt does not do: it does not enforce anything automatically. It records advice and evidence so you can review a decision instead of trusting an output you never saw. If a claim on this page is not backed by the shipped, advisory, or roadmap list, treat it as roadmap.</p>
+    <p style="margin-top:1.5rem;"><a href="/evidence" class="btn-ghost" data-cta="receipt-reader-guide">See how a receipt is verified</a></p>
+  </div>
+</section><section class="scroll-reveal">
+  <div class="container">
     <div class="section-label">The review factory</div>
     <h2 class="section-title">The factory floor.</h2>
     <p class="section-subtitle">In production the loop runs as a review factory &mdash; the <code>prismatic/review_factory</code> package. Work arrives as kanban tasks carrying acceptance criteria. A deterministic verifier runs first, a receipt judge checks the evidence bundle, and verdicts land on the pull request. Merges execute under standing policy, and a learn loop feeds every outcome back into the trust ledger.</p>
@@ -912,6 +925,18 @@ document.addEventListener('DOMContentLoaded', () => {
 </script>
 <script>
 (function(){var t=document.querySelector('.nav-toggle'),l=document.getElementById('nav-links');if(!t||!l)return;function set(o){l.classList.toggle('open',o);t.setAttribute('aria-expanded',o?'true':'false');t.setAttribute('aria-label',o?'Close menu':'Open menu');}t.addEventListener('click',function(){set(!l.classList.contains('open'));});l.addEventListener('click',function(e){if(e.target.closest('a'))set(false);});document.addEventListener('keydown',function(e){if(e.key==='Escape'&&l.classList.contains('open')){set(false);t.focus();}});document.addEventListener('click',function(e){if(l.classList.contains('open')&&!e.target.closest('nav'))set(false);});})();
+</script>
+<script>
+document.addEventListener('click',function(e){
+  var link = e.target.closest('[data-cta]');
+  if(!link) return;
+  if(typeof gtag === 'function'){
+    gtag('event', 'cta_click', {
+      cta_id: link.getAttribute('data-cta'),
+      page_path: window.location.pathname
+    });
+  }
+});
 </script>
 </body>
 </html>
