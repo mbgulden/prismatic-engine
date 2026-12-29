@@ -762,7 +762,7 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
 <section class="page-hero">
   <div class="container">
     <div class="hero-label">How it works</div>
-    <h1>Don&rsquo;t trust. Verify.</h1>
+    <h1>Prismatic receipt questions existing page</h1>
     <p>Prismatic treats everything an agent produces as a proposal. Only verified evidence counts as completion.</p>
   </div>
 </section><section class="scroll-reveal">
@@ -802,6 +802,21 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
         </div>
       </div>
 </div>
+  </div>
+</section><section class="scroll-reveal">
+  <div class="container">
+    <div class="section-label">Receipt questions</div>
+    <h2 class="section-title">Questions to bring to a receipt.</h2>
+    <p class="section-subtitle">Prismatic is a multi-agent orchestration engine currently in early access. Receipts give you a concrete artifact to react to. These questions help you get the most from advisory verdicts during this phase:</p>
+    <ul class="rule-list">
+      <li><strong>On the verdict.</strong> What did the engine conclude, and what evidence sits behind it? Ask for the chain that led to the recommendation. An advisory verdict is a proposal to discuss, not a settled result.</li>
+      <li><strong>On scope.</strong> Which agents participated, and what did each one contribute? Multi-agent orchestration means multiple perspectives, and the receipt should show where they agreed and where they diverged.</li>
+      <li><strong>On the advisory boundary.</strong> Confirm the receipt is advisory only. If a workflow looks like it enforced anything, flag it — binding enforcement is not live, and any impression that it is would be a defect worth reporting.</li>
+      <li><strong>On reproducibility.</strong> Could the same input produce a comparable verdict? You should be able to see whether the reasoning was stable. This is a planning question for the early access period, not a promise about future behavior.</li>
+      <li><strong>On the receipts.</strong> What fields appear, what is missing, and what would make a receipt more useful for your review? Roadmap ideas belong in this conversation, and anything not live yet should be labeled planned before it is treated as a capability.</li>
+    </ul>
+    <p style="margin-top:1.5rem;">Treat every receipt as a discussion starting point, not a final answer. Nothing in Prismatic is binding today. Enforcement is not live, and T1 arming is Michael&rsquo;s decision.</p>
+    <p style="margin-top:1.5rem;"><a href="/evidence" class="btn-ghost" data-cta="receipt-questions">See how a receipt is verified</a></p>
   </div>
 </section><section class="scroll-reveal">
   <div class="container">
@@ -910,6 +925,23 @@ document.addEventListener('DOMContentLoaded', () => {
 </script>
 <script>
 (function(){var t=document.querySelector('.nav-toggle'),l=document.getElementById('nav-links');if(!t||!l)return;function set(o){l.classList.toggle('open',o);t.setAttribute('aria-expanded',o?'true':'false');t.setAttribute('aria-label',o?'Close menu':'Open menu');}t.addEventListener('click',function(){set(!l.classList.contains('open'));});l.addEventListener('click',function(e){if(e.target.closest('a'))set(false);});document.addEventListener('keydown',function(e){if(e.key==='Escape'&&l.classList.contains('open')){set(false);t.focus();}});document.addEventListener('click',function(e){if(l.classList.contains('open')&&!e.target.closest('nav'))set(false);});})();
+</script>
+<script>
+(function() {
+  function trackCTA(e) {
+    var el = e.target.closest('[data-cta]');
+    if (!el) return;
+    var ctaId = el.getAttribute('data-cta');
+    var pagePath = window.location.pathname;
+    if (typeof gtag === 'function') {
+      gtag('event', 'cta_click', {
+        'cta_id': ctaId,
+        'page_path': pagePath
+      });
+    }
+  }
+  document.addEventListener('click', trackCTA, true);
+})();
 </script>
 </body>
 </html>
