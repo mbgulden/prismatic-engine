@@ -33,6 +33,7 @@ if sys.version_info < (3, 11):
 
 
 from prismatic.gateway.event_handlers import dispatch_consumer_v3 as consumer
+from prismatic.fleet import db as fleet_db
 
 
 def _setup_db_and_events(tmp_path: Path, event_count: int = 5) -> tuple[Path, str]:
@@ -2697,10 +2698,6 @@ def test_br24_transient_read_recovered_passes_without_retry_sleep(
 
     monkeypatch.setattr(consumer, "DB_PATH", str(db_path))
     monkeypatch.setattr(consumer, "STATE_FILE", str(state_file))
-    monkeypatch.setattr(
-        consumer, "GATE_READ_RETRY_DELAY_SEC", 0.0, raising=False
-    )
-
     call_count = {"n": 0}
 
     def flaky_read(db_path_arg=None, report_read_error=False):
@@ -2737,10 +2734,6 @@ def test_br24_persistent_read_failure_still_fails_closed(
 
     monkeypatch.setattr(consumer, "DB_PATH", str(db_path))
     monkeypatch.setattr(consumer, "STATE_FILE", str(state_file))
-    monkeypatch.setattr(
-        consumer, "GATE_READ_RETRY_DELAY_SEC", 0.0, raising=False
-    )
-
     call_count = {"n": 0}
 
     def always_fails(db_path_arg=None, report_read_error=False):
@@ -2754,9 +2747,12 @@ def test_br24_persistent_read_failure_still_fails_closed(
     is_ok, msg, _ = consumer.verify_startup_gate(str(db_path), str(state_file))
     assert is_ok is False, "persistent read failure must not pass the gate"
     assert "PRISMATIC_DISPATCH_CURSOR_GENERATION_FAIL_CLOSED" in msg
-    # Bounded retries: exactly GATE_READ_RETRIES attempts, no more.
-    assert call_count["n"] == consumer.GATE_READ_RETRIES, (
-        f"expected {consumer.GATE_READ_RETRIES} read attempts, got {call_count['n']}"
+    # Bounded retries: exactly TRANSIENT_RETRY_MAX_ATTEMPTS attempts, no more.
+    # The bound now lives in the shared helper (PR #669's gate bound
+    # moved to prismatic.fleet.db.TRANSIENT_RETRY_MAX_ATTEMPTS with the loop).
+    assert call_count["n"] == fleet_db.TRANSIENT_RETRY_MAX_ATTEMPTS, (
+        f"expected {fleet_db.TRANSIENT_RETRY_MAX_ATTEMPTS} read attempts, "
+        f"got {call_count['n']}"
     )
 
 
@@ -2804,7 +2800,7 @@ def test_br24_healthy_db_missing_identity_does_not_retry_sleep(
 
     Regression for the over-retry design flaw: the gate must not treat "read
     succeeded but no valid identity" as a transient read error and burn
-    GATE_READ_RETRY_DELAY_SEC sleeps re-reading a stable state. It reads once
+    retry-delay sleeps re-reading a stable state. It reads once
     and fails closed (or, for the cursor check path, proceeds) without the
     retry delay.
     """

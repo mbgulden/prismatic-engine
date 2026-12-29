@@ -100,13 +100,13 @@ STATE_FILE = os.environ.get("PRISMATIC_CONSUMER_STATE_FILE") or str(
 )
 DEDUP_WINDOW_SEC = 60  # suppress duplicate spawns for same issue_id within 60s
 COLD_START_BACKOFF_SEC = 300  # on first start, ignore events older than 5 min
-# Startup-gate read retry: a transient SQLite read failure (busy/locked/IO) must
+# Startup-gate read retry: a transient SQLite read failure (busy/locked) must
 # not be treated as "database identity unavailable" and fail the gate closed in
 # one shot — observed on Nov 27, where a single slow read at 4:54 AM failed the
 # gate and left the consumer processing nothing until the 9:23 AM restart. The
-# gate retries the DB read a bounded number of times before failing closed.
-GATE_READ_RETRIES = 3
-GATE_READ_RETRY_DELAY_SEC = 1.0
+# retry itself lives in the shared helper prismatic.fleet.db.retry_transient_call
+# (bounded attempts, exponential backoff); the gate only maps a failed read to
+# the fail-closed branch below.
 SUPERVISOR_PATH = os.environ.get("PRISMATIC_SUPERVISOR_PATH") or str(
     ORCHESTRATOR_PROFILE_HOME / "scripts" / "agy_sandbox_event_supervisor.py"
 )
@@ -1333,36 +1333,30 @@ def verify_startup_gate(
     # slow/transient SQLite read at startup failed the gate once and left the
     # consumer processing nothing until the 9:23 AM restart. A transient read
     # failure (report_read_error=True re-raises it) is retried a bounded number
-    # of times with a short delay between attempts before we give up. This is
-    # deliberately scoped to *transient read failures only*: a healthy DB whose
-    # identity is legitimately absent (missing DB / symlink / no valid
-    # generation) returns (None, None) without raising and is NOT retried — it
-    # fails closed immediately, as before. Genuine mismatches (path, generation,
-    # cursor ahead of max) are unaffected and still fail closed on the first pass.
-    max_rowid = None
-    db_gen = None
-    for attempt in range(1, GATE_READ_RETRIES + 1):
-        try:
-            max_rowid, db_gen = get_db_max_rowid_and_generation_readonly(
+    # of times by the shared helper before we give up. This is deliberately
+    # scoped to *transient read failures only*: a healthy DB whose identity is
+    # legitimately absent (missing DB / symlink / no valid generation) returns
+    # (None, None) without raising and is NOT retried — it fails closed
+    # immediately, as before. Genuine mismatches (path, generation, cursor
+    # ahead of max) are unaffected and still fail closed on the first pass.
+    # The helper is imported here, not at module top: this module is
+    # stdlib-only at import time, and importing prismatic.fleet.db would pull
+    # in the fleet manager and the dispatcher package init.
+    from prismatic.fleet.db import retry_transient_call
+
+    # A successful read (no exception) means the DB is reachable. If it
+    # yields no identity, that is a *stable* condition (no valid generation),
+    # not a transient one — the helper returns it as-is and the gate fails
+    # closed below without re-reading a stable state.
+    try:
+        max_rowid, db_gen = retry_transient_call(
+            lambda: get_db_max_rowid_and_generation_readonly(
                 effective_db, report_read_error=True
             )
-        except Exception as read_exc:
-            # A read that could not complete (e.g. "database is locked").
-            if attempt < GATE_READ_RETRIES:
-                print(
-                    f"[startup-gate] DB read failed ({read_exc!s}); "
-                    f"retrying read ({attempt}/{GATE_READ_RETRIES}) in "
-                    f"{GATE_READ_RETRY_DELAY_SEC}s"
-                )
-                time.sleep(GATE_READ_RETRY_DELAY_SEC)
-                continue
-            max_rowid, db_gen = None, None
-            break
-
-        # A successful read (no exception) means the DB is reachable. If it
-        # yields no identity, that is a *stable* condition (no valid
-        # generation), not a transient one — do not re-read a stable state.
-        break
+        )
+    except Exception:
+        # Persistent (or non-transient) read failure: fail closed below.
+        max_rowid, db_gen = None, None
 
     if max_rowid is None or db_gen is None:
         msg = f"[FAIL_CLOSED] Database error or identity unavailable: db_path={canonical_db_path!r}\nMARKER=PRISMATIC_DISPATCH_CURSOR_GENERATION_FAIL_CLOSED"
