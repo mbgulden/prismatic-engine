@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-N55QJBGG0S"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-N55QJBGG0S');
+</script>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prismatic Early Access Operator Guide Existing Page &mdash; Prismatic Engine</title>
+<meta name="description" content="Learn how advisory verdicts work, where receipts come from, and how to get started with Prismatic's early access program.">
+<link rel="canonical" href="https://prismaticengine.com/early-access">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Prismatic Engine">
+<meta property="og:title" content="Prismatic Early Access Operator Guide Existing Page — Prismatic Engine">
+<meta property="og:description" content="Learn how advisory verdicts work, where receipts come from, and how to get started with Prismatic's early access program.">
+<meta property="og:url" content="https://prismaticengine.com/early-access">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Prismatic Early Access Operator Guide Existing Page — Prismatic Engine">
+<meta name="twitter:description" content="Learn how advisory verdicts work, where receipts come from, and how to get started with Prismatic's early access program.">
+<meta name="theme-color" content="#080809">
+<script>document.documentElement.classList.add('js');</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;700&family=Geist:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="prismatic_logo_icon.png?v=2">
+<style>
+:root {
+  --bg-obsidian: #080809;
+  --bg-chassis: #121217;
+  --bg-charcoal: #0e0e12;
+  --border-steel: #222226;
+  --border-active: #3A3A42;
+  --text-primary: #F5F5F7;
+  --text-muted: #8E8E93;
+  --white-beam: #FFFFFF;
+  --color-agy: #ff4545;
+  --color-jules: #ff9f1c;
+  --color-bolt: #ffcc00;
+  --color-hermes: #00e676;
+  --color-codex: #00b0ff;
+  --color-research: #d500f9;
+  --font-sans: 'Geist', 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: 'Geist Mono', 'JetBrains Mono', monospace;
+  --gradient-spectrum: linear-gradient(90deg, #E74C3C 0%, #F39C12 20%, #F1C40F 40%, #2ECC71 60%, #3498DB 80%, #9B59B6 100%);
+  --glass-bg: rgba(18, 18, 20, 0.65);
+  --glass-border: rgba(255, 255, 255, 0.05);
+  --glass-shadow: rgba(0, 0, 0, 0.4);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--bg-obsidian);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+/* Grid background */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: 
+    linear-gradient(var(--border-steel) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border-steel) 1px, transparent 1px);
+  background-size: 40px 40px;
+  opacity: 0.12;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.container { max-width: 1200px; margin: 0 auto; padding: 0 2rem; position: relative; z-index: 1; }
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-obsidian);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-steel);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--border-active);
+}
+
+main {
+  padding: 120px 0 80px;
+  min-height: 100vh;
+}
+
+h1 {
+  font-size: clamp(2.5rem, 5vw, 4rem);
+  font-weight: 800;
+  line-height: 1.1;
+  margin-bottom: 1.5rem;
+  letter-spacing: -0.02em;
+}
+
+h2 {
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  font-weight: 600;
+  line-height: 1.3;
+  margin: 3rem 0 1rem;
+  letter-spacing: -0.01em;
+}
+
+h3 {
+  font-size: clamp(1.25rem, 2vw, 1.5rem);
+  font-weight: 600;
+  line-height: 1.4;
+  margin: 2rem 0 0.75rem;
+}
+
+p {
+  margin-bottom: 1.25rem;
+  color: var(--text-muted);
+  font-size: 1.125rem;
+  line-height: 1.7;
+}
+
+ul, ol {
+  margin: 0 0 1.5rem 1.5rem;
+  color: var(--text-muted);
+}
+
+li {
+  margin-bottom: 0.5rem;
+  font-size: 1.125rem;
+  line-height: 1.7;
+}
+
+.cta-button {
+  display: inline-block;
+  padding: 0.875rem 2rem;
+  background: var(--gradient-spectrum);
+  color: var(--bg-obsidian);
+  text-decoration: none;
+  font-weight: 600;
+  border-radius: 8px;
+  margin: 2rem 0;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.cta-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
+}
+
+.feature-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 2rem;
+  margin: 3rem 0;
+}
+
+.feature-card {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: 12px;
+  padding: 2rem;
+  backdrop-filter: blur(10px);
+}
+
+.feature-card h3 {
+  margin-top: 0;
+  color: var(--text-primary);
+}
+
+footer {
+  margin-top: 6rem;
+  padding: 3rem 0;
+  border-top: 1px solid var(--border-steel);
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+@media (max-width: 768px) {
+  main {
+    padding: 80px 0 60px;
+  }
+  
+  .feature-grid {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+
+</head>
+<body>
+
+<main class="container">
+  <h1>Prismatic early access operator guide existing page</h1>
+
+  <p>Prismatic is a multi-agent orchestration platform currently in early access. This guide explains how advisory verdicts work, where receipts come from, and how to get started. Every claim here is advisory and non-binding. Nothing in Prismatic executes, sends, deletes, pays, deploys, or creates external effects.</p>
+
+  <h2>What is this</h2>
+
+  <p>Prismatic is a multi-agent orchestration platform where you define autonomous agents, assign roles, and configure how they collaborate. It runs locally or in controlled environments. You stay in control.</p>
+
+  <p>Each agent can have a role (orchestrator, researcher, coder, reviewer, etc.), model binding, and constraints. Agents coordinate through shared context, file-based handoffs, and optional messaging. The platform provides structure and visibility. You decide what happens.</p>
+
+  <h2>How advisory verdicts work</h2>
+
+  <p>Prismatic generates advisory verdicts to help you evaluate options. A verdict is a recommendation, not an instruction. It tells you what the system suggests, not what will happen.</p>
+
+  <p>Example: "Based on current load and agent availability, Agent B is the better fit for this task." That's a suggestion. You can follow it or ignore it. The platform doesn't enforce verdicts.</p>
+
+  <h2>Receipts and traceability</h2>
+
+  <p>Every advisory verdict links to receipts: the inputs, models, and constraints that produced it. You can trace back to see why a recommendation was made. Receipts are immutable logs. They show what the system observed and computed, not what it decided to do.</p>
+
+  <p>This supports auditability. You can review past verdicts, check if the reasoning still holds, and decide whether to act on them.</p>
+
+  <h2>What is live and what is planned</h2>
+
+  <p><strong>Live now:</strong></p>
+  <ul>
+    <li>Multi-agent orchestration with role-based configuration</li>
+    <li>Advisory verdicts with receipts and traceability</li>
+    <li>Local execution and controlled environments</li>
+    <li>Shared context and file-based handoffs</li>
+  </ul>
+
+  <p><strong>Planned (not live):</strong></p>
+  <ul>
+    <li>Hosted service option</li>
+    <li>Extended plugin ecosystem</li>
+    <li>Advanced coordination patterns</li>
+  </ul>
+
+  <p>Early access participants get the live features. Planned features will be announced as they ship.</p>
+
+  <h2>Getting started</h2>
+
+  <p>To begin with Prismatic:</p>
+
+  <ol>
+    <li>Clone the repo: <code>git clone https://github.com/mbgulden/prismatic-engine.git</code></li>
+    <li>Install dependencies: <code>pip install -r requirements.txt</code></li>
+    <li>Configure your agents in <code>config/agents.yaml</code></li>
+    <li>Run the orchestrator: <code>python scripts/run_orchestrator.py</code></li>
+  </ol>
+
+  <p>Start with a simple task. Watch how agents coordinate. Review the verdicts and receipts. Adjust your configuration based on what you learn.</p>
+
+  <h2>Need help?</h2>
+
+  <p>Join the early access program to get support and share feedback. Email <a href="mailto:michael@prismaticengine.com">michael@prismaticengine.com</a> with questions or to request access.</p>
+
+</main>
+
+
+</body>
+</html>
