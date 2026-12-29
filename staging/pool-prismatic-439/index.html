@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Prismatic Advisory Receipts: How Verdicts Are Recorded</title>
+<title>Prismatic advisory receipts existing page</title>
 <meta name="description" content="What a Prismatic advisory receipt contains, how multi-agent verdicts are recorded together, and why today's receipts are advisory rather than binding.">
 <style>
   :root { --ink: #1a1d21; --muted: #5b6270; --line: #e3e6ea; --bg: #ffffff; --accent: #1f6feb; }
@@ -27,13 +27,19 @@
 <main>
   <p class="brand">Prismatic</p>
 
-  <h1>Prismatic Advisory Receipts: How Verdicts Are Recorded</h1>
+  <h1>Prismatic advisory receipts existing page</h1>
 
   <p>Every Prismatic advisory run produces a receipt. A receipt is the written record of what the system found, what it checked, and what verdict it reached. Receipts are the audit trail behind every advisory output: they make each verdict inspectable after the fact, not just visible in the moment.</p>
 
   <p>For anyone who relies on automated analysis, that matters more than the answer itself. A conclusion you can trace is a conclusion you can weigh. A receipt is how Prismatic puts the reasoning where you can read it.</p>
 
   <p>This section explains what an advisory receipt is, how one is built from a multi-agent run, what it contains, and why it is worth keeping. It also marks the boundary clearly: today&rsquo;s receipts are advisory, and binding enforcement is a planned capability rather than a live one.</p>
+
+  <h2>What this page does</h2>
+
+  <p>Advisory receipts make each verdict in a multi-agent run inspectable. You can read the reasoning each agent cited, the evidence it checked, and which claims it refused to make. When something looks wrong, you start from the receipt that looks wrong instead of re-running the whole job.</p>
+
+  <p>This page is the entry point for advisory receipts in early access. For a deeper dive into the receipt structure itself, see the <a href="/staging/pool-prismatic-496-outcome/">receipt trail explainer</a>. For how verdicts feed into review decisions, see the <a href="/staging/pool-prismatic-421-outcome/">merge gate explainer</a>.</p>
 
   <h2>How a receipt is built</h2>
 
