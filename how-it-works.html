@@ -13,16 +13,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>How It Works &mdash; Prismatic Engine</title>
-<meta name="description" content="How Prismatic Engine verifies agent work: the Guide-Produce-Verify-Solve loop, the verification contract, and signed run and merge receipts.">
+<meta name="description" content="How Prismatic Engine verifies agent work: the Guide-Produce-Verify-Solve loop, the verification contract, and signed run and merge receipts for planning your orchestration workflow.">
 <link rel="canonical" href="https://prismaticengine.com/how-it-works">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Prismatic Engine">
 <meta property="og:title" content="How It Works — Prismatic Engine">
-<meta property="og:description" content="How Prismatic Engine verifies agent work: the Guide-Produce-Verify-Solve loop, the verification contract, and signed run and merge receipts.">
+<meta property="og:description" content="How Prismatic Engine verifies agent work: the Guide-Produce-Verify-Solve loop, the verification contract, and signed run and merge receipts for planning your orchestration workflow.">
 <meta property="og:url" content="https://prismaticengine.com/how-it-works">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="How It Works — Prismatic Engine">
-<meta name="twitter:description" content="How Prismatic Engine verifies agent work: the Guide-Produce-Verify-Solve loop, the verification contract, and signed run and merge receipts.">
+<meta name="twitter:description" content="How Prismatic Engine verifies agent work: the Guide-Produce-Verify-Solve loop, the verification contract, and signed run and merge receipts for planning your orchestration workflow.">
 <meta name="theme-color" content="#080809">
 <script>document.documentElement.classList.add('js');</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -802,10 +802,11 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
         </div>
       </div>
 </div>
-  </div>
+<p class="section-subtitle" style="margin-top:2rem;">Receipts support planning your orchestration workflow. Map the tasks your agents handle most often, define what "done" means for each task type, and use receipts to build a culture of evidence-backed decisions. When every claim cites its source, trust grows across the team.</p>
+</div>
 </section><section class="scroll-reveal">
-  <div class="container">
-    <div class="section-label">The review factory</div>
+<div class="container">
+<div class="section-label">The review factory</div>
     <h2 class="section-title">The factory floor.</h2>
     <p class="section-subtitle">In production the loop runs as a review factory &mdash; the <code>prismatic/review_factory</code> package. Work arrives as kanban tasks carrying acceptance criteria. A deterministic verifier runs first, a receipt judge checks the evidence bundle, and verdicts land on the pull request. Merges execute under standing policy, and a learn loop feeds every outcome back into the trust ledger.</p>
     <p style="margin-top:1.5rem;">Judgment, kept advisory. The factory labels what it sees. Deterministic labels record facts. Judgment labels (JEV) call out risk, scope creep, intent drift, and thin tests. A judgment label is metadata, never authorization: it cannot close, merge, revert, or retry anything. Each label class earns the right to act only after a 14-day advisory soak at 90% agreement with human calls, and the judgment path ships off by default until it does.</p>
