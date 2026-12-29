@@ -29,6 +29,7 @@ import sqlite3
 import threading
 import time
 from collections.abc import Awaitable, Callable
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -47,6 +48,21 @@ _BUS_DB_PATH.parent.mkdir(parents=True, exist_ok=True)
 _BUS_RETENTION_DAYS = int(os.environ.get("PRISMATIC_BUS_RETENTION_DAYS", "14"))
 _BUS_MAX_EVENTS = int(os.environ.get("PRISMATIC_BUS_MAX_EVENTS", "10000"))
 _sqlite_lock = threading.Lock()
+
+# Persist runs on a dedicated single-thread executor, never on the gateway
+# event loop (2026-12-29 hub stall: synchronous persist with timeout=5
+# against the shared bus DB froze /health for 5-10s whenever another writer
+# held the lock; 643 nginx upstream timeouts in a day). One worker keeps
+# persists serialized in submission order, same as the old synchronous path.
+_persist_executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="bus-persist")
+# Bound the wait for the shared DB lock; on timeout the event is still
+# delivered in-process (existing warning-and-continue behavior).
+_BUS_BUSY_TIMEOUT_S = 0.25
+# Schema DDL runs once per DB path per process, not on every event.
+_schema_ensured_for: set[Path] = set()
+# Retention prunes are throttled; they were two DELETEs on every event.
+_BUS_PRUNE_INTERVAL_S = 300.0
+_last_prune_at = 0.0
 
 # ── Schema (D.3) ─────────────────────────────────────────────
 # Single canonical schema for every event on the bus. Validated at publish()
@@ -171,8 +187,13 @@ class EventBus:
             self._history = self._history[-self._max_history:]
 
         # Persist to durable SQLite bus (drained by dispatch_consumer_v2.py).
+        # Awaited, so ordering/durability semantics are unchanged, but the
+        # blocking SQLite work runs on the persist thread, not this loop.
         try:
-            self._persist_to_sqlite(event)
+            loop = asyncio.get_running_loop()
+            await loop.run_in_executor(
+                _persist_executor, self._persist_to_sqlite, event
+            )
         except Exception as exc:
             logger.warning("SQLite bus persist failed (event still delivered in-process): %s", exc)
 
@@ -248,30 +269,36 @@ class EventBus:
         last 10k events (Phase D.2a overflow trim). WAL mode for concurrent
         gateway-writer + consumer-reader access.
         """
+        global _last_prune_at
         with _sqlite_lock:
-            conn = sqlite3.connect(_BUS_DB_PATH, timeout=5)
+            conn = sqlite3.connect(_BUS_DB_PATH, timeout=_BUS_BUSY_TIMEOUT_S)
             try:
-                conn.execute("PRAGMA journal_mode=WAL")
-                # Schema matches dispatch_consumer_v3.py: rowid + processed column.
-                # The consumer reads with `WHERE rowid > ? AND processed = 0` and
-                # marks rows processed atomically.
-                conn.execute(
-                    """
-                    CREATE TABLE IF NOT EXISTS events (
-                        rowid INTEGER PRIMARY KEY AUTOINCREMENT,
-                        dedup_key TEXT UNIQUE,
-                        topic TEXT NOT NULL,
-                        payload_json TEXT NOT NULL,
-                        ts REAL NOT NULL,
-                        processed INTEGER DEFAULT 0
+                if _BUS_DB_PATH not in _schema_ensured_for:
+                    conn.execute("PRAGMA journal_mode=WAL")
+                    # Schema matches dispatch_consumer_v3.py: rowid + processed
+                    # column. The consumer reads with
+                    # `WHERE rowid > ? AND processed = 0` and marks rows
+                    # processed atomically.
+                    conn.execute(
+                        """
+                        CREATE TABLE IF NOT EXISTS events (
+                            rowid INTEGER PRIMARY KEY AUTOINCREMENT,
+                            dedup_key TEXT UNIQUE,
+                            topic TEXT NOT NULL,
+                            payload_json TEXT NOT NULL,
+                            ts REAL NOT NULL,
+                            processed INTEGER DEFAULT 0
+                        )
+                        """
                     )
-                    """
-                )
-                # Migrate older schemas that don't have `processed`.
-                try:
-                    conn.execute("ALTER TABLE events ADD COLUMN processed INTEGER DEFAULT 0")
-                except Exception:
-                    pass  # column already exists
+                    # Migrate older schemas that don't have `processed`.
+                    try:
+                        conn.execute(
+                            "ALTER TABLE events ADD COLUMN processed INTEGER DEFAULT 0"
+                        )
+                    except Exception:
+                        pass  # column already exists
+                    _schema_ensured_for.add(_BUS_DB_PATH)
                 # dedup_key: stable per event_type+source+ts-second. The
                 # consumer's fetch_new_events uses ts for ordering, so we
                 # need a unique-per-event key. Use type+source+timestamp+hash.
@@ -289,16 +316,22 @@ class EventBus:
                     ),
                 )
                 conn.commit()
-                # Phase D.2a: overflow trim — keep last N events, prune anything older than D days.
-                conn.execute(
-                    "DELETE FROM events WHERE ts < ?",
-                    (time.time() - _BUS_RETENTION_DAYS * 86400,),
-                )
-                conn.execute(
-                    "DELETE FROM events WHERE rowid IN (SELECT rowid FROM events ORDER BY rowid DESC LIMIT -1 OFFSET ?)",
-                    (_BUS_MAX_EVENTS,),
-                )
-                conn.commit()
+                # Phase D.2a: overflow trim — keep last N events, prune
+                # anything older than D days. Throttled: this used to run
+                # two DELETEs on every event, lengthening lock hold time
+                # on the shared bus DB.
+                now = time.monotonic()
+                if now - _last_prune_at >= _BUS_PRUNE_INTERVAL_S:
+                    conn.execute(
+                        "DELETE FROM events WHERE ts < ?",
+                        (time.time() - _BUS_RETENTION_DAYS * 86400,),
+                    )
+                    conn.execute(
+                        "DELETE FROM events WHERE rowid IN (SELECT rowid FROM events ORDER BY rowid DESC LIMIT -1 OFFSET ?)",
+                        (_BUS_MAX_EVENTS,),
+                    )
+                    conn.commit()
+                    _last_prune_at = now
             finally:
                 conn.close()
 
