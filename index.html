@@ -1141,6 +1141,57 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
 </section>
 <section class="scroll-reveal">
   <div class="container">
+    <div class="section-label">Receipt Trail Onboarding</div>
+    <h2 class="section-title">Understanding Advisory Verdicts</h2>
+    <p class="section-subtitle">Prismatic Engine generates advisory verdicts for every orchestration request. Each verdict appears as a receipt in your trail—a chronological record of what was suggested and why.</p>
+    
+    <div class="card-grid card-grid-2">
+      <div class="agent-card">
+        <div class="agent-card-inner">
+          <div class="agent-dot"></div>
+          <div class="agent-role">STEP 1</div>
+          <div class="agent-name">Submit Request</div>
+          <div class="agent-details">When you submit an orchestration request, Prismatic analyzes the current workflow state and agent capabilities to generate an advisory verdict.</div>
+        </div>
+      </div>
+      <div class="agent-card">
+        <div class="agent-card-inner">
+          <div class="agent-dot"></div>
+          <div class="agent-role">STEP 2</div>
+          <div class="agent-name">Receive Verdict</div>
+          <div class="agent-details">The advisory verdict appears as a receipt capturing the recommendation, agent context, timestamps, and links to related workflow states.</div>
+        </div>
+      </div>
+      <div class="agent-card">
+        <div class="agent-card-inner">
+          <div class="agent-dot"></div>
+          <div class="agent-role">STEP 3</div>
+          <div class="agent-name">Review Trail</div>
+          <div class="agent-details">Your receipt trail shows the complete history of advisory interactions. Review recommendations, audit decision points, and track how workflows evolved.</div>
+        </div>
+      </div>
+      <div class="agent-card">
+        <div class="agent-card-inner">
+          <div class="agent-dot"></div>
+          <div class="agent-role">STEP 4</div>
+          <div class="agent-name">Maintain Control</div>
+          <div class="agent-details">Advisory verdicts are recommendations you can follow or ignore. The system provides transparency without enforcing outcomes automatically. You maintain full control.</div>
+        </div>
+      </div>
+    </div>
+    
+    <p style="margin-top:2rem;color:var(--text-muted);font-size:0.95rem;">
+      <strong>Note:</strong> Prismatic is currently in early access. Features described above reflect current advisory capabilities. Binding enforcement and advanced arming features are not live and remain under consideration for future development.
+    </p>
+    
+    <div class="hero-actions" style="justify-content:center;margin-top:2rem;">
+      <a href="/how-it-works" class="btn-ghost">Read the verification model</a>
+      <a href="/evidence" class="btn-primary">See receipt examples</a>
+    </div>
+  </div>
+</section>
+<section class="scroll-reveal">
+  <div class="container">
     <div class="section-label">Use Cases</div>
     <h2 class="section-title">Why verification matters</h2>
     <p class="section-subtitle">The agent says done and it is not. The provider dies mid-run. A receipt gets edited. A file changes with no owner. Seven practical scenarios, each mapped to the failure, the fix, and the evidence, labeled LIVE, ADVISORY, or ROADMAP.</p>
