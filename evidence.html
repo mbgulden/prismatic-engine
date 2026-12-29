@@ -13,7 +13,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Evidence &mdash; Prismatic Engine</title>
-<meta name="description" content="Auditable Prismatic Engine claims, classified LIVE, ADVISORY, or ROADMAP, with the demo commands that reproduce each one.">
+<meta name="description" content="Prismatic advisory gate planning: the bounded-foreman decision gate ships advisory, never binding. Plan around it with advisory verdicts, evidence-derived claims, and signed receipts.">
 <link rel="canonical" href="https://prismaticengine.com/evidence">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Prismatic Engine">
@@ -768,7 +768,7 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
 <section class="page-hero">
   <div class="container">
     <div class="hero-label">Evidence</div>
-    <h1>Evidence</h1>
+    <h1>Prismatic advisory gate planning existing page</h1>
     <p>Your agents say they are done. Prove it. Every claim on this site is classified below, and each class means exactly what it says. Claims were exercised first-hand against the code on December 13&ndash;14, 2026, including tamper, wrong-key, and empty-evidence negative cases. Fleet coverage rows below were measured December 14&ndash;15, 2026.</p>
     <p style="margin-top:1.5rem;"><span class="market-badge" style="position:static;">LIVE</span> code exists and was executed successfully. <span class="market-badge" style="position:static;">ADVISORY</span> a real primitive exists; the surrounding system is not claimed. <span class="market-badge" style="position:static;">ROADMAP</span> documented future work; no enforcing code yet.</p>
   </div>
@@ -805,6 +805,21 @@ PYTHONPATH=src python3 -m unittest discover -s tests -v</pre></div>
 <li><strong>CLI:</strong> <code>demo</code>, <code>verify</code>, <code>validate</code>, <code>keygen-test</code> (test keys only, refuses to overwrite). Zero required dependencies: bare Python stdlib with a pure-Python Ed25519 fallback.</li>
 <li><strong>Repo guard</strong> fails on planted secrets, personal paths, and business leakage, and passes on a clean tree.</li>
 </ul>
+  </div>
+</section>
+<section class="scroll-reveal">
+  <div class="container">
+    <div class="section-label">Planning</div>
+    <h2 class="section-title">Advisory gate planning</h2>
+    <p>The bounded-foreman decision gate ships advisory, never binding. You plan around it, not through it. The gate records a decision and emits a signed signal; it does not block, merge, or revert anything. An owner enables the gate, and the owner decides when binding mode is armed.</p>
+    <ul class="rule-list">
+      <li><strong>Plan with advisory verdicts.</strong> Every decision the gate makes is advisory metadata. Use it to rank risk, flag scope creep, and surface intent drift. The verdict never decides the outcome; the evidence does.</li>
+      <li><strong>Evidence first, always.</strong> The gate refuses with <code>gate_disabled</code> until an owner enables it. Even when enabled, it emits a signal — it does not execute. Your workflow decides what to do with the signal.</li>
+      <li><strong>Signed decisions, verifiable offline.</strong> Each gate decision is an Ed25519-signed signal. Tampering fails verification. You can audit what the gate said, when, and why.</li>
+      <li><strong>Binding mode stays a roadmap item.</strong> No provider integration, no Hermes plugin, no enforcement layer exists yet. The gate core is pure Python stdlib. Everything around it is gated on owner decision and adapter evidence.</li>
+    </ul>
+    <p class="section-subtitle" style="margin-top:1.5rem;">Plan your workflow around advisory verdicts. The gate is a reporting primitive, not a control plane.</p>
+    <p style="margin-top:1.5rem;"><a href="/evidence" class="btn btn-primary" data-cta="advisory-gate-planning" onclick="if(typeof gtag==='function'){gtag('event','cta_click',{cta_id:'advisory-gate-planning',page_path:'/evidence'});}">Read the evidence page</a></p>
   </div>
 </section>
 <section class="scroll-reveal">
