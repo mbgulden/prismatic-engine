@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prismatic orchestration overview existing page</title>
+<meta name="description" content="What Prismatic multi-agent orchestration does today, what you can do right now, and what is planned versus advisory versus live.">
+<style>
+  :root { --ink: #1a1d21; --muted: #5b6270; --line: #e3e6ea; --bg: #ffffff; --accent: #1f6feb; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 56px 24px 96px; }
+  .brand { font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 40px; }
+  h1 { font-size: 34px; line-height: 1.2; margin: 0 0 20px; letter-spacing: -.01em; }
+  h2 { font-size: 23px; margin: 44px 0 14px; }
+  p { margin: 0 0 18px; }
+  ul { margin: 0 0 18px; padding-left: 22px; }
+  li { margin: 0 0 6px; }
+  .badge { display: inline-block; font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; padding: 2px 8px; border-radius: 3px; margin-left: 8px; }
+  .badge-live { background: #dcfce7; color: #15803d; }
+  .badge-advisory { background: #fef3c7; color: #92400e; }
+  .badge-roadmap { background: #e0e7ff; color: #3730a3; }
+  details { border-top: 1px solid var(--line); padding: 18px 0; }
+  details:first-of-type { border-top: 0; }
+  summary { cursor: pointer; font-weight: 600; }
+  details p { margin: 12px 0 0; }
+  footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+  .cta-box { background: #f8fafc; border: 1px solid var(--line); border-radius: 6px; padding: 20px; margin: 32px 0; }
+  .cta-box p { margin: 0 0 12px; }
+  .cta-box a { color: var(--accent); text-decoration: none; font-weight: 600; }
+</style>
+</head>
+<body>
+<main>
+  <p class="brand">Prismatic</p>
+
+  <h1>Prismatic orchestration overview existing page</h1>
+
+  <p>Prismatic includes a multi-agent orchestration engine. You can coordinate work across multiple agents, route tasks based on context and work type, and track progress as each agent operates. The engine is in early access.</p>
+
+  <p><span class="badge badge-live">LIVE</span> Advisory verdicts and receipts are live. When an agent completes work, you receive a receipt documenting what happened. Advisory verdicts provide assessment guidance. Binding enforcement is not live. T1 arming is a decision that belongs to Michael, not an automated feature.</p>
+
+  <h2>What You Can Do Right Now</h2>
+
+  <p>Assign tasks to specialized agents. Each agent operates with its own conversation context. The orchestration layer routes work to the appropriate agent based on the task requirements and current load.</p>
+
+  <p>Monitor agent progress in real time. See which agents are working on which tasks and where each one stands in its process. Check in on progress, redirect work when needed, and review results as they come back.</p>
+
+  <p>Receive receipts when agents complete their work. These receipts document what the agent did, providing a record of the work and its outcome.</p>
+
+  <h2>Current Limitations</h2>
+
+  <p>Each agent starts fresh unless you explicitly pass context to it. Agents do not currently share context automatically across the orchestration layer.</p>
+
+  <p><span class="badge badge-advisory">ADVISORY</span> Binding enforcement is not live. The system provides advisory verdicts and receipts, but it does not enforce decisions automatically. Arming T1 is a manual decision that Michael makes, not a feature the engine applies on its own.</p>
+
+  <h2>What Is Planned</h2>
+
+  <p><span class="badge badge-roadmap">ROADMAP</span> We are building deeper integration between agents so they can share context more seamlessly. Right now, each agent operates independently unless you pass context between them.</p>
+
+  <p><span class="badge badge-roadmap">ROADMAP</span> We are also exploring reusable agent workflows—templates that capture common multi-agent patterns so you do not have to rebuild them each time. These workflow templates are in development and not yet available.</p>
+
+  <div class="cta-box">
+    <p><strong>Getting started:</strong> Start with a simple two-agent workflow. One agent gathers information, the second acts on that information. As you become comfortable coordinating work across agents, you can expand to more complex workflows.</p>
+    <p>The engine is in early access. Core orchestration and receipt generation are live. Advanced workflow templates and cross-agent memory sharing are planned but not yet available.</p>
+  </div>
+
+  <h2>Frequently asked questions</h2>
+
+  <details>
+    <summary>Is the orchestration engine production-ready?</summary>
+    <p>The engine is in early access. Core orchestration and receipt generation are live and working. Advanced features like workflow templates and automatic cross-agent memory sharing are planned but not yet available.</p>
+  </details>
+
+  <details>
+    <summary>Do agents share context automatically?</summary>
+    <p>No. Each agent starts fresh unless you explicitly pass context to it. Agents do not currently share context automatically across the orchestration layer. Automatic context sharing is on the roadmap.</p>
+  </details>
+
+  <details>
+    <summary>Does Prismatic enforce decisions automatically?</summary>
+    <p>No. The system provides advisory verdicts and receipts, but it does not enforce decisions automatically. Binding enforcement is a planned capability, not a current feature. Arming T1 is a manual decision that Michael makes.</p>
+  </details>
+
+  <details>
+    <summary>What kinds of workflows can I build?</summary>
+    <p>You can coordinate work across multiple agents today. Assign tasks to specialized agents, route work based on requirements, and monitor progress. Start with simple two-agent workflows (one gathers, one acts) and expand as you become comfortable. Reusable workflow templates are on the roadmap.</p>
+  </details>
+
+  <details>
+    <summary>What is the difference between advisory and binding?</summary>
+    <p>Advisory verdicts provide assessment guidance—you read them, weigh the evidence, and decide the action. Binding enforcement would mean the system's verdict carries automatic authority and is enforced without your decision. Only advisory is live today.</p>
+  </details>
+
+  <footer>
+    <p>Part of the Prismatic Engine documentation set. See <a href="/how-it-works">How It Works</a> for the full verification flow, or <a href="/use-cases">Use Cases</a> for practical scenarios.</p>
+  </footer>
+</main>
+</body>
+</html>
