@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prismatic Advisory Receipt Operator Existing Page</title>
+<meta name="description" content="Prismatic advisory receipts: how your team sees what the agents did. Multi-agent orchestration with advisory verdicts, receipt trails, and operator control.">
+<style>
+  :root { --ink: #1a1d21; --muted: #5b6270; --line: #e3e6ea; --bg: #ffffff; --accent: #1f6feb; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 56px 24px 96px; }
+  .brand { font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 40px; }
+  h1 { font-size: 34px; line-height: 1.2; margin: 0 0 20px; letter-spacing: -.01em; }
+  h2 { font-size: 23px; margin: 44px 0 14px; }
+  p { margin: 0 0 18px; }
+  ul { margin: 0 0 18px; padding-left: 22px; }
+  li { margin: 0 0 6px; }
+  details { border-top: 1px solid var(--line); padding: 18px 0; }
+  details:first-of-type { border-top: 0; }
+  summary { cursor: pointer; font-weight: 600; }
+  details p { margin: 12px 0 0; }
+  footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+  .cta-button { display: inline-block; background: var(--accent); color: #ffffff; padding: 14px 28px; text-decoration: none; border-radius: 6px; font-weight: 600; margin: 24px 0; }
+  .cta-button:hover { background: #0d5cd6; }
+  .status-banner { background: #fff3cd; border: 1px solid #ffeaa7; color: #856404; padding: 12px 20px; margin: 0 0 32px; border-radius: 6px; font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <p class="brand">Prismatic</p>
+  
+  <div class="status-banner">
+    <strong>Early Access Staging Preview</strong> — This section describes live advisory features. Binding enforcement is a roadmap item, not a current feature.
+  </div>
+
+  <h1>Prismatic advisory receipt operator existing page</h1>
+
+  <p>Prismatic runs as a multi-agent orchestration engine. Multiple agents work together on your tasks, each handling a slice of the job. The engine coordinates who does what, tracks progress, and assembles results into a single output stream.</p>
+
+  <p>When an agent finishes its slice, it produces an advisory receipt. This receipt records what the agent did: which steps it ran, what it found, and what it delivered. Receipts give you a readable trail of the work without requiring you to watch every agent in real time. You can review each receipt on your own schedule, check that the work matches what you asked for, and decide whether to accept it or request changes.</p>
+
+  <h2>The advisory model: the engine proposes, you dispose</h2>
+
+  <p>The advisory model means the engine proposes, you dispose. Agents surface their findings and recommendations, but they do not act on your behalf without your approval. Binding enforcement is not live in this release, and T1 arming is a decision that belongs to the operator, not the system. Every receipt is advisory until you say otherwise.</p>
+
+  <h2>Why visibility matters in multi-agent orchestration</h2>
+
+  <p>This design exists because automation without oversight creates risk. A multi-agent system can move fast across many tasks at once, but speed without visibility turns small errors into large problems. Prismatic gives you visibility at the point where it matters most: the completed unit of work. You see what was done before anything downstream depends on it.</p>
+
+  <p>Receipts also build a shared record your whole team can read. When one agent handles research, another handles drafting, and a third handles verification, the receipts show the full chain. New team members can trace how a result came together. You can spot gaps where a step was skipped or a claim was never checked. The record stays with the project, not locked inside one person's session.</p>
+
+  <h2>Early access: where trust starts</h2>
+
+  <p>For teams evaluating early access, the receipt layer is where trust starts. You do not need to believe the system works in general. You verify each receipt against your own standards, one task at a time. That is how a multi-agent orchestration engine earns its place in a real workflow: not through promises about the whole platform, but through proof on each individual job.</p>
+
+  <p>If your team is exploring multi-agent coordination, consider starting with a small set of tasks and reviewing receipts before expanding scope. That proposal gives you a measured way to test whether the advisory model fits how your team already works. Discuss the right starting scope with your Prismatic team when you are ready.</p>
+
+  <p><a href="/" class="cta-button" data-track="cta-click" data-campaign="pool-prismatic-502">Explore Prismatic</a></p>
+
+  <h2>Where this fits on your site</h2>
+
+  <p>This section targets operators who have heard about multi-agent orchestration but need to understand what advisory-only means before they invest setup time. Place it adjacent to the receipts deep-dive so readers can move from the verdict overview into the audit trail without losing the thread. Keep the copy here advisory-only: describe what receipts do, propose an evaluation approach as advice to discuss, and leave enforcement claims out until binding features are live and labeled as such.</p>
+
+  <h2>Frequently asked questions</h2>
+
+  <details>
+    <summary>Is an advisory receipt binding?</summary>
+    <p>No. Advisory receipts are recommendations, not binding rulings. The engine surfaces findings and recommendations; the operator selects and executes. Every decision remains yours.</p>
+  </details>
+
+  <details>
+    <summary>What is an advisory receipt?</summary>
+    <p>An advisory receipt is the written record of what an agent did: which steps it ran, what it found, and what it delivered. Receipts are the audit trail behind every advisory output: they make each verdict inspectable after the fact, not just visible in the moment.</p>
+  </details>
+
+  <details>
+    <summary>Is binding enforcement live?</summary>
+    <p>No. Binding enforcement is a planned capability, not a current feature. Current receipts are strictly advisory. If binding enforcement arrives in a future release, it will be a deliberate design decision with its own announcement process.</p>
+  </details>
+
+  <footer>
+    <p>Prismatic is a multi-agent orchestration engine in early access. All features described here are advisory unless explicitly labeled as planned.</p>
+  </footer>
+</main>
+</body>
+</html>
