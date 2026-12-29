@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-N55QJBGG0S"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-N55QJBGG0S');
+</script>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prismatic Early Access Onboarding Existing Page &mdash; Prismatic Engine</title>
+<meta name="description" content="Get started with Prismatic early access: advisory verdicts, receipts, and how to use the platform while it evolves.">
+<link rel="canonical" href="https://prismaticengine.com/early-access">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Prismatic Engine">
+<meta property="og:title" content="Prismatic Early Access Onboarding Existing Page — Prismatic Engine">
+<meta property="og:description" content="Get started with Prismatic early access: advisory verdicts, receipts, and how to use the platform while it evolves.">
+<meta property="og:url" content="https://prismaticengine.com/early-access">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Prismatic Early Access Onboarding Existing Page — Prismatic Engine">
+<meta name="twitter:description" content="Get started with Prismatic early access: advisory verdicts, receipts, and how to use the platform while it evolves.">
+<meta name="theme-color" content="#080809">
+<script>document.documentElement.classList.add('js');</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;700&family=Geist:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="prismatic_logo_icon.png?v=2">
+<style>
+:root {
+  --bg-obsidian: #080809;
+  --bg-chassis: #121217;
+  --bg-charcoal: #0e0e12;
+  --border-steel: #222226;
+  --border-active: #3A3A42;
+  --text-primary: #F5F5F7;
+  --text-muted: #8E8E93;
+  --white-beam: #FFFFFF;
+  --color-agy: #ff4545;
+  --color-jules: #ff9f1c;
+  --color-bolt: #ffcc00;
+  --color-hermes: #00e676;
+  --color-codex: #00b0ff;
+  --color-research: #d500f9;
+  --font-sans: 'Geist', 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: 'Geist Mono', 'JetBrains Mono', monospace;
+  --gradient-spectrum: linear-gradient(90deg, #E74C3C 0%, #F39C12 20%, #F1C40F 40%, #2ECC71 60%, #3498DB 80%, #9B59B6 100%);
+  --glass-bg: rgba(18, 18, 20, 0.65);
+  --glass-border: rgba(255, 255, 255, 0.05);
+  --glass-shadow: rgba(0, 0, 0, 0.4);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--bg-obsidian);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+/* Grid background */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: 
+    linear-gradient(var(--border-steel) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border-steel) 1px, transparent 1px);
+  background-size: 40px 40px;
+  opacity: 0.12;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.container { max-width: 1200px; margin: 0 auto; padding: 0 2rem; position: relative; z-index: 1; }
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-obsidian);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-steel);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--border-active);
+}
+
+main {
+  padding: 120px 0 80px;
+  min-height: 100vh;
+}
+
+h1 {
+  font-size: clamp(2.5rem, 5vw, 4rem);
+  font-weight: 800;
+  line-height: 1.1;
+  margin-bottom: 1.5rem;
+  letter-spacing: -0.02em;
+}
+
+h2 {
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  font-weight: 600;
+  line-height: 1.3;
+  margin: 3rem 0 1rem;
+  letter-spacing: -0.01em;
+}
+
+h3 {
+  font-size: clamp(1.25rem, 2vw, 1.5rem);
+  font-weight: 600;
+  line-height: 1.4;
+  margin: 2rem 0 0.75rem;
+}
+
+p {
+  margin-bottom: 1.25rem;
+  color: var(--text-muted);
+  font-size: 1.125rem;
+  line-height: 1.7;
+}
+
+ul, ol {
+  margin: 0 0 1.5rem 1.5rem;
+  color: var(--text-muted);
+}
+
+li {
+  margin-bottom: 0.5rem;
+  font-size: 1.125rem;
+  line-height: 1.7;
+}
+
+.cta-button {
+  display: inline-block;
+  padding: 0.875rem 2rem;
+  background: var(--gradient-spectrum);
+  color: var(--bg-obsidian);
+  text-decoration: none;
+  font-weight: 600;
+  border-radius: 8px;
+  margin: 2rem 0;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.cta-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
+}
+
+.feature-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 2rem;
+  margin: 3rem 0;
+}
+
+.feature-card {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: 12px;
+  padding: 2rem;
+  backdrop-filter: blur(10px);
+}
+
+.feature-card h3 {
+  margin-top: 0;
+  color: var(--text-primary);
+}
+
+footer {
+  margin-top: 6rem;
+  padding: 3rem 0;
+  border-top: 1px solid var(--border-steel);
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+@media (max-width: 768px) {
+  main {
+    padding: 80px 0 60px;
+  }
+  
+  .feature-grid {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+</head>
+<body>
+<main class="container">
+  <h1>Prismatic early access onboarding existing page</h1>
+
+  <p>Prismatic is a multi-agent orchestration engine currently in early access. This onboarding section walks you through what the platform does today, how its advisory features work, and what to expect as it evolves. You are here to use the platform, evaluate its recommendations, and help shape its direction.</p>
+
+  <h2>What Early Access Means for You</h2>
+
+  <p>Early access participants work directly with Prismatic's orchestration engine as it is being built. You receive:</p>
+
+  <ul>
+    <li><strong>Platform access</strong> to Prismatic's multi-agent orchestration capabilities</li>
+    <li><strong>Advisory verdicts</strong> that inform your decisions without overriding them</li>
+    <li><strong>Receipts</strong> that document every recommendation for your review</li>
+    <li><strong>A feedback path</strong> to the team building the product</li>
+  </ul>
+
+  <p>Your daily use, edge cases, and input directly influence what gets built next.</p>
+
+  <h2>How Advisory Verdicts Work</h2>
+
+  <p>When Prismatic evaluates a workflow or decision, it produces advisory verdicts. These verdicts are recommendations, not commands. You review them, weigh them against your context, and decide what to do next. Prismatic informs; you act. Nothing executes without your decision.</p>
+
+  <p>Advisory verdicts are one of the core live features of early access. They give you a structured second opinion on complex operational choices — a way to surface trade-offs you might not see alone, without giving up control of the outcome.</p>
+
+  <h2>Receipts You Can Trust</h2>
+
+  <p>Every advisory verdict ships with a receipt. A receipt is a durable record of what Prismatic observed, which inputs it considered, and what it recommended. You can revisit any receipt at any time to understand the reasoning behind a recommendation. Receipts turn each advisory moment into a documented decision point — not a black box.</p>
+
+  <p>This transparency is intentional. You should never have to take guidance on faith. The receipt is there so you can verify the reasoning, spot gaps, and build trust in the platform incrementally as you work with it.</p>
+
+  <h2>What Is Live vs. What Is Planned</h2>
+
+  <p>Prismatic currently operates in an advisory mode. It evaluates, recommends, and records — but it does not enforce binding rules or execute actions on your behalf. Binding enforcement is not live today, and the platform's advisory features are designed to inform your decisions, not override them. When binding features arrive in the future, they will follow a structured approval process. No feature will take control away from your judgment without your explicit decision.</p>
+
+  <div class="feature-grid">
+    <div class="feature-card">
+      <h3>Advisory Mode</h3>
+      <p>Live today. Prismatic evaluates, recommends, and records. You make every decision.</p>
+    </div>
+    <div class="feature-card">
+      <h3>Binding Enforcement</h3>
+      <p>Not live today. Planned capability with structured approval process. No timeline announced.</p>
+    </div>
+  </div>
+
+  <h2>Getting Set Up</h2>
+
+  <p>Start by connecting a workflow you want Prismatic to observe. Run it through the advisory engine. Review the verdicts and receipts it produces. Then decide what to do with that guidance. Your first session should feel like working alongside a capable analyst — informative, transparent, and always in your hands.</p>
+
+  <p>Bring your hardest workflows. Bring your skepticism. The receipts will speak for the platform.</p>
+
+  <a href="/how-it-works" class="cta-button" data-cta="learn-how-it-works">Learn How It Works</a>
+
+  <footer>
+    <p>Prismatic Engine — Early access staging page. Advisory features only. No binding enforcement live.</p>
+  </footer>
+</main>
+</body>
+</html>
