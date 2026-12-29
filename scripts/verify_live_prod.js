@@ -1,6 +1,10 @@
 const playwright = require('playwright');
 const fs = require('fs');
 
+// Default is the live dashboard; override only to prove the gate fails
+// against a stopped/wrong service without touching production.
+const TARGET_URL = process.env.PRISMATIC_ORACLE_URL || 'https://prismatic.growthwebdev.com/';
+
 async function testLiveProduction() {
   const browser = await playwright.chromium.launch({ headless: true });
   
@@ -11,20 +15,23 @@ async function testLiveProduction() {
   ];
 
   console.log('🚀 Starting Multi-Viewport Live Ground-Truth Playwright Oracle...');
-  console.log('Target: https://prismatic.growthwebdev.com/\n');
+  console.log(`Target: ${TARGET_URL}\n`);
 
   for (const vp of viewports) {
     const page = await browser.newPage({ viewport: { width: vp.width, height: vp.height } });
     
     console.log(`[Viewport: ${vp.name}] Navigating...`);
-    const resp = await page.goto('https://prismatic.growthwebdev.com/', { waitUntil: 'networkidle', timeout: 30000 });
-    await page.waitForTimeout(2000);
-    
+    // domcontentloaded, never networkidle: the dashboard holds a live
+    // websocket open, so the network never goes idle and networkidle
+    // deterministically times out on a healthy page (2026-12-29 rollback).
+    const resp = await page.goto(TARGET_URL, { waitUntil: 'domcontentloaded', timeout: 30000 });
+
     const status = resp.status();
     if (status !== 200) {
-      console.error(`❌ HTTP Status Error: expected 200, got ${status}`);
-      process.exit(1);
+      throw new Error(`HTTP Status Error: expected 200, got ${status}`);
     }
+    await page.waitForSelector('header', { timeout: 15000 });
+    await page.waitForTimeout(2000);
 
     // 1. Assert valid DOCTYPE & Title
     const doctypeValid = await page.evaluate(() => document.doctype !== null && document.doctype.name === 'html');
@@ -87,9 +94,7 @@ async function testLiveProduction() {
     await page.close();
 
     if (!doctypeValid || !header || !nav || rawJsLeak || overflow) {
-      console.error(`❌ FATAL AUDIT FAILURE on viewport ${vp.name}`);
-      await browser.close();
-      process.exit(1);
+      throw new Error(`FATAL AUDIT FAILURE on viewport ${vp.name}`);
     }
   }
 

@@ -134,11 +134,52 @@ def install_and_verify_clean_room(wheel_path: Path, venv_dir: Path, update_primi
         logger.info(res.stdout.strip())
 
 
+def ensure_playwright_oracle(repo_root: Path) -> None:
+    """Preflight the Playwright oracle BEFORE build/promotion.
+
+    2026-12-29: a healthy deploy auto-rolled back because a fresh deploy
+    checkout has no node_modules, so `require('playwright')` failed after
+    the symlink switch and service restart. Install deps (and the chromium
+    browser, if its executable is missing) up front; if the oracle still
+    cannot run, abort here with production untouched instead of rolling
+    back a healthy release.
+    """
+    if not (repo_root / "node_modules" / "playwright" / "package.json").exists():
+        logger.info("Playwright oracle deps missing in checkout; running npm ci...")
+        run_cmd(["npm", "ci"], cwd=repo_root)
+
+    def chromium_executable() -> Path | None:
+        res = run_cmd(
+            ["node", "-e", "console.log(require('playwright').chromium.executablePath())"],
+            cwd=repo_root,
+            check=False,
+        )
+        path = Path(res.stdout.strip()) if res.returncode == 0 and res.stdout.strip() else None
+        return path if path and path.exists() else None
+
+    if chromium_executable() is None:
+        logger.info("Playwright chromium browser missing; installing...")
+        run_cmd(["npx", "playwright", "install", "chromium"], cwd=repo_root)
+
+    exe = chromium_executable()
+    if exe is None:
+        raise RuntimeError(
+            "Playwright oracle preflight failed: chromium executable unavailable "
+            "after npm ci + playwright install; aborting before promotion, "
+            "production untouched."
+        )
+    logger.info("Playwright oracle preflight OK (chromium: %s)", exe)
+
+
 def deploy_and_verify_live(repo_root: Path) -> None:
     """Main release orchestration entrypoint."""
     commit_sha = get_git_commit_sha(repo_root)
     short_sha = commit_sha[:8]
     logger.info("Initiating Production Release for commit %s (%s)...", commit_sha, short_sha)
+
+    # 0. Oracle preflight: fail before touching production, never roll
+    # back a healthy deploy over missing gate dependencies.
+    ensure_playwright_oracle(repo_root)
 
     # 1. Compile and assert template integrity
     run_cmd([sys.executable, "scripts/build_dashboard.py"], cwd=repo_root)
