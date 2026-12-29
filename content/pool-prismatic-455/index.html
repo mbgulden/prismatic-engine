@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prismatic Advisory Review - Early Access</title>
+    <meta name="description" content="Prismatic advisory review staging section - advisory verdicts and receipts for orchestration workflows">
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+        h1 {
+            color: #2c3e50;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 0.5rem;
+        }
+        h2 {
+            color: #34495e;
+            margin-top: 2rem;
+        }
+        .status-banner {
+            background-color: #e8f4f8;
+            border-left: 4px solid #3498db;
+            padding: 1rem;
+            margin: 1rem 0;
+        }
+        .roadmap {
+            background-color: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 1rem;
+            margin: 1rem 0;
+        }
+        a {
+            color: #3498db;
+            text-decoration: none;
+        }
+        a:hover {
+            text-decoration: underline;
+        }
+        .back-link {
+            display: inline-block;
+            margin-top: 2rem;
+            padding: 0.5rem 1rem;
+            background-color: #3498db;
+            color: white;
+            border-radius: 4px;
+        }
+        .back-link:hover {
+            background-color: #2980b9;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Prismatic advisory review existing page</h1>
+    </header>
+
+    <main>
+        <div class="status-banner">
+            <strong>Early Access Staging Preview</strong><br>
+            This section describes live advisory features. Binding enforcement is a roadmap item, not a current feature.
+        </div>
+
+        <p>Prismatic is a multi-agent orchestration engine currently in early access. The platform produces advisory verdicts and receipts as part of its orchestration workflow. These advisory outputs help teams understand coordination patterns across multiple agents working on a task.</p>
+
+        <h2>What Advisory Reviews Provide</h2>
+
+        <p>When Prismatic orchestrates work across multiple agents, it produces advisory verdicts and receipts for each coordination cycle. An advisory verdict summarizes what the orchestration layer observed about the task execution. A receipt provides a record of the advisory output generated during that cycle.</p>
+
+        <p>These advisory features are live and available during the early access phase. The advisory system operates in a non-binding capacity. Prismatic does not enforce verdicts as rules. The advisory verdicts serve as informational outputs from the orchestration engine.</p>
+
+        <h2>Current Status</h2>
+
+        <p>Prismatic remains in early access. The advisory review capability is part of the current live feature set. The platform generates these outputs as agents coordinate on tasks within the orchestration environment.</p>
+
+        <p>Binding enforcement is not live. Any future enforcement capability would require specific configuration decisions. T1 arming is Michael's decision and is never active unless explicitly configured by the system owner.</p>
+
+        <div class="roadmap">
+            <strong>Roadmap (Planned):</strong> Binding enforcement, automatic verdict blocking, and policy-as-code gates are not in this release. They appear on the roadmap. When they ship, we will label them clearly as live features with their own receipts and verdicts.
+        </div>
+
+        <h2>Using Advisory Reviews as Planning Support</h2>
+
+        <p>Some teams find value in treating advisory verdicts as planning inputs rather than binding directives. You might consider using advisory outputs to inform your own review process. This approach keeps human judgment in the loop while still capturing the orchestration layer's observations.</p>
+
+        <p>We propose discussing how advisory reviews could fit into your existing workflow. Every team structures their review process differently. What works for one coordination pattern may not match another team's approach.</p>
+
+        <h2>Getting Started with Early Access</h2>
+
+        <p>Early access provides an opportunity to work with advisory orchestration in a controlled environment. You can observe how the engine generates verdicts and receipts as it coordinates across agents. This helps teams understand what advisory outputs look like before deciding how to integrate them into broader workflows.</p>
+
+        <p>If you want to explore how Prismatic's advisory verdicts could support your planning, we suggest scheduling a conversation about your specific use case. Early access participants can discuss their orchestration needs and learn how advisory outputs work within the current system.</p>
+
+        <div style="margin-top: 3rem; text-align: center;">
+            <a href="/early-access/" class="back-link">← Back to Early Access</a>
+        </div>
+    </main>
+
+    <footer style="margin-top: 4rem; padding-top: 2rem; border-top: 1px solid #ecf0f1; color: #7f8c8d; font-size: 0.9rem;">
+        <p>Prismatic Advisory Review — Staging Preview | Early Access Program</p>
+        <p>Advisory features only. No binding enforcement in current release.</p>
+    </footer>
+
+    <!-- Tracking placeholder for CTA clicks -->
+    <script>
+        // CTA tracking placeholder
+        document.querySelectorAll('.back-link').forEach(link => {
+            link.addEventListener('click', function(e) {
+                console.log('CTA click tracked:', this.textContent);
+            });
+        });
+    </script>
+</body>
+</html>
