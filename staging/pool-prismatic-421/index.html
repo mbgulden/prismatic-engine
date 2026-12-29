@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prismatic Merge Gate: How Merges Are Gated</title>
+<meta name="description" content="How Prismatic gates merges: CI checks, Prismatic verdicts, Jimmy review, and the red smoke rule. Advisory and binding states clearly marked.">
+<style>
+  :root { --ink: #1a1d21; --muted: #5b6270; --line: #e3e6ea; --bg: #ffffff; --accent: #1f6feb; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 56px 24px 96px; }
+  .brand { font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 40px; }
+  h1 { font-size: 34px; line-height: 1.2; margin: 0 0 20px; letter-spacing: -.01em; }
+  h2 { font-size: 23px; margin: 44px 0 14px; }
+  p { margin: 0 0 18px; }
+  ul { margin: 0 0 18px; padding-left: 22px; }
+  li { margin: 0 0 6px; }
+  details { border-top: 1px solid var(--line); padding: 18px 0; }
+  details:first-of-type { border-top: 0; }
+  summary { cursor: pointer; font-weight: 600; }
+  details p { margin: 12px 0 0; }
+  footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <p class="brand">Prismatic</p>
+
+  <h1>Prismatic Merge Gate: How Merges Are Gated</h1>
+
+  <p>Prismatic is the merge gate your code passes before anything lands. This section explains exactly what is live today, what is advisory, and what is still a decision on the table.</p>
+
+  <p>The gate runs three parts for every merge, and the merge waits on all of them. One rule holds on top: no merge goes over a red smoke signal.</p>
+
+  <h2>What every merge goes through</h2>
+
+  <p>When a change is ready to land, the gate runs three checks:</p>
+
+  <ul>
+    <li><strong>CI checks.</strong> The build and test pipeline runs against the change. The merge waits on those results before anything moves forward.</li>
+    <li><strong>Prismatic verdict.</strong> Where Prismatic is live for the surface, it returns a verdict on the change. That verdict is part of what the merge waits on.</li>
+    <li><strong>Jimmy review.</strong> Jimmy's review is part of the gate, and a merge does not go over it.</li>
+  </ul>
+
+  <p>On top of all three: no merge goes over a red smoke signal. If smoke is red, the merge stops, whatever else is green.</p>
+
+  <h2>What is not yet enforcing</h2>
+
+  <p>Some parts of Prismatic exist on paper but do not block merges today.</p>
+
+  <p><strong>The policy layer is inert.</strong> It holds the written rules, but it does not stop, flag, or redirect a merge. It is a record of the rules, not enforcement.</p>
+
+  <p><strong>The foreman is advisory.</strong> Its signals show up for you to read, and you decide what to do with them. Advisory means a person sees the signal and decides, not that the signal decides on its own.</p>
+
+  <p><strong>The T1 gate is not armed.</strong> Arming it is Michael's decision, and that decision has not happened. Until it does, T1 stays a capability in the stack, not a checkpoint that stops anything.</p>
+
+  <h2>What you can discuss</h2>
+
+  <p>If you want the gate to enforce more than it does today, that is a change to propose, not a behavior to assume. Three conversations fit the current state of the stack.</p>
+
+  <p><strong>One, the red smoke rule:</strong> what should a red smoke signal cover beyond what it covers now, and who clears it.</p>
+
+  <p><strong>Two, the policy layer:</strong> whether it should move from inert to enforcing, rule by rule, or stay a written reference.</p>
+
+  <p><strong>Three, the T1 gate:</strong> when, if ever, it gets armed, and what arming it changes for a normal merge.</p>
+
+  <p>Each of those is a decision with a name on it. The gate today does exactly what the first section says: CI checks, Prismatic verdicts where live, Jimmy review, and no merge over red smoke. Everything else stays on the table until someone decides otherwise.</p>
+
+  <h2>Frequently asked questions</h2>
+
+  <details>
+    <summary>What blocks a merge in Prismatic?</summary>
+    <p>Three things: CI checks must pass, Prismatic verdict must be part of the gate (where live), and Jimmy review must be satisfied. On top of those, no merge goes over a red smoke signal.</p>
+  </details>
+
+  <details>
+    <summary>Is the policy layer enforcing merges?</summary>
+    <p>No. The policy layer is inert today. It holds the written rules but does not stop, flag, or redirect a merge. It is a reference, not enforcement.</p>
+  </details>
+
+  <details>
+    <summary>What does "advisory" mean for the foreman?</summary>
+    <p>Advisory means the foreman's signals show up for you to read, and you decide what to do with them. The signal does not decide on its own.</p>
+  </details>
+
+  <details>
+    <summary>Is the T1 gate armed?</summary>
+    <p>No. T1 is not armed today. Arming it is a decision that has not happened yet. Until it does, T1 stays a capability in the stack, not a checkpoint.</p>
+  </details>
+
+  <details>
+    <summary>Can I propose changes to the merge gate?</summary>
+    <p>Yes. If you want the gate to enforce more than it does today, that is a change to propose. Three current conversations: the red smoke rule scope, whether the policy layer should enforce, and when T1 gets armed.</p>
+  </details>
+
+  <footer>Prismatic merge gate staging page.</footer>
+</main>
+</body>
+</html>
