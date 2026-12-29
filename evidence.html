@@ -771,6 +771,10 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
     <h1>Evidence</h1>
     <p>Your agents say they are done. Prove it. Every claim on this site is classified below, and each class means exactly what it says. Claims were exercised first-hand against the code on December 13&ndash;14, 2026, including tamper, wrong-key, and empty-evidence negative cases. Fleet coverage rows below were measured December 14&ndash;15, 2026.</p>
     <p style="margin-top:1.5rem;"><span class="market-badge" style="position:static;">LIVE</span> code exists and was executed successfully. <span class="market-badge" style="position:static;">ADVISORY</span> a real primitive exists; the surrounding system is not claimed. <span class="market-badge" style="position:static;">ROADMAP</span> documented future work; no enforcing code yet.</p>
+    <div class="hero-actions" style="margin-top:2.5rem;">
+      <a href="/use-cases" class="btn-primary">See Use Cases</a>
+      <a href="/compare" class="btn-ghost">Compare Approaches</a>
+    </div>
   </div>
 </section>
 <section class="scroll-reveal">
@@ -787,6 +791,7 @@ PYTHONPATH=src python3 -m prismatic_engine verify /tmp/prismatic-demo/merge-rece
 PYTHONPATH=src python3 -m prismatic_engine validate /tmp/prismatic-demo/signal.json
 PYTHONPATH=src python3 -m unittest discover -s tests -v</pre></div>
 <p>Then tamper with any signed field in the receipt and verify again: verification fails with exit code 1. Verifying without <code>--pubkey</code> proves internal consistency only, and the CLI says so.</p>
+<p style="margin-top:1.5rem;"><a href="/how-it-works" style="color: var(--color-codex); text-decoration: none;">See how the verification contract works &rarr;</a></p>
   </div>
 </section>
 <section class="scroll-reveal">
@@ -833,6 +838,7 @@ PYTHONPATH=src python3 -m unittest discover -s tests -v</pre></div>
 <li>The full produce &rarr; verify &rarr; receipt &rarr; merge loop as one automated system; today the primitives above are what ship.</li>
 </ul>
 <p class="section-subtitle" style="margin-top:1.5rem;">If a claim anywhere on this site is not backed by the LIVE list above, treat it as roadmap. That distinction is the product.</p>
+<p style="margin-top:1.5rem;">See how these capabilities fit together in <a href="/use-cases" style="color: var(--color-codex); text-decoration: none;">seven practical scenarios</a> or compare <a href="/compare" style="color: var(--color-codex); text-decoration: none;">verification approaches</a>.</p>
   </div>
 </section>
 </main>
