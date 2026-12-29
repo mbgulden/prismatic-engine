@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prismatic Advisory Operator Existing Page</title>
+<meta name="description" content="Prismatic is a multi-agent orchestration engine in early access. The live surface is advisory: operators receive verdicts and receipts on what the system did and why, and they keep every decision.">
+<style>
+  :root { --ink: #1a1d21; --muted: #5b6270; --line: #e3e6ea; --bg: #ffffff; --accent: #1f6feb; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 56px 24px 96px; }
+  .brand { font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 40px; }
+  h1 { font-size: 34px; line-height: 1.2; margin: 0 0 20px; letter-spacing: -.01em; }
+  h2 { font-size: 23px; margin: 44px 0 14px; }
+  p { margin: 0 0 18px; }
+  ul { margin: 0 0 18px; padding-left: 22px; }
+  li { margin: 0 0 6px; }
+  details { border-top: 1px solid var(--line); padding: 18px 0; }
+  details:first-of-type { border-top: 0; }
+  summary { cursor: pointer; font-weight: 600; }
+  details p { margin: 12px 0 0; }
+  footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+  .cta-button { display: inline-block; background: var(--accent); color: #ffffff; padding: 14px 28px; text-decoration: none; border-radius: 6px; font-weight: 600; margin: 24px 0; }
+  .cta-button:hover { background: #0d5cd6; }
+</style>
+</head>
+<body>
+<main>
+  <p class="brand">Prismatic</p>
+
+  <h1>Prismatic advisory operator existing page</h1>
+
+  <p>Prismatic is a multi-agent orchestration engine in early access. The live surface is advisory: operators receive verdicts and receipts on what the system did and why, and they keep every decision. Nothing enforces itself on your behalf unless you choose that.</p>
+
+  <h2>What the live features do</h2>
+
+  <p>Advisory verdicts give you a structured answer to a planning question, grounded in the inputs you provide. Receipts capture each action with its inputs and outputs, so you can audit what happened after the fact. Both features are live and available in early access. Binding enforcement is not live. T1 arming is Michael's decision. Describe only live and advisory features as live; roadmap ideas are labeled as planned.</p>
+
+  <h2>A proposed way to evaluate Prismatic (advice, not a guarantee)</h2>
+
+  <p>Here is a proposal to discuss with your team. Start with one planning domain where an advisory verdict can prove its value without touching existing workflows. Run the advisory layer alongside your current process and compare its verdicts against the decisions you would have made anyway, using the receipts as the evidence trail. If verdicts consistently match or beat your baseline, expand to a second domain. If they do not, the receipts still leave you a clear record of what was recommended and why, which has standalone value for review.</p>
+
+  <p>We suggest treating the advisory layer as a diagnostic tool before treating it as a decision engine. The receipt history becomes the training data for your own judgment about when to trust advisory output and when to override it. Nothing here requires you to surrender autonomy: the engine surfaces options and consequences, and the operator selects and executes. This is advice to discuss, not a commitment or a promised result.</p>
+
+  <h2>What early access means</h2>
+
+  <p>Early access means your feedback shapes the roadmap, without committing you to any outcome or timeline. If you want to evaluate Prismatic for your own planning work, the live verdicts and receipts are the place to start, and the planned enforcement features are worth asking about rather than assuming. No feature requires you to surrender autonomy. The engine advises; the operator decides. Every verdict and every receipt stays attributable to you, and you keep the final word on what ships.</p>
+
+  <p><a href="/" class="cta-button" data-track="cta-click" data-campaign="pool-prismatic-493">Explore Prismatic</a></p>
+
+  <h2>Where this fits on your site</h2>
+
+  <p>This section targets operators who have heard about multi-agent orchestration but need to understand what advisory-only means before they invest setup time. Place it adjacent to the receipts deep-dive so readers can move from the verdict overview into the audit trail without losing the thread. Keep the copy here advisory-only: describe what verdicts and receipts do, propose an evaluation approach as advice to discuss, and leave enforcement claims out until binding features are live and labeled as such.</p>
+
+  <h2>Frequently asked questions</h2>
+
+  <details>
+    <summary>Is advisory verdicts binding?</summary>
+    <p>No. Advisory verdicts are recommendations, not binding rulings. The engine surfaces options and consequences; the operator selects and executes. Every decision remains yours.</p>
+  </details>
+
+  <details>
+    <summary>What is a receipt?</summary>
+    <p>A receipt is the written record of what the system found, what it checked, and what verdict it reached. Receipts are the audit trail behind every advisory output: they make each verdict inspectable after the fact, not just visible in the moment.</p>
+  </details>
+
+  <details>
+    <summary>Is binding enforcement live?</summary>
+    <p>No. Binding enforcement is a planned capability, not a current feature. Current receipts are strictly advisory. If binding enforcement arrives in a future release, it will be a deliberate design decision with its own announcement process.</p>
+  </details>
+
+  <footer>
+    <p>Prismatic is a multi-agent orchestration engine in early access. All features described here are advisory unless explicitly labeled as planned.</p>
+  </footer>
+</main>
+</body>
+</html>
