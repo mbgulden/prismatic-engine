@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from typing import Any
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import JSONResponse
@@ -39,7 +40,7 @@ async def gateway_enqueue_job(request: Request) -> JSONResponse:
         raise HTTPException(status_code=400, detail="task_id and command are required")
 
     mgr = get_queue_manager()
-    job = mgr.enqueue_job(
+    job = await asyncio.to_thread(mgr.enqueue_job,
         task_id=task_id,
         command=command,
         target=body.get("target", "default"),
@@ -62,7 +63,7 @@ async def gateway_lease_job(request: Request) -> JSONResponse:
         raise HTTPException(status_code=400, detail="node_id is required")
 
     mgr = get_queue_manager()
-    job = mgr.lease_next_job(
+    job = await asyncio.to_thread(mgr.lease_next_job,
         node_id=node_id,
         tags=body.get("tags"),
         ttl_seconds=body.get("ttl_seconds", 60),
@@ -85,7 +86,7 @@ async def gateway_heartbeat_job(request: Request) -> JSONResponse:
         raise HTTPException(status_code=400, detail="job_id, node_id, and fence_token are required")
 
     mgr = get_queue_manager()
-    success = mgr.heartbeat_job(
+    success = await asyncio.to_thread(mgr.heartbeat_job,
         job_id=job_id,
         node_id=node_id,
         fence_token=int(fence_token),
@@ -110,7 +111,7 @@ async def gateway_complete_job(request: Request) -> JSONResponse:
         raise HTTPException(status_code=400, detail="job_id, node_id, fence_token, and receipt are required")
 
     mgr = get_queue_manager()
-    success = mgr.complete_job(
+    success = await asyncio.to_thread(mgr.complete_job,
         job_id=job_id,
         node_id=node_id,
         fence_token=int(fence_token),
@@ -130,7 +131,7 @@ async def gateway_list_jobs(request: Request) -> JSONResponse:
         limit = 50
 
     mgr = get_queue_manager()
-    jobs = mgr.list_jobs(status=status, limit=limit)
+    jobs = await asyncio.to_thread(mgr.list_jobs, status=status, limit=limit)
     return JSONResponse({"ok": True, "total": len(jobs), "jobs": [j.to_dict() for j in jobs]})
 
 
@@ -138,7 +139,7 @@ async def gateway_list_jobs(request: Request) -> JSONResponse:
 async def gateway_get_job(job_id: str) -> JSONResponse:
     """Retrieve details and receipt for a single job."""
     mgr = get_queue_manager()
-    job = mgr.get_job(job_id)
+    job = await asyncio.to_thread(mgr.get_job, job_id)
     if not job:
         raise HTTPException(status_code=404, detail="Job not found")
     return JSONResponse({"ok": True, "job": job.to_dict()})
@@ -158,7 +159,7 @@ async def gateway_register_worker(request: Request) -> JSONResponse:
         raise HTTPException(status_code=400, detail="node_id and hostname are required")
 
     mgr = get_queue_manager()
-    worker = mgr.register_worker(
+    worker = await asyncio.to_thread(mgr.register_worker,
         node_id=node_id,
         hostname=hostname,
         ip=body.get("ip", request.client.host if request.client else "127.0.0.1"),
@@ -181,7 +182,7 @@ async def gateway_heartbeat_worker(request: Request) -> JSONResponse:
         raise HTTPException(status_code=400, detail="node_id is required")
 
     mgr = get_queue_manager()
-    success = mgr.heartbeat_worker(node_id)
+    success = await asyncio.to_thread(mgr.heartbeat_worker, node_id)
     return JSONResponse({"ok": True, "heartbeat": success})
 
 
@@ -189,5 +190,5 @@ async def gateway_heartbeat_worker(request: Request) -> JSONResponse:
 async def gateway_list_workers() -> JSONResponse:
     """List all registered worker nodes in the hypervisor mesh."""
     mgr = get_queue_manager()
-    workers = mgr.list_workers()
+    workers = await asyncio.to_thread(mgr.list_workers,)
     return JSONResponse({"ok": True, "total": len(workers), "workers": [w.to_dict() for w in workers]})
