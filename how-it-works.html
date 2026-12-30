@@ -12,17 +12,17 @@
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>How It Works &mdash; Prismatic Engine</title>
-<meta name="description" content="How Prismatic Engine verifies agent work: the Guide-Produce-Verify-Solve loop, the verification contract, and signed run and merge receipts.">
+<title>Prismatic receipt checklist existing page — Prismatic Engine</title>
+<meta name="description" content="Prismatic receipt checklist: how run receipts, merge receipts, and signed evidence turn agent work into verifiable checklists.">
 <link rel="canonical" href="https://prismaticengine.com/how-it-works">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Prismatic Engine">
-<meta property="og:title" content="How It Works — Prismatic Engine">
-<meta property="og:description" content="How Prismatic Engine verifies agent work: the Guide-Produce-Verify-Solve loop, the verification contract, and signed run and merge receipts.">
+<meta property="og:title" content="Prismatic receipt checklist existing page">
+<meta property="og:description" content="Prismatic receipt checklist: how run receipts, merge receipts, and signed evidence turn agent work into verifiable checklists.">
 <meta property="og:url" content="https://prismaticengine.com/how-it-works">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="How It Works — Prismatic Engine">
-<meta name="twitter:description" content="How Prismatic Engine verifies agent work: the Guide-Produce-Verify-Solve loop, the verification contract, and signed run and merge receipts.">
+<meta name="twitter:title" content="Prismatic receipt checklist existing page">
+<meta name="twitter:description" content="Prismatic receipt checklist: how run receipts, merge receipts, and signed evidence turn agent work into verifiable checklists.">
 <meta name="theme-color" content="#080809">
 <script>document.documentElement.classList.add('js');</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -762,8 +762,8 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
 <section class="page-hero">
   <div class="container">
     <div class="hero-label">How it works</div>
-    <h1>Prismatic advisory handoff existing page</h1>
-    <p>Prismatic treats everything an agent produces as a proposal. Only verified evidence counts as completion.</p>
+    <h1>Prismatic receipt checklist existing page</h1>
+    <p>Prismatic treats everything an agent produces as a proposal. Only verified evidence counts as completion. Receipts are signed checklists: what ran, what passed, and what merged.</p>
   </div>
 </section><section class="scroll-reveal">
   <div class="container">
@@ -810,6 +810,14 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
     <p class="section-subtitle">In production the loop runs as a review factory &mdash; the <code>prismatic/review_factory</code> package. Work arrives as kanban tasks carrying acceptance criteria. A deterministic verifier runs first, a receipt judge checks the evidence bundle, and verdicts land on the pull request. Merges execute under standing policy, and a learn loop feeds every outcome back into the trust ledger.</p>
     <p style="margin-top:1.5rem;">Judgment, kept advisory. The factory labels what it sees. Deterministic labels record facts. Judgment labels (JEV) call out risk, scope creep, intent drift, and thin tests. A judgment label is metadata, never authorization: it cannot close, merge, revert, or retry anything. Each label class earns the right to act only after a 14-day advisory soak at 90% agreement with human calls, and the judgment path ships off by default until it does.</p>
     <p style="margin-top:1.5rem;"><a href="https://github.com/mbgulden/prismatic-engine/tree/main/prismatic/review_factory" class="btn-ghost">See the review factory package</a></p>
+  </div>
+</section><section class="scroll-reveal">
+  <div class="container">
+    <div class="section-label">Receipts in practice</div>
+    <h2 class="section-title">The receipt checklist.</h2>
+    <p class="section-subtitle">A receipt is a checklist, not a claim. Before a run counts as done, the verdict comes from the done gate: which checks ran, what each returned, and the exit code the receipt records. Run receipts are Ed25519-signed over canonical JSON and verifiable offline against a public key, and a receipt cannot assert a verdict its own embedded checks contradict. Merge receipts carry repository, base/head/merge SHAs, named checks, and the derived verdict in the same signed envelope.</p>
+    <p style="margin-top:1.5rem;">The checklist is advisory until earned: a report-only trust ledger measures who passed, who needed repair, and who got rejected, and gates nothing today. Promotion to earned autonomy comes only after the metric proves itself, and that promotion is roadmap. Review the receipts on every completion and let the proof, not the prose, carry the claim.</p>
+    <p style="margin-top:1.5rem;"><a href="/evidence" class="btn-ghost" data-cta="receipt-checklist" onclick="gtag('event', 'cta_click', {'event_category': 'engagement', 'event_label': 'receipt_checklist'});">See the verification evidence</a></p>
   </div>
 </section><section class="scroll-reveal">
   <div class="container">
