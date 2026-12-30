@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-N55QJBGG0S"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-N55QJBGG0S');
+</script>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prismatic report before timeout explainer existing page — Prismatic Engine</title>
+<meta name="description" content="How Prismatic reports BLOCKED before timeout occurs: fail-closed evidence gates, signed receipts, and advisory-only policy until armed.">
+<link rel="canonical" href="https://prismaticengine.com/use-cases">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Prismatic Engine">
+<meta property="og:title" content="Prismatic report before timeout explainer existing page">
+<meta property="og:description" content="How Prismatic reports BLOCKED before timeout occurs: fail-closed evidence gates, signed receipts, and advisory-only policy until armed.">
+<meta property="og:url" content="https://prismaticengine.com/use-cases">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Prismatic report before timeout explainer existing page">
+<meta name="twitter:description" content="How Prismatic reports BLOCKED before timeout occurs: fail-closed evidence gates, signed receipts, and advisory-only policy until armed.">
+<meta name="theme-color" content="#080809">
+<script>document.documentElement.classList.add('js');</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;700&family=Geist:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="prismatic_logo_icon.png?v=2">
+<style>
+:root {
+  --bg-obsidian: #080809;
+  --bg-chassis: #121217;
+  --bg-charcoal: #0e0e12;
+  --border-steel: #222226;
+  --border-active: #3A3A42;
+  --text-primary: #F5F5F7;
+  --text-muted: #8E8E93;
+  --white-beam: #FFFFFF;
+  --color-agy: #ff4545;
+  --color-jules: #ff9f1c;
+  --color-bolt: #ffcc00;
+  --color-hermes: #00e676;
+  --color-codex: #00b0ff;
+  --color-research: #d500f9;
+  --font-sans: 'Geist', 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: 'Geist Mono', 'JetBrains Mono', monospace;
+  --gradient-spectrum: linear-gradient(90deg, #E74C3C 0%, #F39C12 20%, #F1C40F 40%, #2ECC71 60%, #3498DB 80%, #9B59B6 100%);
+  --glass-bg: rgba(18, 18, 20, 0.65);
+  --glass-border: rgba(255, 255, 255, 0.05);
+  --glass-shadow: rgba(0, 0, 0, 0.4);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--bg-obsidian);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+/* Grid background */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: 
+    linear-gradient(var(--border-steel) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border-steel) 1px, transparent 1px);
+  background-size: 40px 40px;
+  opacity: 0.12;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.container { max-width: 1200px; margin: 0 auto; padding: 0 2rem; position: relative; z-index: 1; }
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-obsidian);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-steel);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--border-active);
+}
+
+/* NAV */
+nav {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(10,10,11,0.85);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border-steel);
+  padding: 1rem 0;
+}
+nav .container { display: flex; align-items: center; justify-content: space-between; }
+.nav-logo { color: var(--text-primary); display: flex; align-items: center; gap: 0.75rem; text-decoration: none; }
+.nav-logo svg { width: 28px; height: 28px; }
+.nav-logo span { font-family: var(--font-mono); font-weight: 700; font-size: 0.95rem; color: var(--text-primary); letter-spacing: 0.05em; }
+.nav-links { display: flex; gap: 2rem; align-items: center; }
+.nav-links a { color: var(--text-muted); text-decoration: none; font-size: 0.875rem; transition: color 0.2s; }
+.nav-links a:hover { color: var(--text-primary); }
+.nav-cta {
+  background: transparent; border: 1px solid #6b6b73;
+  color: var(--text-primary); padding: 0.5rem 1.25rem; border-radius: 4px;
+  font-family: var(--font-sans); font-weight: 600; font-size: 0.875rem;
+  cursor: pointer; transition: all 0.3s ease; text-decoration: none;
+}
+.nav-links a.nav-cta { color: var(--text-primary); }
+.nav-cta:hover, .nav-links a.nav-cta:hover { color: var(--text-primary); border-color: var(--text-muted); box-shadow: 0 0 20px rgba(255,255,255,0.05); }
+
+/* HERO */
+.hero { padding: 6rem 0 4rem; text-align: center; position: relative; }
+.hero-label {
+  font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.2em;
+  text-transform: uppercase; color: var(--text-muted); margin-bottom: 2rem;
+}
+.hero h1 {
+  font-family: var(--font-sans); font-weight: 800; font-size: clamp(2.5rem, 6vw, 4rem);
+  line-height: 1.1; margin-bottom: 1.5rem;
+  background: linear-gradient(180deg, #FFFFFF 0%, #A0A0A8 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.hero p {
+  font-size: 1.15rem; color: var(--text-muted); max-width: 640px; margin: 0 auto 2.5rem;
+  line-height: 1.7;
+}
+.hero-actions { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; margin-bottom: 4rem; }
+
+/* BUTTONS */
+.btn {
+  display: inline-block; padding: 0.875rem 2rem; border-radius: 6px;
+  font-family: var(--font-sans); font-weight: 600; font-size: 1rem;
+  text-decoration: none; transition: all 0.3s ease; cursor: pointer;
+  border: none;
+}
+.btn-primary {
+  background: var(--gradient-spectrum); color: var(--bg-obsidian);
+  box-shadow: 0 4px 20px rgba(255,255,255,0.1);
+}
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 30px rgba(255,255,255,0.15);
+}
+.btn-secondary {
+  background: transparent; color: var(--text-primary);
+  border: 1px solid var(--border-active);
+}
+.btn-secondary:hover {
+  background: rgba(255,255,255,0.05);
+  border-color: var(--text-muted);
+}
+
+/* SECTIONS */
+section { padding: 5rem 0; position: relative; }
+.section-label {
+  font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.2em;
+  text-transform: uppercase; color: var(--text-muted); margin-bottom: 1rem;
+}
+.section-title {
+  font-family: var(--font-sans); font-weight: 700; font-size: clamp(2rem, 4vw, 3rem);
+  line-height: 1.2; margin-bottom: 1.5rem; color: var(--text-primary);
+}
+.section-subtitle {
+  font-size: 1.1rem; color: var(--text-muted); max-width: 700px; margin-bottom: 3rem;
+  line-height: 1.7;
+}
+
+/* RULE LIST */
+.rule-list {
+  list-style: none; margin: 2rem 0;
+}
+.rule-list li {
+  padding: 1.5rem; margin-bottom: 1rem;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: 8px;
+  backdrop-filter: blur(10px);
+}
+.rule-list li strong {
+  color: var(--text-primary); font-weight: 600;
+  display: block; margin-bottom: 0.5rem;
+}
+
+/* FOOTER */
+footer {
+  background: var(--bg-charcoal);
+  border-top: 1px solid var(--border-steel);
+  padding: 3rem 0 2rem;
+  margin-top: 4rem;
+}
+.footer-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 3rem; margin-bottom: 2rem;
+}
+.footer-section h4 {
+  font-family: var(--font-sans); font-weight: 600; font-size: 0.95rem;
+  color: var(--text-primary); margin-bottom: 1rem;
+}
+.footer-section ul {
+  list-style: none;
+}
+.footer-section ul li {
+  margin-bottom: 0.5rem;
+}
+.footer-section a {
+  color: var(--text-muted); text-decoration: none; font-size: 0.875rem;
+  transition: color 0.2s;
+}
+.footer-section a:hover {
+  color: var(--text-primary);
+}
+.footer-bottom {
+  border-top: 1px solid var(--border-steel);
+  padding-top: 2rem;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="container">
+    <a href="/" class="nav-logo">
+      <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="100" height="100" rx="20" fill="url(#gradient)"/>
+        <path d="M30 35 L50 25 L70 35 L70 65 L50 75 L30 65 Z" stroke="white" stroke-width="4" fill="none"/>
+        <defs>
+          <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" style="stop-color:#E74C3C;stop-opacity:1" />
+            <stop offset="100%" style="stop-color:#9B59B6;stop-opacity:1" />
+          </linearGradient>
+        </defs>
+      </svg>
+      <span>PRISMATIC ENGINE</span>
+    </a>
+    <div class="nav-links">
+      <a href="/how-it-works">How It Works</a>
+      <a href="/evidence">Evidence</a>
+      <a href="/use-cases">Use Cases</a>
+      <a href="/changelog">Notes</a>
+      <a href="https://github.com/mbgulden/prismatic-engine" class="nav-cta">GitHub</a>
+    </div>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="container">
+    <div class="hero-label">Advisory Only</div>
+    <h1>Prismatic report before timeout explainer existing page</h1>
+    <p>How Prismatic reports BLOCKED before timeout occurs: fail-closed evidence gates, signed receipts, and advisory-only policy until armed. No binding enforcement active.</p>
+  </div>
+</section>
+
+<section class="scroll-reveal">
+  <div class="container">
+    <div class="section-label">The Problem</div>
+    <h2 class="section-title">Silence gets read as success</h2>
+    <ul class="rule-list">
+      <li><strong>The failure mode.</strong> A model provider, CI service, or API fails halfway through a run. No checks complete. The run produced nothing verifiable.</li>
+      <li><strong>Without evidence gates.</strong> Silence gets read as success, or a retry loop burns budget with no record of why the work stopped. Downstream steps proceed on missing evidence.</li>
+      <li><strong>With Prismatic.</strong> The design rule is simple: an outage reports BLOCKED, never PASS. BLOCKED semantics are live in the core today, including a signed BLOCKED receipt.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="scroll-reveal">
+  <div class="container">
+    <div class="section-label">Evidence</div>
+    <h2 class="section-title">Fail-closed before timeout</h2>
+    <ul class="rule-list">
+      <li><strong>Receipt gate (Sep 28, 2026).</strong> complete_verification refuses fail-closed unless every recorded check exited 0. Fabricated or failing receipts stay VERIFYING, never advance to merge_ready. Tests: 4 new cases covering failing receipt, malformed exit codes, all-zero completion, and empty completion.</li>
+      <li><strong>BLOCKED derivation.</strong> Zero checks, a skipped required check, or advisory-only evidence all derive BLOCKED. CLEAN is the only passing verdict. Tampering with any signed field fails verification.</li>
+      <li><strong>Signed receipts.</strong> Ed25519-signed run and merge receipts over canonical JSON, verifiable offline against a public key. The operational key is not yet published; see Roadmap.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="scroll-reveal">
+  <div class="container">
+    <div class="section-label">Current State</div>
+    <h2 class="section-title">Advisory until armed</h2>
+    <ul class="rule-list">
+      <li><strong>Shipped.</strong> BLOCKED semantics live in the core. Receipt gate on all-zero exit codes live. Fail-closed precedence REJECT > BLOCKED > ESCALATE > REPAIR > CLEAN live.</li>
+      <li><strong>Advisory.</strong> Foreman adapter one reports advisory decisions from the decision gate and logs agreement per run; decisions bind nothing until an owner arms binding mode.</li>
+      <li><strong>Roadmap.</strong> Provider adapters that report the outage automatically, and harness adapters behind a JSON envelope, are roadmap. Binding mode for the foreman gate is gated on owner decision and adapter evidence.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="scroll-reveal">
+  <div class="container">
+    <div class="section-label">Verify</div>
+    <h2 class="section-title">Reproduce the BLOCKED path</h2>
+    <p class="section-subtitle">From a clone of the repository, with no dependencies beyond Python 3.10+:</p>
+    <div style="background: var(--bg-charcoal); border: 1px solid var(--border-steel); border-radius: 8px; padding: 1.5rem; margin: 2rem 0; font-family: var(--font-mono); font-size: 0.9rem; line-height: 1.6; overflow-x: auto;">
+      <code>PYTHONPATH=src python3 -m prismatic_engine demo --out-dir /tmp/prismatic-demo<br>
+      PYTHONPATH=src python3 -m prismatic_engine verify /tmp/prismatic-demo/run-receipt.json \<br>
+      &nbsp;&nbsp;--pubkey "$(cat /tmp/prismatic-demo/public-key.txt)"</code>
+    </div>
+    <p>Then tamper with any signed field in the receipt and verify again: verification fails with exit code 1. Verifying without <code>--pubkey</code> proves internal consistency only, and the CLI says so.</p>
+  </div>
+</section>
+
+<section class="scroll-reveal">
+  <div class="container">
+    <div class="section-label">Related</div>
+    <h2 class="section-title">Explore more</h2>
+    <div class="hero-actions" style="justify-content: flex-start; margin-top: 2rem;">
+      <a href="/use-cases" class="btn btn-primary">Use Cases</a>
+      <a href="/evidence" class="btn btn-secondary">Evidence</a>
+      <a href="/how-it-works" class="btn btn-secondary">How It Works</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-section">
+        <h4>Product</h4>
+        <ul>
+          <li><a href="/how-it-works">How It Works</a></li>
+          <li><a href="/evidence">Evidence</a></li>
+          <li><a href="/use-cases">Use Cases</a></li>
+        </ul>
+      </div>
+      <div class="footer-section">
+        <h4>Resources</h4>
+        <ul>
+          <li><a href="/changelog">Notes</a></li>
+          <li><a href="/compare">Compare</a></li>
+          <li><a href="/autonomy-tiers">Autonomy Tiers</a></li>
+        </ul>
+      </div>
+      <div class="footer-section">
+        <h4>Open Source</h4>
+        <ul>
+          <li><a href="https://github.com/mbgulden/prismatic-engine">GitHub</a></li>
+          <li><a href="https://github.com/mbgulden/prismatic-engine/blob/main/LICENSE">License (AGPL-3.0)</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>Prismatic Engine — Auditable control plane for AI agents. Verdicts derived from check evidence, not agent claims.</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+// Scroll reveal animation
+const observerOptions = {
+  threshold: 0.1,
+  rootMargin: '0px 0px -50px 0px'
+};
+
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.style.opacity = '1';
+      entry.target.style.transform = 'translateY(0)';
+    }
+  });
+}, observerOptions);
+
+document.querySelectorAll('.scroll-reveal').forEach(el => {
+  el.style.opacity = '0';
+  el.style.transform = 'translateY(20px)';
+  el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+  observer.observe(el);
+});
+
+// CTA tracking
+document.querySelectorAll('.btn').forEach(btn => {
+  btn.addEventListener('click', (e) => {
+    const action = e.target.textContent.trim();
+    gtag('event', 'cta_click', {
+      'event_category': 'engagement',
+      'event_label': action
+    });
+  });
+});
+</script>
+
+</body>
+</html>
