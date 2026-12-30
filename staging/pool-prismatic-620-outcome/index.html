@@ -268,6 +268,19 @@ footer {
   font-size: 0.875rem;
 }
 
+.cta-button {
+  display: inline-block;
+  background: var(--color-prism);
+  color: #080809;
+  font-weight: 700;
+  text-decoration: none;
+  padding: 0.75rem 1.25rem;
+  border-radius: var(--radius-sm);
+  transition: background 0.2s;
+}
+
+.cta-button:hover { background: #7fd4ff; }
+
 @media (max-width: 768px) {
   .nav-links {
     display: none;
@@ -305,7 +318,7 @@ footer {
   <section class="hero">
     <div class="container">
       <h1>Prismatic reviewer disagreement resolution guide existing page</h1>
-      <p class="hero-subtitle">When reviewers differ on what a draft says or whether it meets acceptance criteria, disagreements are resolved before the section is placed, not after. This guide shows the structured path: state the claim, check the source, agree the resolution, record the outcome, and re-review before ship.</p>
+      <p class="hero-subtitle">Prismatic reviewer disagreement resolution guide existing page: how reviewers disagree and how to resolve it before a section is placed. When reviewers differ on what a draft says or whether it meets acceptance criteria, disagreements are resolved before the section is placed, not after. This guide shows the structured path: state the claim, check the source, agree the resolution, record the outcome, and re-review before ship.</p>
     </div>
   </section>
 
@@ -365,12 +378,12 @@ footer {
       </div>
       
       <div class="role-card">
-        <h3>Prismatic publish-path ship leg (consumer)</h3>
-        <p>Places the approved copy on staging; never straight to production. The consumer is the gate that ships the resolved content after review.</p>
+        <h3>Review process</h3>
+        <p>Places the approved copy on staging; never straight to production. The process is the gate that ships the resolved content after review.</p>
       </div>
       
       <div class="role-card">
-        <h3>kpi-scoreboard-weekly</h3>
+        <h3>Weekly scoreboard</h3>
         <p>Scores after the scoring date; it does not arbitrate disputes. The scoreboard measures outcomes, not disagreement resolution.</p>
       </div>
     </div>
@@ -382,9 +395,9 @@ footer {
         <h2>Guardrails for the resolution path</h2>
         <ul class="guardrails-list">
           <li><strong>Staging-first.</strong> Content appears on staging before production. No section ships straight to production.</li>
-          <li><strong>No sends, no live-site changes, no customer PII</strong> in any file from this task.</li>
-          <li><strong>Muse final-draft review</strong> before any ship or send. The reviewer gate is advisory, not binding.</li>
-          <li><strong>If the source cannot resolve the disagreement</strong>, escalate to the consumer/owner rather than guessing. Silence is not agreement.</li>
+          <li><strong>No sends, no live-site changes, or customer personal data</strong> in any published file.</li>
+          <li><strong>Final-draft review</strong> before any ship or send. The review gate is advisory, not binding.</li>
+          <li><strong>If the source cannot resolve the disagreement</strong>, escalate to the owner rather than guessing. Silence is not agreement.</li>
         </ul>
       </div>
     </div>
@@ -392,11 +405,12 @@ footer {
 
   <section class="content-section">
     <div class="container">
-      <h2 class="section-title">Where this fits in the review factory</h2>
+      <h2 class="section-title">Where this fits in the review process</h2>
       <div class="section-body">
-        <p>This disagreement resolution path runs inside the Prismatic review factory — the deterministic verifier and receipt judge that check every evidence bundle before merge. Work arrives as kanban tasks carrying acceptance criteria; disagreements are raised during that review loop and resolved before the section is placed.</p>
-        <p>The factory labels what it sees. Deterministic labels record facts. Judgment labels (JEV) call out risk, scope creep, intent drift, and thin tests. A judgment label is metadata, never authorization: it *** close, merge, revert, or retry anything.</p>
-        <p>Read more about the review factory on the <a href="/how-it-works" style="color: var(--color-prism);">How it works</a> page, or see the <a href="/evidence" style="color: var(--color-prism);">Evidence</a> page for the verification contract and signed receipts.</p>
+        <p>This disagreement resolution path runs inside Prismatic Engine's review process — the deterministic checks and receipts that verify every evidence bundle before a section is merged. Work arrives as tasks carrying acceptance criteria; disagreements are raised during that review loop and resolved before the section is placed.</p>
+        <p>The review process labels what it sees. Deterministic labels record facts. Judgment labels call out risk, scope creep, intent drift, and thin tests. A judgment label is metadata, never authorization: it *** close, merge, revert, or retry anything.</p>
+        <p>Read more about the review process on the <a href="/how-it-works" style="color: var(--color-prism);">How it works</a> page, or see the <a href="/evidence" style="color: var(--color-prism);">Evidence</a> page for the verification contract and signed receipts.</p>
+        <a class="cta-button" href="/evidence" onclick="gtag('event','cta_click',{'event_category':'engagement','event_label':'reviewer_disagreement_guide_view_evidence'})">View Evidence</a>
       </div>
     </div>
   </section>
