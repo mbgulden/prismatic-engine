@@ -762,7 +762,7 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
 <section class="page-hero">
   <div class="container">
     <div class="hero-label">How it works</div>
-    <h1>Don&rsquo;t trust. Verify.</h1>
+    <h1>Prismatic merge path wiring existing page</h1>
     <p>Prismatic treats everything an agent produces as a proposal. Only verified evidence counts as completion.</p>
   </div>
 </section><section class="scroll-reveal">
@@ -818,6 +818,16 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
     <p class="section-subtitle">The site never paraphrases the contract &mdash; the canonical documents are public:</p>
     <p style="margin-top:1.5rem;"><a href="https://github.com/mbgulden/prismatic-engine/tree/main/docs" class="btn-ghost">Read the docs on GitHub</a></p>
   </div>
+</section>
+
+</section><section class="scroll-reveal">
+  <div class="container">
+    <div class="section-label">Merge path wiring</div>
+    <h2 class="section-title">The merge path is a governed route from verified candidate to merged change.</h2>
+    <p class="section-subtitle">Its wiring is defined by the merge candidate manifest &mdash; a pure, machine-readable artifact used between deterministic verification and the merge judge.</p>
+    <p style="margin-top:1.5rem;">The manifest is deliberately <strong>not</strong> another merge ledger or authority. It does not instantiate merge stores, submit attestations, acquire locks, call GitHub, or merge anything unless explicitly invoked. The promotion path is: CANDIDATE &rarr; REVIEW_REQUIRED &rarr; CLEAN &rarr; CI_GREEN &rarr; MERGE_ELIGIBLE &rarr; MERGED &rarr; RELEASE_VERIFIED. Every transition returns a new frozen value.</p>
+    <p style="margin-top:1.5rem;">At <code>MERGE_ELIGIBLE</code>, the manifest returns the exact values expected by the existing merge factory methods: issue ID, repository, target, base SHA, candidate SHA, manifest digest, and evidence digest. The existing factory remains authoritative for reviewer authorization, decision history, lock ownership, and concurrency.</p>
+    <p style="margin-top:1.5rem;"><a href="https://github.com/mbgulden/prismatic-engine/blob/main/docs/merge-candidate-manifest.md" class="btn-ghost">Read the merge candidate manifest spec</a></p>
 </section>
 </main>
 <footer>
