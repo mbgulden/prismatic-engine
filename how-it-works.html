@@ -12,18 +12,18 @@
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Prismatic ready queue depth guide existing page &mdash; Prismatic Engine</title>
-<meta name="description" content="Prismatic ready queue depth guide existing page: how the review factory tracks queue depth, lease expiry, and worker availability across Tier 0–3 paths.">
+<title>Prismatic merge gate checklist guide existing page &mdash; Prismatic Engine</title>
+<meta name="description" content="Prismatic merge gate checklist guide existing page: the checklist a change passes before merge, the standing policy that authorizes it, and the risk tiers that bound auto-merge.">
 <link rel="canonical" href="https://prismaticengine.com/how-it-works">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Prismatic Engine">
-<meta property="og:title" content="Prismatic ready queue depth guide existing page — Prismatic Engine">
-<meta property="og:description" content="Prismatic ready queue depth guide existing page: how the review factory tracks queue depth, lease expiry, and worker availability across Tier 0–3 paths.">
-<meta property="og:description" content="How Prismatic Engine verifies agent work: the Guide-Produce-Verify-Solve loop, the verification contract, and signed run and merge receipts.">
+<meta property="og:title" content="Prismatic merge gate checklist guide existing page — Prismatic Engine">
+<meta property="og:description" content="Prismatic merge gate checklist guide existing page: the checklist a change passes before merge, the standing policy that authorizes it, and the risk tiers that bound auto-merge.">
+<meta property="og:description" content="Prismatic merge gate checklist guide existing page: the checklist a change passes before merge, the standing policy that authorizes it, and the risk tiers that bound auto-merge.">
 <meta property="og:url" content="https://prismaticengine.com/how-it-works">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="Prismatic ready queue depth guide existing page — Prismatic Engine">
-<meta name="twitter:description" content="Prismatic ready queue depth guide existing page: how the review factory tracks queue depth, lease expiry, and worker availability across Tier 0–3 paths.">
+<meta name="twitter:title" content="Prismatic merge gate checklist guide existing page — Prismatic Engine">
+<meta name="twitter:description" content="Prismatic merge gate checklist guide existing page: the checklist a change passes before merge, the standing policy that authorizes it, and the risk tiers that bound auto-merge.">
 <meta name="theme-color" content="#080809">
 <script>document.documentElement.classList.add('js');</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -763,7 +763,7 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
 <section class="page-hero">
   <div class="container">
     <div class="hero-label">How it works</div>
-    <h1>Prismatic ready queue depth guide existing page</h1>
+    <h1>Prismatic merge gate checklist guide existing page</h1>
     <p>Prismatic treats everything an agent produces as a proposal. Only verified evidence counts as completion.</p>
   </div>
 </section><section class="scroll-reveal">
@@ -826,6 +826,20 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
     <p class="section-subtitle">The review factory dashboard tracks queue depth and oldest age by state and tier, the current worker if leased, and lease expiry. When the reviewer pool is exhausted, the dashboard surfaces a "reviewer availability" finding &mdash; never silent retry. Tier 0 work auto re-queues after a 2-minute lease expiry; Tier 1 after 15 minutes; Tier 2 after 30 minutes (with a witness slot offered to an alternate reviewer). Tier 3 does not enter the reviewer queue &mdash; it is human-authorization-only.</p>
     <p style="margin-top:1.5rem;">This guide describes only shipped capabilities. The queue and state machine (RF-1) are implemented in <code>prismatic/review_factory</code>. Binding gating, public dashboards, and automated rollback remain roadmap items; they are documented but not yet enforced. No claim on this page is binding.</p>
     <p style="margin-top:1.5rem;"><a href="https://github.com/mbgulden/prismatic-engine/tree/main/prismatic/review_factory" class="btn-ghost">See the review factory package</a></p>
+  </div>
+</section>
+<section class="scroll-reveal">
+  <div class="container">
+    <div class="section-label">Merge gate</div>
+    <h2 class="section-title">The merge gate checklist.</h2>
+    <p class="section-subtitle">A change reaches merge only after passing a checklist, and nothing is authorized from an agent&rsquo;s own claim. The standing policy, in the repo&rsquo;s own words: <em>&ldquo;merge authorization for a change class is standing policy, not a per-change approval&rdquo;</em> (Tier&nbsp;0/1), while <em>&ldquo;Tier&nbsp;2/3 changes always require a human decision&rdquo;</em> &mdash; the merge gate is the checklist that decides which path applies.</p>
+    <p style="margin-top:1.5rem;">The checklist a merge candidate passes (docs/okf-review-factory-v1.md, &sect;16.12):</p>
+    <p class="flow-line" style="max-width:720px;">Did I miss anything? &rarr; <strong>tests pass</strong> &rarr; <strong>code reviewed</strong> &rarr; <strong>security checked</strong> &rarr; <strong>performance checked</strong> &rarr; <strong>docs updated</strong> &rarr; <strong>changelog updated</strong> &rarr; <strong>no debug code</strong> &rarr; <strong>no secrets</strong> &rarr; <strong>backward compatible</strong> &rarr; <strong>feature-flagged</strong> &rarr; <strong>rollback plan ready</strong></p>
+    <p style="margin-top:1.5rem;">The merge executor (RF-4) validates every required check against a durable provider-neutral receipt &mdash; a green status alone is not enough. A check must resolve SUCCESS against the exact candidate commit, carry a provider receipt identifier and digest, and match the stored receipt digest; any mismatch refuses the merge. Change classes are derived fail-closed from the changed paths: only docs-only, dependency-bump, and chore changes map to auto-merge classes; anything touching auth, security, secrets, credentials, tokens, or production paths returns <code>sensitive</code> and can never auto-merge.</p>
+    <p style="margin-top:1.5rem;">The standing policy that authorizes each tier (docs/okf-review-factory-v1.md, &sect;0.1 and &sect;3):</p>
+    <p class="flow-line" style="max-width:720px;">Tier&nbsp;0 (trivial, reversible) &rarr; auto merge &rarr; post-merge verification &rarr; alert. &nbsp;&nbsp;Tier&nbsp;1 (standard, single path) &rarr; auto merge + verifier &rarr; post-merge verified. &nbsp;&nbsp;Tier&nbsp;2 (risky, multi-path) &rarr; human review &rarr; merge only on approval. &nbsp;&nbsp;Tier&nbsp;3 (critical, irreversible) &rarr; two humans &rarr; staged deploy.</p>
+    <p style="margin-top:1.5rem;">Merge receipts are signed on every merge, and a merge cannot finish without receipt evidence: if the signed receipt cannot be emitted, the merge rolls back. This guide describes only shipped capabilities. Binding gating, public dashboards, and automated rollback remain roadmap items; they are documented but not yet enforced. No claim on this page is binding.</p>
+    <p style="margin-top:1.5rem;"><a href="https://github.com/mbgulden/prismatic-engine/blob/main/docs/okf-review-factory-v1.md" class="btn-ghost">Read the review factory spec</a></p>
   </div>
 </section>
 </main>
