@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-N55QJBGG0S"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-N55QJBGG0S');
+</script>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prismatic gate failure triage guide existing page &mdash; Prismatic Engine</title>
+<meta name="description" content="Structured triage path for diagnosing gate failures: classify the failure class, apply the corrective change, and requeue with evidence.">
+<link rel="canonical" href="https://prismaticengine.com/use-cases">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Prismatic Engine">
+<meta property="og:title" content="Prismatic gate failure triage guide existing page — Prismatic Engine">
+<meta property="og:description" content="Structured triage path for diagnosing gate failures: classify the failure class, apply the corrective change, and requeue with evidence.">
+<meta property="og:url" content="https://prismaticengine.com/use-cases">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Prismatic gate failure triage guide existing page — Prismatic Engine">
+<meta name="twitter:description" content="Structured triage path for diagnosing gate failures: classify the failure class, apply the corrective change, and requeue with evidence.">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"Organization","name":"Prismatic Engine","url":"https://prismaticengine.com/","logo":"https://prismaticengine.com/prismatic_logo.svg"},
+{"@type":"SoftwareApplication","name":"Prismatic Engine","url":"https://prismaticengine.com/use-cases","applicationCategory":"DeveloperApplication","operatingSystem":"Python 3.10+","description":"Auditable control plane for AI agents: verdicts derived from check evidence, Ed25519-signed run and merge receipts verifiable offline.","license":"https://www.gnu.org/licenses/agpl-3.0.html","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}
+</script>
+<meta name="theme-color" content="#080809">
+<script>document.documentElement.classList.add('js');</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;700&family=Geist:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="prismatic_logo_icon.png?v=2">
+<style>
+:root {
+  --bg-obsidian: #080809;
+  --bg-chassis: #121217;
+  --bg-charcoal: #0e0e12;
+  --border-steel: #222226;
+  --border-active: #3A3A42;
+  --text-primary: #F5F5F7;
+  --text-muted: #8E8E93;
+  --white-beam: #FFFFFF;
+  --color-agy: #ff4545;
+  --color-jules: #ff9f1c;
+  --color-bolt: #ffcc00;
+  --color-hermes: #00e676;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: 'Geist', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--bg-obsidian);
+  color: var(--text-primary);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+.container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+header {
+  background: var(--bg-chassis);
+  border-bottom: 1px solid var(--border-steel);
+  padding: 16px 0;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+nav { display: flex; justify-content: space-between; align-items: center; }
+.nav-brand { font-weight: 800; font-size: 20px; color: var(--text-primary); text-decoration: none; }
+.nav-links { display: flex; gap: 24px; }
+.nav-links a { color: var(--text-muted); text-decoration: none; font-size: 14px; transition: color 0.2s; }
+.nav-links a:hover { color: var(--text-primary); }
+.hero {
+  padding: 80px 0 60px;
+  text-align: center;
+  border-bottom: 1px solid var(--border-steel);
+}
+h1 {
+  font-size: 48px;
+  font-weight: 800;
+  margin-bottom: 16px;
+  background: linear-gradient(135deg, var(--text-primary), var(--text-muted));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.hero-subtitle {
+  font-size: 20px;
+  color: var(--text-muted);
+  max-width: 800px;
+  margin: 0 auto;
+}
+.content-section {
+  padding: 60px 0;
+  border-bottom: 1px solid var(--border-steel);
+}
+.section-title {
+  font-size: 32px;
+  font-weight: 700;
+  margin-bottom: 24px;
+  color: var(--text-primary);
+}
+.section-body {
+  font-size: 16px;
+  line-height: 1.8;
+  color: var(--text-muted);
+}
+.section-body strong { color: var(--text-primary); }
+.failure-class {
+  background: var(--bg-charcoal);
+  border: 1px solid var(--border-steel);
+  border-radius: 8px;
+  padding: 20px;
+  margin: 16px 0;
+}
+.failure-class h3 {
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 8px;
+  color: var(--color-jules);
+}
+.correction-list {
+  list-style: none;
+  margin: 16px 0;
+}
+.correction-list li {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border-steel);
+}
+.correction-list li:last-child { border-bottom: none; }
+.cta-section {
+  padding: 80px 0;
+  text-align: center;
+  background: var(--bg-chassis);
+}
+.cta-button {
+  display: inline-block;
+  padding: 16px 32px;
+  background: var(--color-hermes);
+  color: var(--bg-obsidian);
+  text-decoration: none;
+  font-weight: 600;
+  border-radius: 6px;
+  transition: transform 0.2s;
+}
+.cta-button:hover { transform: translateY(-2px); }
+footer {
+  background: var(--bg-obsidian);
+  border-top: 1px solid var(--border-steel);
+  padding: 40px 0;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+@media (max-width: 768px) {
+  h1 { font-size: 32px; }
+  .nav-links { display: none; }
+  .hero { padding: 60px 0 40px; }
+  .content-section { padding: 40px 0; }
+}
+</style>
+</head>
+<body>
+<header>
+  <nav class="container">
+    <a href="/" class="nav-brand">Prismatic Engine</a>
+    <div class="nav-links">
+      <a href="/">Home</a>
+      <a href="/how-it-works">How it works</a>
+      <a href="/evidence">Evidence</a>
+      <a href="/use-cases">Use cases</a>
+      <a href="/changelog">Changelog</a>
+    </div>
+  </nav>
+</header>
+
+<main id="main-content">
+  <section class="hero">
+    <div class="container">
+      <h1>Prismatic gate failure triage guide existing page</h1>
+      <p class="hero-subtitle">When a Prismatic task fails its gate — verifier exits non-zero, acceptance criteria unmet, or the deliverable doesn't match the spec — you need a triage path that tells you why it failed and what to do next.</p>
+    </div>
+  </section>
+
+  <section class="content-section">
+    <div class="container">
+      <h2 class="section-title">Gate failure triage answers four questions</h2>
+      <div class="section-body">
+        <p><strong>What failed?</strong> — Which acceptance criteria were unmet? Which verifier check exited non-zero? Was the deliverable file written at all, or did the worker hold findings in-session until the cap reaped it?</p>
+        <p style="margin-top: 16px;"><strong>What was the evidence?</strong> — Quote the verifier output. Read the worker's comments. Check the deliverable file state. The evidence tells you whether the worker did the work but didn't write it down, or whether the work was arithmetically impossible given the budget, or whether the task bundled too much scope.</p>
+        <p style="margin-top: 16px;"><strong>What class is this failure?</strong> — Match the evidence to one of the failure classes below.</p>
+        <p style="margin-top: 16px;"><strong>What's the corrective change?</strong> — Based on the class, apply the fix and requeue with the corrective change as a constraint.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="content-section">
+    <div class="container">
+      <h2 class="section-title">The failure classes</h2>
+      <div class="failure-class">
+        <h3>F1 Held-in-session</h3>
+        <p>Findings never written to the deliverable during the run. Corrective change: Enforce mid-run persistence (write findings to the deliverable file every 25% of budget, not at the end).</p>
+      </div>
+      <div class="failure-class">
+        <h3>F2 Impossible arithmetic</h3>
+        <p>Acceptance unreachable given measured turn latency vs the stated budget. Corrective change: Size proof budgets from measured turn latency (p95 turn × turns needed × 2), never from wall-clock hope.</p>
+      </div>
+      <div class="failure-class">
+        <h3>F3 Monolith scope</h3>
+        <p>Research + build + test + report in one task. Corrective change: Split by evidence artifact — one deliverable per task, ~45 min of focused work; chain with successors instead of stretching one task.</p>
+      </div>
+      <div class="failure-class">
+        <h3>F4 Wrong premise</h3>
+        <p>The task asserts something the evidence contradicts; needs a reframe, not a retry. Corrective change: Before authoring a diagnosis task, state the observed counter-examples in the body; if the premise is shaky, task the reframe first.</p>
+      </div>
+      <div class="failure-class">
+        <h3>F5 Open-ended sweep</h3>
+        <p>Unbounded search space against a finite context window. Corrective change: Investigations get a named hypothesis, a bounded window/dataset, and explicit rule-outs.</p>
+      </div>
+      <div class="failure-class">
+        <h3>F6 Infra death</h3>
+        <p>OOM, session-scope kill, dispatcher failure (not a shape failure). Corrective change: Record infra deaths but never count them as prompt/shape failures; recover the session state and retry.</p>
+      </div>
+      <div class="failure-class">
+        <h3>F7 Process trap</h3>
+        <p>Dispatch/parent-link mechanics. Corrective change: Check dispatch mechanics — parent links, claim locks, heartbeat freshness.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="content-section">
+    <div class="container">
+      <h2 class="section-title">The triage sequence</h2>
+      <div class="section-body">
+        <p>When a gate fails, do this before requeuing:</p>
+        <ol style="margin-top: 16px; padding-left: 24px;">
+          <li><strong>Read the evidence</strong> — verifier output, worker comments, deliverable file state</li>
+          <li><strong>Classify the failure</strong> — match the evidence to one of the failure classes (F1–F7)</li>
+          <li><strong>Identify the corrective change</strong> — apply the fix for that class</li>
+          <li><strong>Re-scope if needed</strong> — if the task was F3 (monolith), split it; if F4 (wrong premise), reframe it first</li>
+          <li><strong>Requeue with the fix applied</strong> — the successor task body carries the corrective change as a constraint</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-section">
+    <div class="container">
+      <h2 class="section-title">See the evidence</h2>
+      <p style="margin-bottom: 24px; color: var(--text-muted);">Every claim classified LIVE, ADVISORY, or ROADMAP, with reproduction commands.</p>
+      <a href="/evidence" class="cta-button">View Evidence</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="container">
+    <p>&copy; 2026 Prismatic Engine. Proof layer for agent fleets.</p>
+  </div>
+</footer>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const revealElements = document.querySelectorAll('.scroll-reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('revealed');
+      }
+    });
+  }, { threshold: 0.1 });
+  revealElements.forEach(el => observer.observe(el));
+});
+</script>
+</body>
+</html>
