@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prismatic orchestration planning existing page</title>
+<meta name="description" content="Planning questions to answer before you orchestrate work with Prismatic. Scope boundaries, verdict accountability, receipt contents, and the advisory-versus-binding distinction.">
+<style>
+  :root { --ink: #1a1d21; --muted: #5b6270; --line: #e3e6ea; --bg: #ffffff; --accent: #1f6feb; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 56px 24px 96px; }
+  .brand { font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 40px; }
+  h1 { font-size: 34px; line-height: 1.2; margin: 0 0 20px; letter-spacing: -.01em; }
+  h2 { font-size: 23px; margin: 44px 0 14px; }
+  p { margin: 0 0 18px; }
+  ul { margin: 0 0 18px; padding-left: 22px; }
+  li { margin: 0 0 6px; }
+  details { border-top: 1px solid var(--line); padding: 18px 0; }
+  details:first-of-type { border-top: 0; }
+  summary { cursor: pointer; font-weight: 600; }
+  details p { margin: 12px 0 0; }
+  footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+  .cta-button { display: inline-block; padding: 12px 24px; background: var(--accent); color: white; text-decoration: none; border-radius: 6px; font-weight: 600; margin: 18px 0; }
+  .cta-button:hover { background: #1557b0; }
+</style>
+<!-- Google Analytics (GA4) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-N55QJBGG0S"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-N55QJBGG0S');
+</script>
+</head>
+<body>
+<main>
+  <p class="brand">Prismatic</p>
+
+  <h1>Prismatic orchestration planning existing page</h1>
+
+  <p>Prismatic is a multi-agent orchestration engine. It coordinates multiple agents on a body of work, issues advisory verdicts, and records receipts so you have a traceable record of what was decided and done. Prismatic is currently in early access.</p>
+
+  <h2>What Prismatic does today</h2>
+
+  <p>Prismatic orchestrates work across multiple agents. Each verdict it issues is advisory. Every advisory verdict comes with a receipt that records the decision and its context.</p>
+
+  <h2>Questions to ask before you orchestrate</h2>
+
+  <p>These are planning questions we propose you discuss with your team before pointing Prismatic at a body of work.</p>
+
+  <p><strong>What is the actual scope of the work?</strong> Orchestration is only as good as the boundary you set. Decide what is in scope before you start, and write the boundary down.</p>
+
+  <p><strong>Who is accountable for each verdict?</strong> Prismatic issues advisory verdicts. A person reads them and decides. Confirm a named owner exists for every decision class before you turn orchestration on.</p>
+
+  <p><strong>What does a receipt need to contain for your team?</strong> Receipts record what happened. Decide the minimum a receipt must capture so it is useful six months later, when someone reads it to understand a decision.</p>
+
+  <p><strong>What happens when an advisory verdict is contested?</strong> Agree in advance on how a team escalates or overrides a verdict. Orchestration surfaces decisions; it does not make them for you.</p>
+
+  <p><strong>How will your team read the receipts?</strong> A receipt is only as useful as the reading habit behind it. Decide who reviews receipts, how often, and what action a receipt triggers.</p>
+
+  <p><strong>Where do you draw the line on binding enforcement?</strong> Binding enforcement is not live in Prismatic. Treat arming as a separate decision with a named owner and an explicit removal date. Do not assume anything is armed or binding.</p>
+
+  <h2>Planned versus live</h2>
+
+  <p>The features described above are live or advisory today. Binding enforcement is planned and not live. Any future capability we describe is a roadmap idea, not a current feature.</p>
+
+  <h2>How to start</h2>
+
+  <p>Start with a small, well-bounded piece of work. Turn on orchestration, review the advisory verdicts and receipts the first run produces, and adjust the scope boundary before you expand. Keep the planning questions above in front of you during that first run.</p>
+
+  <p>Write down your answers to the questions before you scale. The answers are the plan. Orchestration executes the plan; it does not replace it.</p>
+
+  <p>Prismatic gives you orchestration, advisory verdicts, and receipts. The decisions remain yours.</p>
+
+  <p><a href="/" class="cta-button" onclick="gtag('event', 'cta_click', {'event_category': 'engagement', 'event_label': 'orchestration-planning-early-access'});">Learn about early access</a></p>
+
+  <footer>Prismatic orchestration planning staging page.</footer>
+</main>
+</body>
+</html>
