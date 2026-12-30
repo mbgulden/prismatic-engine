@@ -12,18 +12,18 @@
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Prismatic merge gate checklist guide existing page &mdash; Prismatic Engine</title>
-<meta name="description" content="Prismatic merge gate checklist guide existing page: the checklist a change passes before merge, the standing policy that authorizes it, and the risk tiers that bound auto-merge.">
+<title>Prismatic merge gate checklist walkthrough existing page &mdash; Prismatic Engine</title>
+<meta name="description" content="Prismatic merge gate checklist walkthrough existing page: the walkthrough a change passes before merge, the standing policy that authorizes it, and the risk tiers that bound auto-merge.">
 <link rel="canonical" href="https://prismaticengine.com/how-it-works">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Prismatic Engine">
-<meta property="og:title" content="Prismatic merge gate checklist guide existing page — Prismatic Engine">
-<meta property="og:description" content="Prismatic merge gate checklist guide existing page: the checklist a change passes before merge, the standing policy that authorizes it, and the risk tiers that bound auto-merge.">
-<meta property="og:description" content="Prismatic merge gate checklist guide existing page: the checklist a change passes before merge, the standing policy that authorizes it, and the risk tiers that bound auto-merge.">
+<meta property="og:title" content="Prismatic merge gate checklist walkthrough existing page — Prismatic Engine">
+<meta property="og:description" content="Prismatic merge gate checklist walkthrough existing page: the walkthrough a change passes before merge, the standing policy that authorizes it, and the risk tiers that bound auto-merge.">
+<meta property="og:description" content="Prismatic merge gate checklist walkthrough existing page: the walkthrough a change passes before merge, the standing policy that authorizes it, and the risk tiers that bound auto-merge.">
 <meta property="og:url" content="https://prismaticengine.com/how-it-works">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="Prismatic merge gate checklist guide existing page — Prismatic Engine">
-<meta name="twitter:description" content="Prismatic merge gate checklist guide existing page: the checklist a change passes before merge, the standing policy that authorizes it, and the risk tiers that bound auto-merge.">
+<meta name="twitter:title" content="Prismatic merge gate checklist walkthrough existing page — Prismatic Engine">
+<meta name="twitter:description" content="Prismatic merge gate checklist walkthrough existing page: the walkthrough a change passes before merge, the standing policy that authorizes it, and the risk tiers that bound auto-merge.">
 <meta name="theme-color" content="#080809">
 <script>document.documentElement.classList.add('js');</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -763,7 +763,7 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
 <section class="page-hero">
   <div class="container">
     <div class="hero-label">How it works</div>
-    <h1>Prismatic merge gate checklist guide existing page</h1>
+    <h1>Prismatic merge gate checklist walkthrough existing page</h1>
     <p>Prismatic treats everything an agent produces as a proposal. Only verified evidence counts as completion.</p>
   </div>
 </section><section class="scroll-reveal">
@@ -831,15 +831,39 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
 <section class="scroll-reveal">
   <div class="container">
     <div class="section-label">Merge gate</div>
-    <h2 class="section-title">The merge gate checklist.</h2>
-    <p class="section-subtitle">A change reaches merge only after passing a checklist, and nothing is authorized from an agent&rsquo;s own claim. The standing policy, in the repo&rsquo;s own words: <em>&ldquo;merge authorization for a change class is standing policy, not a per-change approval&rdquo;</em> (Tier&nbsp;0/1), while <em>&ldquo;Tier&nbsp;2/3 changes always require a human decision&rdquo;</em> &mdash; the merge gate is the checklist that decides which path applies.</p>
-    <p style="margin-top:1.5rem;">The checklist a merge candidate passes (docs/okf-review-factory-v1.md, &sect;16.12):</p>
-    <p class="flow-line" style="max-width:720px;">Did I miss anything? &rarr; <strong>tests pass</strong> &rarr; <strong>code reviewed</strong> &rarr; <strong>security checked</strong> &rarr; <strong>performance checked</strong> &rarr; <strong>docs updated</strong> &rarr; <strong>changelog updated</strong> &rarr; <strong>no debug code</strong> &rarr; <strong>no secrets</strong> &rarr; <strong>backward compatible</strong> &rarr; <strong>feature-flagged</strong> &rarr; <strong>rollback plan ready</strong></p>
-    <p style="margin-top:1.5rem;">The merge executor (RF-4) validates every required check against a durable provider-neutral receipt &mdash; a green status alone is not enough. A check must resolve SUCCESS against the exact candidate commit, carry a provider receipt identifier and digest, and match the stored receipt digest; any mismatch refuses the merge. Change classes are derived fail-closed from the changed paths: only docs-only, dependency-bump, and chore changes map to auto-merge classes; anything touching auth, security, secrets, credentials, tokens, or production paths returns <code>sensitive</code> and can never auto-merge.</p>
-    <p style="margin-top:1.5rem;">The standing policy that authorizes each tier (docs/okf-review-factory-v1.md, &sect;0.1 and &sect;3):</p>
-    <p class="flow-line" style="max-width:720px;">Tier&nbsp;0 (trivial, reversible) &rarr; auto merge &rarr; post-merge verification &rarr; alert. &nbsp;&nbsp;Tier&nbsp;1 (standard, single path) &rarr; auto merge + verifier &rarr; post-merge verified. &nbsp;&nbsp;Tier&nbsp;2 (risky, multi-path) &rarr; human review &rarr; merge only on approval. &nbsp;&nbsp;Tier&nbsp;3 (critical, irreversible) &rarr; two humans &rarr; staged deploy.</p>
+    <h2 class="section-title">The merge gate walkthrough.</h2>
+    <p class="section-subtitle">A change reaches merge only after passing a checklist, and nothing is authorized from an agent&rsquo;s own claim. The standing policy, in the repo&rsquo;s own words: <em>&ldquo;merge authorization for a change class is standing policy, not a per-change approval&rdquo;</em> for Tier&nbsp;0/1, while <em>&ldquo;Tier&nbsp;2/3 changes always require a human decision&rdquo;</em> &mdash; the walkthrough below is the path from a finished change to a merge.</p>
+    <p style="margin-top:1.5rem;">Follow one change through the review factory (docs/okf-review-factory-v1.md, &sect;2 target flow):</p>
+    <ol class="rule-list" style="max-width:780px;">
+      <li><strong>Intake.</strong> The producer&rsquo;s result packet becomes a completed-work row and passes deterministic validation before anything else runs.</li>
+      <li><strong>Classification.</strong> A versioned policy file maps the changed paths to a risk tier &mdash; Tier&nbsp;0 docs, fixtures and generated metadata; Tier&nbsp;1 ordinary source; Tier&nbsp;2 sensitive surfaces; Tier&nbsp;3 production authority &mdash; and resolves the test plan. An unmatched high-risk pattern escalates fail-closed to Tier&nbsp;2.</li>
+      <li><strong>Verification.</strong> An immutable verification job runs the deterministic checks in parallel and binds every result to the exact commit and tree.</li>
+      <li><strong>Review.</strong> The change enters the reviewer queue and leases exactly one reviewer; Tier&nbsp;2+ paths add an independent witness.</li>
+      <li><strong>Merge-ready.</strong> A change leaves the review queue only when its checks and receipts resolve, and enters the merge-ready queue with a witness where the tier requires one.</li>
+      <li><strong>Authorization.</strong> The policy-authorized merge executor applies the standing policy: no human click for Tier&nbsp;0/1, and a human decision for Tier&nbsp;2/3.</li>
+      <li><strong>Merge.</strong> The executor performs a one-shot merge with an idempotency key and verifies the exact merge tree.</li>
+      <li><strong>Receipt.</strong> A signed merge receipt is emitted for every merge. A merge without receipt evidence is not a successful merge and rolls back.</li>
+      <li><strong>Deployment.</strong> Deployment is a separate authorization and is not part of the merge gate; production deployments stay manual.</li>
+    </ol>
+    <p style="margin-top:1.5rem;">The checklist a change must satisfy before it is called done (docs/okf-review-factory-v1.md, &sect;16.12):</p>
+    <ul class="rule-list">
+      <li>All canonical record schemas match the spec (&sect;5).</li>
+      <li>No new database was created &mdash; the existing completed-work store is reused.</li>
+      <li>No code in the existing PR reviewer was replaced &mdash; it wraps it.</li>
+      <li>No web UI was added for approval &mdash; approval stays a command.</li>
+      <li>No human click is required for Tier&nbsp;0/1 merge authorization.</li>
+      <li>All adversarial fixtures pass (tests/test_adversarial_fixtures.py).</li>
+      <li>The slice&rsquo;s 20-fixture acceptance test passes.</li>
+      <li>The matching marker command from the spec&rsquo;s section 16.10 succeeds.</li>
+      <li>No push, PR, merge, deploy, or tracker mutation happened without separate authority.</li>
+      <li>Counter discipline is maintained: bounded moves stay silent.</li>
+      <li>No lane crossing: work stays in its assigned lane.</li>
+    </ul>
+    <p style="margin-top:1.5rem;">The merge executor validates every required check against a durable provider-neutral receipt &mdash; a green status alone is not enough. A check must resolve SUCCESS against the exact candidate commit, carry a provider receipt identifier and digest, and match the stored receipt digest; any mismatch refuses the merge. Change classes are derived fail-closed from the changed paths: only docs-only, dependency-bump, and chore changes map to auto-merge classes; anything touching auth, security, secrets, credentials, tokens, or production paths returns <code>sensitive</code> and can never auto-merge.</p>
+    <p style="margin-top:1.5rem;">The standing policy that authorizes each tier (docs/okf-review-factory-v1.md, &sect;4):</p>
+    <p class="flow-line" style="max-width:720px;">Tier&nbsp;0 deterministic only (docs, fixtures, generated metadata, allowlisted non-runtime) &rarr; exact-head binding, diff check, lint/tests, receipt validation &rarr; review sampled or policy-triggered. &nbsp;&nbsp;Tier&nbsp;1 ordinary source &rarr; deterministic gate + one independent reviewer. &nbsp;&nbsp;Tier&nbsp;2 sensitive (auth, filesystem boundaries, git mutation, process launch, queue state, SQLite schema/migration, packaging, dashboard truth adapters) &rarr; deterministic gate + two independent reviewers or one specialist. &nbsp;&nbsp;Tier&nbsp;3 production authority (deployment, systemd, credentials, destructive migration, merge policy, writer-cap changes, control-plane authority) &rarr; stops at an explicit authorization point; no automatic deploy.</p>
     <p style="margin-top:1.5rem;">Merge receipts are signed on every merge, and a merge cannot finish without receipt evidence: if the signed receipt cannot be emitted, the merge rolls back. This guide describes only shipped capabilities. Binding gating, public dashboards, and automated rollback remain roadmap items; they are documented but not yet enforced. No claim on this page is binding.</p>
-    <p style="margin-top:1.5rem;"><a href="https://github.com/mbgulden/prismatic-engine/blob/main/docs/okf-review-factory-v1.md" class="btn-ghost">Read the review factory spec</a></p>
+    <p style="margin-top:1.5rem;"><a href="/evidence" class="btn-ghost">See the evidence and receipts page</a> &nbsp; <a href="/autonomy-tiers" class="btn-ghost">Read the autonomy tiers</a> &nbsp; <a href="https://github.com/mbgulden/prismatic-engine/blob/main/docs/okf-review-factory-v1.md" class="btn-ghost">Read the review factory spec</a></p>
   </div>
 </section>
 </main>
