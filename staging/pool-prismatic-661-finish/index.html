@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-N55QJBGG0S"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-N55QJBGG0S');
+</script>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prismatic Pool Generation Guide Existing Page — Prismatic Engine</title>
+<meta name="description" content="How Prismatic pool generation works: advisory/inert policy, staging-first review, source-check every claim. Shipped vs roadmap distinct.">
+<link rel="canonical" href="https://prismaticengine.com/how-it-works">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Prismatic Engine">
+<meta property="og:title" content="Prismatic Pool Generation Guide Existing Page — Prismatic Engine">
+<meta property="og:description" content="How Prismatic pool generation works: advisory/inert policy, staging-first review, source-check every claim. Shipped vs roadmap distinct.">
+<meta property="og:url" content="https://prismaticengine.com/how-it-works">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Prismatic Pool Generation Guide Existing Page — Prismatic Engine">
+<meta name="twitter:description" content="How Prismatic pool generation works: advisory/inert policy, staging-first review, source-check every claim. Shipped vs roadmap distinct.">
+<meta name="theme-color" content="#080809">
+<script>document.documentElement.classList.add('js');</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;700&family=Geist:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="prismatic_logo_icon.png?v=2">
+<style>
+:root {
+  --bg-obsidian: #080809;
+  --bg-chassis: #121217;
+  --bg-charcoal: #0e0e12;
+  --border-steel: #222226;
+  --border-active: #3A3A42;
+  --text-primary: #F5F5F7;
+  --text-muted: #8E8E93;
+  --white-beam: #FFFFFF;
+  --font-sans: 'Geist', 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: 'Geist Mono', 'JetBrains Mono', monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background-color: var(--bg-obsidian);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.6;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: 
+    linear-gradient(var(--border-steel) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border-steel) 1px, transparent 1px);
+  background-size: 40px 40px;
+  opacity: 0.12;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.container { max-width: 1200px; margin: 0 auto; padding: 0 2rem; position: relative; z-index: 1; }
+
+header {
+  border-bottom: 1px solid var(--border-steel);
+  padding: 1rem 0;
+  background: var(--bg-obsidian);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.header-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.logo {
+  font-family: var(--font-mono);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--white-beam);
+}
+
+nav ul {
+  display: flex;
+  gap: 2rem;
+  list-style: none;
+}
+
+nav a {
+  color: var(--text-muted);
+  text-decoration: none;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  transition: color 0.2s;
+}
+
+nav a:hover { color: var(--white-beam); }
+
+main {
+  padding: 4rem 0;
+}
+
+h1 {
+  font-size: 3rem;
+  font-weight: 800;
+  line-height: 1.1;
+  margin-bottom: 2rem;
+  color: var(--white-beam);
+}
+
+h2 {
+  font-size: 2rem;
+  font-weight: 700;
+  margin-top: 3rem;
+  margin-bottom: 1rem;
+  color: var(--white-beam);
+}
+
+p {
+  margin-bottom: 1.5rem;
+  color: var(--text-primary);
+  font-size: 1.125rem;
+}
+
+.cta-button {
+  display: inline-block;
+  padding: 0.75rem 1.5rem;
+  background: var(--border-active);
+  color: var(--white-beam);
+  text-decoration: none;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  font-weight: 600;
+  border: 1px solid var(--border-active);
+  transition: all 0.3s;
+  margin-right: 1rem;
+  margin-top: 2rem;
+}
+
+.cta-button:hover {
+  background: var(--white-beam);
+  color: var(--bg-obsidian);
+}
+
+footer {
+  border-top: 1px solid var(--border-steel);
+  padding: 3rem 0;
+  margin-top: 4rem;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+@media (max-width: 768px) {
+  h1 { font-size: 2rem; }
+  h2 { font-size: 1.5rem; }
+  nav ul { display: none; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <div class="header-content">
+      <div class="logo">B//S</div>
+      <nav>
+        <ul>
+          <li><a href="/#services">SERVICES</a></li>
+          <li><a href="/#problem">THE GAP</a></li>
+          <li><a href="/pricing">PRICING</a></li>
+          <li><a href="/origin">ORIGIN</a></li>
+          <li><a href="/blog">BLOG</a></li>
+        </ul>
+      </nav>
+      <a href="/#contact" class="cta-button">TALK_TO_MICHAEL</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="container">
+    <h1>Prismatic pool generation guide existing page</h1>
+    
+    <p>Prismatic operates as an advisory and inert policy system. Pool generation follows a documented process: scope, source-check, stage, disposition. Every generated item is a proposal for review, never an automatic execution.</p>
+    
+    <h2>Current State: Advisory Policy</h2>
+    <p>Prismatic functions as an advisory system. It proposes work, generates recommendations, and creates review-ready artifacts. Nothing executes automatically. All outputs require human review and approval before they become binding or enforced.</p>
+    
+    <h2>Pool Generation: How a Pass Runs</h2>
+    <p>Each pool generation pass follows a strict sequence: scope definition, source verification, staging preparation, and disposition decision. Every claim in every artifact must trace to a source—file path, URL, or command output. Claims without sources are removed, never softened into vagueness.</p>
+    
+    <h2>What This Means for You</h2>
+    <p>When you review Prismatic outputs, you are reviewing proposals. The system generates candidates for your consideration. You decide what ships, what gets modified, and what gets rejected. The staging-first policy ensures nothing reaches production without explicit approval.</p>
+    
+    <h2>Placement</h2>
+    <p>This guide lives in the staging environment for review. Once approved, it follows the same path as any other artifact: branch, staging preview, review, merge decision, production deploy. Advisory systems propose. Humans dispose.</p>
+    
+    <h2>Shipped vs Roadmap</h2>
+    <p>Live features are those currently operational and verified. Roadmap items are planned but not yet deployed. Advisory features propose work but never execute binding actions. The distinction matters: shipped means working, roadmap means planned, advisory means proposing without enforcing.</p>
+    
+    <a href="/#contact" class="cta-button">TALK_TO_MICHAEL</a>
+    <a href="/services/implementation" class="cta-button">VIEW_IMPLEMENTATION_SERVICES</a>
+  </div>
+</main>
+
+<footer>
+  <div class="container">
+    <p>&copy; 2026 Prismatic Engine. Advisory policy system. Staging-first review required.</p>
+  </div>
+</footer>
+
+</body>
+</html>
