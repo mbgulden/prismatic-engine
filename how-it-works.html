@@ -779,6 +779,37 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
     <p class="section-subtitle">Results arrive as proof-carrying bundles: exact SHAs, digests, commands, exit codes, policy decisions, rollback plans, signatures. Acceptance is mechanical:</p>
     <ul class="rule-list"><li>The producer cannot self-authorize a merge.</li><li>A revision change invalidates approval.</li><li>Irreversible actions require human authorization.</li></ul>
   </div>
+</section>
+<section class="scroll-reveal" id="smoke-signal-triage">
+  <div class="container">
+    <div class="section-label">Smoke signal triage playbook</div>
+    <h2 class="section-title">Prismatic smoke signal triage playbook existing page</h2>
+    <p class="section-subtitle">When a Prismatic build or deploy emits a smoke signal — a failed check, an unexpected state change, or a verification mismatch — the triage path below determines what gets fixed, what gets escalated, and what gets logged for the next cycle.</p>
+    <div class="card-grid card-grid-2" style="margin-top: 2rem;">
+      <div class="pipeline-step">
+        <div class="section-label">Step 1 — Classify the signal</div>
+        <p>Determine whether the smoke signal is a <em>transient failure</em> (flaky test, timing issue, environment drift) or a <em>structural failure</em> (broken contract, missing dependency, wrong output). The classification drives the next action.</p>
+      </div>
+      <div class="pipeline-step">
+        <div class="section-label">Step 2 — Transient failures</div>
+        <p>Re-run the failing check once. If it passes on re-run, log the signal with a timestamp and the re-run result, then continue. If it fails again, escalate to structural triage.</p>
+      </div>
+      <div class="pipeline-step">
+        <div class="section-label">Step 3 — Structural failures</div>
+        <p>Identify the failing component: promotion contract, build artifact, deploy target, or verification gate. Check the component's last-known-good state. If available, compare the current output against it to isolate the delta.</p>
+      </div>
+      <div class="pipeline-step">
+        <div class="section-label">Step 4 — Escalation path</div>
+        <p>If the delta cannot be isolated within the current cycle, block the task with the exact failing check, the comparison output, and the component name. Do not guess at a fix. A specific block at minute 10 beats a silent timeout at the cap.</p>
+      </div>
+      <div class="pipeline-step">
+        <div class="section-label">Step 5 — Log and close</div>
+        <p>Every triaged signal gets logged with: signal type, classification (transient/structural), resolution or escalation reason, and timestamp. Closed signals feed the KPI scoreboard for live-feature claim verification.</p>
+      </div>
+    </div>
+  </div>
+</section>
+  </div>
 </section><section class="scroll-reveal">
   <div class="container">
     <div class="section-label">Receipts</div>
