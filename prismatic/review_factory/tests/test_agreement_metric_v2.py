@@ -53,6 +53,43 @@ from prismatic.review_factory.shadow_agreement import (
 NOW = datetime(2026, 9, 22, 12, 0, 0, tzinfo=timezone.utc)
 
 
+def _freeze_now(monkeypatch):
+    """Fix datetime.now() to NOW so decay math uses test timestamps.
+
+    The v2 gate calls shadow_exit_met_v2() → decayed_agreement_rate()
+    → record_weight() → datetime.now(timezone.utc).  If "now" drifts
+    past NOW the 75-day-old records lose weight (effective_n collapses
+    below the 10-record floor), so all decay-dependent assertions go red.
+
+    datetime.now is a C staticmethod and cannot be monkeypatched on the
+    built-in class, so we replace the module-level datetime reference
+    with a drop-in mock that returns NOW.
+    """
+    import datetime as dt_mod  # noqa: PLC0417
+    import prismatic.review_factory.shadow_agreement as sa  # noqa: PLC0417
+
+    class _MockDatetime:
+        __all__ = True
+        now = staticmethod(lambda *a, **kw: NOW)
+
+        @classmethod
+        def fromisoformat(cls, s):
+            return dt_mod.datetime.fromisoformat(s)
+
+        @classmethod
+        def replace(cls, *a, **kw):
+            return dt_mod.datetime.replace(*a, **kw)
+
+        __add__ = dt_mod.datetime.__add__
+        __sub__ = dt_mod.datetime.__sub__
+        __lt__ = dt_mod.datetime.__lt__
+        __gt__ = dt_mod.datetime.__gt__
+        __le__ = dt_mod.datetime.__le__
+        __ge__ = dt_mod.datetime.__ge__
+
+    monkeypatch.setattr(sa, "datetime", _MockDatetime)
+
+
 def _rec(system_call, actual_outcome, *, pr=1, days_ago=0, outcome=None, **kw):
     r = {
         "pr_number": pr,
@@ -471,7 +508,8 @@ def _v2_evidence():
     }
 
 
-def test_check_phase0_exit_v2_uses_v2_gate():
+def test_check_phase0_exit_v2_uses_v2_gate(monkeypatch):
+    _freeze_now(monkeypatch)
     result = check_phase0_exit(_v2_evidence(), agreement_metric="v2")
     assert result.met is True
     assert result.checks["min_agreement"] is True
@@ -492,7 +530,8 @@ def test_check_phase0_exit_unknown_metric_fails_closed():
     assert result.checks == {"known_agreement_metric": False}
 
 
-def test_evaluate_threads_evidence_flag():
+def test_evaluate_threads_evidence_flag(monkeypatch):
+    _freeze_now(monkeypatch)
     assert evaluate_exit_criteria(0, 1, _v2_evidence()).met is False
     flagged = {**_v2_evidence(), "agreement_metric": "v2"}
     assert evaluate_exit_criteria(0, 1, flagged).met is True
@@ -567,7 +606,8 @@ def _request_hash(adv: PhaseAdvancement, request) -> str:
     raise AssertionError("request row not found")
 
 
-def test_execute_roundtrips_agreement_metric(tmp_path):
+def test_execute_roundtrips_agreement_metric(tmp_path, monkeypatch):
+    _freeze_now(monkeypatch)
     spec_dir = tmp_path / "spec"
     spec_dir.mkdir(parents=True)
     _write_v2_policy(spec_dir)

@@ -26,7 +26,7 @@ the infra side."
    note (`/home/ubuntu/.hermes/profiles/orchestrator/scripts/ned_delta_dispatcher.py`
    line 195/201) is still the unblocker. Still not touching it from the ned profile.
 2. **Infra health snapshot at this cron tick (NEW vs. 6th pass):**
-   - 🔴 GPU node `k3s-node-230` (100.78.237.7) — **still OFFLINE, ~7d+**. Ollama
+   - 🔴 GPU node `k3s-node-230` (<tailnet-ip>) — **still OFFLINE, ~7d+**. Ollama
      `:31434/api/tags` returns HTTP 000 after 8s timeout. SSH times out.
      **Unchanged from 6th pass.**
    - 🟢 Hermes VM disk — 30% (87G / 292G), unchanged.
@@ -45,17 +45,17 @@ the infra side."
      6th pass called out 4 nodes (k3s-node-230 + pve1/2/3) all going
      "active; relay 'sea'; offline" within the same ~5–7d window. Full
      `tailscale status` this pass shows the cluster is actually **wider**:
-       - `k3s-node-230` (100.78.237.7) — last seen 7d ago, `tx 7948512 rx 0`
-       - `k3s-node-232` (100.118.250.83) — **last seen 7d ago** (NEW cluster match)
-       - `hb-master-1` (100.69.50.93) — **last seen 7d ago** (NEW cluster match)
-       - `pve1` (100.114.18.91) — 5d ago, `tx 7917156 rx 0`
-       - `pve2` (100.119.225.27) — 7d ago, `tx 7945392 rx 0`
-       - `pve3` (100.115.231.48) — 7d ago, `tx 7917000 rx 0`
+       - `k3s-node-230` (<tailnet-ip>) — last seen 7d ago, `tx 7948512 rx 0`
+       - `k3s-node-232` (<tailnet-ip>) — **last seen 7d ago** (NEW cluster match)
+       - `hb-master-1` (<tailnet-ip>) — **last seen 7d ago** (NEW cluster match)
+       - `pve1` (<tailnet-ip>) — 5d ago, `tx 7917156 rx 0`
+       - `pve2` (<tailnet-ip>) — 7d ago, `tx 7945392 rx 0`
+       - `pve3` (<tailnet-ip>) — 7d ago, `tx 7917000 rx 0`
      **5 nodes now confirmed at exactly 7d-ago, plus pve1 at 5d.** All
      `active; relay "sea"; offline, tx ~7.9MB, rx 0` — same fingerprint,
      strongly suggests a **single event at ~7 days ago** that took out
      the SEA DERP relay path (or all nodes that route through it). pve6
-     (100.90.63.4) remains the only PVE host with `active; direct`,
+     (<tailnet-ip>) remains the only PVE host with `active; direct`,
      fully reachable, `tx 24.6MB rx 25.8MB` — i.e. it's on a different
      path and untouched.
    - 🟢 **Swarm lock state — clean.** Only one lock held: my own

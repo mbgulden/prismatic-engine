@@ -25,11 +25,14 @@ What this module is:
   proposal is still generated but marked ``requires_michael: true`` — the
   learn loop blesses nothing it cannot mechanically justify.
 
-What this module NEVER does: apply a band change. Proposals are data plus
-``proposed_spec_text`` — the complete YAML of the would-be new versioned band
-file — ready to file through the normal review pipeline. No writer here
-mutates ``spec/``. There are no timers, no network calls, no Jev (``jev_score``
-parses through as data only, null today).
+Band changes are applied only through ``LearnLoop.apply_band_change``
+(or the ``apply`` CLI subcommand): the proposal is re-validated, the
+watchdog metrics-feed event is recorded FIRST (fail-closed -- a record
+failure aborts before anything is written), then the new versioned spec
+file is filed next to the loaded one. The live bands file is never
+overwritten -- activation stays an explicit separate step. There are no
+timers, no network calls, no Jev (``jev_score`` parses through as data
+only, null today).
 
 Event-based first: ``record_outcome()`` is called on events (the rollback
 watcher firing, the 7-day clean-verification backstop confirming). The
@@ -95,7 +98,24 @@ MODE_PROPOSE = "propose"
 OUTCOME_CLEAN = "clean"
 OUTCOME_ROLLED_BACK = "rolled_back"
 OUTCOME_ESCALATED = "escalated"
-OUTCOMES = frozenset({OUTCOME_CLEAN, OUTCOME_ROLLED_BACK, OUTCOME_ESCALATED})
+# Jev validation-loop outcomes (plan §6): drift-correction signals for the
+# weekly self-review. Recording them changes nothing about the disabled
+# policy posture — they are data only, proposals only, human-approved only.
+OUTCOME_MERGED = "merged"
+OUTCOME_HUMAN_OVERRRODE_PAUSE = "human_overrode_pause"
+OUTCOME_HUMAN_OVERRRODE_DETERMINISTIC = "human_overrode_deterministic"
+OUTCOME_JEV_PAUSE_PRECISION = "jev_pause_precision"
+OUTCOMES = frozenset(
+    {
+        OUTCOME_CLEAN,
+        OUTCOME_ROLLED_BACK,
+        OUTCOME_ESCALATED,
+        OUTCOME_MERGED,
+        OUTCOME_HUMAN_OVERRRODE_PAUSE,
+        OUTCOME_HUMAN_OVERRRODE_DETERMINISTIC,
+        OUTCOME_JEV_PAUSE_PRECISION,
+    }
+)
 
 DIRECTION_TIGHTEN = "tighten"
 DIRECTION_LOOSEN = "loosen"
@@ -471,6 +491,47 @@ class BandProposal:
 
 
 @dataclass(frozen=True)
+class TierPromotionProposal:
+    """One proposed earned-autonomy tier promotion. Data only — mirrors
+    BandProposal: this module never applies tier changes, never writes
+    tier policy files, and never mutates the trust ledger's stored tier.
+    Graduations are applied by Michael's word only."""
+
+    from_tier: int
+    to_tier: int
+    evidence: dict[str, Any] = field(default_factory=dict)
+    requires_michael: bool = True
+    rationale: str = ""
+    proposed_spec_text: str = ""
+
+
+def _wrap_tier_promotion(proposal: dict[str, Any]) -> TierPromotionProposal:
+    """Coerce a phase-1 graduation dict into a TierPromotionProposal.
+
+    Defensive: a malformed dict degrades to a 0->0 proposal rather than
+    raising — review_tier_promotions must never raise.
+    """
+
+    def _as_int(value: Any, default: int = 0) -> int:
+        try:
+            return int(value)
+        except (TypeError, ValueError):
+            return default
+
+    evidence = proposal.get("evidence") or {}
+    if not isinstance(evidence, dict):
+        evidence = {"raw": evidence}
+    return TierPromotionProposal(
+        from_tier=_as_int(proposal.get("from_tier")),
+        to_tier=_as_int(proposal.get("to_tier")),
+        evidence=dict(evidence),
+        requires_michael=True,
+        rationale=str(proposal.get("rationale") or ""),
+        proposed_spec_text=str(proposal.get("proposed_spec_text") or ""),
+    )
+
+
+@dataclass(frozen=True)
 class LearnReport:
     """The self-review's answer: aggregates, evidence, proposals, words."""
 
@@ -503,6 +564,23 @@ def _next_band_version(version: str) -> str:
     if match:
         return f"{match.group('stem')}{int(match.group('num')) + 1}"
     return f"{version}-next"
+
+
+def _next_spec_path(bands_path: Path, new_version: str) -> Path:
+    """Sibling path for the next versioned bands spec file.
+
+    ``auto_merge_bands_v1.yaml`` + ``auto-bands-v2`` ->
+    ``auto_merge_bands_v2.yaml``. Never overwrites: callers refuse when
+    the target already exists.
+    """
+    stem = bands_path.stem
+    version_num = new_version.rsplit("-v", 1)[-1] if "-v" in new_version else None
+    m = re.match(r"^(.*[-_]v)\d+$", stem)
+    if m and version_num:
+        new_stem = f"{m.group(1)}{version_num}"
+    else:
+        new_stem = f"{stem}-{new_version}"
+    return bands_path.with_name(new_stem + bands_path.suffix)
 
 
 def _build_proposed_spec_text(
@@ -613,6 +691,9 @@ class LearnLoop:
                 }
             )
             self._bands_error = str(exc)
+        self.bands_path = (
+            Path(bands_path) if bands_path is not None else DEFAULT_BANDS_FILE
+        )
         self.decision_log = (
             Path(decision_log) if decision_log is not None else DEFAULT_DECISION_LOG
         )
@@ -673,6 +754,22 @@ class LearnLoop:
 
     def record_outcome(self, job_id: str, outcome: str) -> dict[str, Any]:
         """Record one outcome for a decided merge. Event-path entry point.
+
+        Outcome types (plan §6):
+        - ``clean`` / ``rolled_back`` / ``escalated`` — mechanical ground
+          truth from the merge/rollback path (rolled back = bad merge, an
+          explicit clean outcome after ``good_after_days`` = good merge).
+        - ``merged`` — the merge completed and stayed merged through the
+          review window; the dogfood clean-merge signal (Michael's review
+          outcome on a Jimmy-subagent PR).
+        - ``human_overrode_pause`` — a human merged through a Jev pause
+          (ESCALATE). Disagreement with the pause.
+        - ``human_overrode_deterministic`` — a human merged through a
+          deterministic REPAIR/REJECT verdict.
+        - ``jev_pause_precision`` — a human resolved an ESCALATE and agreed
+          with the pause. Pause precision (agreement vs override) is read
+          from which outcome row was recorded, not from a flag on this call —
+          the signature stays ``(job_id, outcome)``.
 
         Fail-closed: refuses while disabled or misconfigured, on an unknown
         job_id, on a duplicate (append-only — no silent overwrites), and
@@ -963,6 +1060,165 @@ class LearnLoop:
             },
         )
         return {"status": "ok", "proposal": proposal}
+
+    # -- earned-autonomy tier promotions (propose-only) -------------------
+
+    def review_tier_promotions(
+        self, ledger: Any = None
+    ) -> tuple[TierPromotionProposal, ...]:
+        """Read-only tier-promotion proposals from the phase-1 trust ledger.
+
+        Propose-only: wraps the ledger's ``check_graduation()`` into
+        TierPromotionProposal rows. Never writes tier changes, never
+        touches policy files, and runs regardless of the learn loop's
+        disabled flag — it reads only. An absent trust module (phase 1
+        unmerged), a failing ledger, or no graduation proposal all read
+        as an empty tuple; this method never raises.
+        """
+        try:
+            if ledger is None:
+                from prismatic.review_factory import trust
+
+                active = trust.TrustLedger()
+            else:
+                active = ledger
+            proposal = active.check_graduation()
+            if not proposal:
+                return ()
+            return (_wrap_tier_promotion(proposal),)
+        except Exception:
+            return ()
+
+    # -- the application path ------------------------------------------
+
+    def apply_band_change(
+        self,
+        band_key: str,
+        new_value: float,
+        *,
+        reason: str = "",
+        by: str = "mbgulden",
+        event_log: Optional[Path | str] = None,
+    ) -> dict[str, Any]:
+        """Validate, record, and file one band change.
+
+        This is the learn loop's application path: ``propose_band_change``
+        only ever proposes. Apply re-runs the full proposal validation,
+        enforces the Michael gate (over-budget loosenings apply only when
+        ``by == "mbgulden"``), then records FIRST and writes second --
+        fail-closed: if the watchdog metrics-feed event cannot be
+        recorded, nothing is written.
+
+        On success a new versioned bands spec file is filed next to the
+        loaded one (never overwrites the live file or an existing
+        version), one row is appended to the band-change log (the format
+        ``_recent_loosening`` reads), and one audit row is emitted.
+        Returns ``{"status": "ok", ...}`` or
+        ``{"status": "refused", "reason": ...}``.
+        """
+        outcome = self.propose_band_change(band_key, new_value)
+        if outcome.get("status") != "ok":
+            refusal = outcome.get("reason", "proposal refused")
+            self._emit_audit(
+                "apply_band_change",
+                {
+                    "status": "refused",
+                    "reason": refusal,
+                    "band_key": band_key,
+                    "new_value": new_value,
+                    "by": by,
+                },
+            )
+            return {"status": "refused", "reason": refusal}
+        proposal: BandProposal = outcome["proposal"]
+        if proposal.requires_michael and by != "mbgulden":
+            refusal = (
+                "apply_band_change refused: this loosening exceeds the "
+                "weekly budget -- Michael's word is required"
+            )
+            self._emit_audit(
+                "apply_band_change",
+                {
+                    "status": "refused",
+                    "reason": refusal,
+                    "band_key": band_key,
+                    "new_value": new_value,
+                    "by": by,
+                },
+            )
+            return {"status": "refused", "reason": refusal}
+
+        new_version = _next_band_version(proposal.band_version)
+        spec_path = _next_spec_path(self.bands_path, new_version)
+        if spec_path.exists():
+            refusal = f"apply_band_change refused: {spec_path} already exists"
+            self._emit_audit(
+                "apply_band_change",
+                {
+                    "status": "refused",
+                    "reason": refusal,
+                    "band_key": band_key,
+                    "new_value": new_value,
+                    "by": by,
+                },
+            )
+            return {"status": "refused", "reason": refusal}
+
+        # Record FIRST: the metrics-feed row is the audit signal for this
+        # change ("no signal, no action"). A failed write raises here,
+        # before any file is written.
+        from prismatic.review_factory.metrics_feed import record_band_change
+
+        change_reason = (
+            reason
+            or proposal.reason
+            or (
+                f"learn-loop {proposal.direction}: {band_key} "
+                f"{proposal.old_value} -> {proposal.new_value}"
+            )
+        )
+        record_band_change(
+            band=band_key,
+            old_value=proposal.old_value,
+            new_value=proposal.new_value,
+            reason=change_reason,
+            event_log=event_log,
+        )
+
+        spec_path.parent.mkdir(parents=True, exist_ok=True)
+        spec_path.write_text(proposal.proposed_spec_text, encoding="utf-8")
+
+        log_row = {
+            "ts": self._now(),
+            "band_key": band_key,
+            "direction": proposal.direction,
+            "old_value": proposal.old_value,
+            "new_value": proposal.new_value,
+        }
+        self.band_change_log.parent.mkdir(parents=True, exist_ok=True)
+        with open(self.band_change_log, "a", encoding="utf-8") as fh:
+            fh.write(json.dumps(log_row) + "\n")
+
+        self._emit_audit(
+            "apply_band_change",
+            {
+                "status": "ok",
+                "band_key": band_key,
+                "old_value": proposal.old_value,
+                "new_value": proposal.new_value,
+                "direction": proposal.direction,
+                "spec_file": str(spec_path),
+                "by": by,
+            },
+        )
+        return {
+            "status": "ok",
+            "band_key": band_key,
+            "old_value": proposal.old_value,
+            "new_value": proposal.new_value,
+            "direction": proposal.direction,
+            "spec_file": str(spec_path),
+        }
 
     # -- the batch rollup ---------------------------------------------
 
@@ -1257,6 +1513,26 @@ def main(argv: Optional[list[str]] = None) -> int:
         default=str(DEFAULT_CORRECTIONS_LOG),
         help="append-only corrections log",
     )
+    apply_parser = subparsers.add_parser(
+        "apply",
+        help=(
+            "validate, record, and file one band change "
+            "(writes a new versioned bands spec; never overwrites live)"
+        ),
+    )
+    apply_parser.add_argument("--band-key", required=True, help="band key to move")
+    apply_parser.add_argument(
+        "--value", type=float, required=True, help="new band value"
+    )
+    apply_parser.add_argument("--reason", default="", help="why the band is moving")
+    apply_parser.add_argument(
+        "--by",
+        default="mbgulden",
+        help="who is applying (over-budget loosenings require mbgulden)",
+    )
+    apply_parser.add_argument(
+        "--event-log", default=None, help="metrics-feed event log override"
+    )
     parser.add_argument("--policy", default=str(DEFAULT_LEARN_POLICY_FILE))
     parser.add_argument("--bands", default=str(DEFAULT_BANDS_FILE))
     parser.add_argument("--decision-log", default=str(DEFAULT_DECISION_LOG))
@@ -1267,6 +1543,8 @@ def main(argv: Optional[list[str]] = None) -> int:
 
     if args.command == "correct":
         return _correct_command(args)
+    if args.command == "apply":
+        return _apply_command(args)
 
     try:
         loop = LearnLoop(
@@ -1445,6 +1723,41 @@ def _correct_command(args: argparse.Namespace) -> int:
         return 1
     print(json.dumps({"status": "recorded", **entry}, indent=2))
     return 0
+
+
+def _apply_command(args: argparse.Namespace) -> int:
+    """Implement ``learn_loop apply``.
+
+    Validates, records, and files one band change through
+    ``LearnLoop.apply_band_change``. Exit 0 = applied; exit 1 =
+    refused, misconfigured, or a feed/write error (fail-closed: on a
+    metrics-feed write failure nothing is filed).
+    """
+    try:
+        loop = LearnLoop(
+            policy_path=args.policy,
+            bands_path=args.bands,
+            decision_log=args.decision_log,
+            outcome_log=args.outcome_log,
+            band_change_log=args.band_change_log,
+            audit_log=args.audit_log,
+        )
+    except LearnConfigError as exc:
+        print(json.dumps({"status": "error", "error": str(exc)}))
+        return 1
+    try:
+        result = loop.apply_band_change(
+            args.band_key,
+            args.value,
+            reason=args.reason,
+            by=args.by,
+            event_log=args.event_log,
+        )
+    except Exception as exc:
+        print(json.dumps({"status": "error", "error": str(exc)}))
+        return 1
+    print(json.dumps(result, indent=2))
+    return 0 if result.get("status") == "ok" else 1
 
 
 if __name__ == "__main__":

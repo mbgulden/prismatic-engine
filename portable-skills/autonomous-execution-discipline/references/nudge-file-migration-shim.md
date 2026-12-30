@@ -84,7 +84,7 @@ The original migration replaced the LLM-every-minute cron with a notification-on
 
 For LLM-driven crons that do small, repetitive work (nudge executor, morning prep, journal close):
 
-1. **Check local GPU availability first** — `ollama-qwen:32b` or `ollama-hermes:70b` on k3s node `100.78.237.7`
+1. **Check local GPU availability first** — `ollama-qwen:32b` or `ollama-hermes:70b` on k3s node `<tailnet-ip>`
 2. **If local is down** → fall back to cheapest cloud model (`deepseek-v4-flash`, ~$0.001/run)
 3. **Never use the main model** (`deepseek-v4-pro`) for cron tasks — it's for interactive sessions
 4. **Add GPU health to Autobot's Swarm Monitor** — detect drops before they force cloud spend

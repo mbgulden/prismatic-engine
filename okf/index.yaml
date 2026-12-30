@@ -23,7 +23,7 @@
         "docs/contracts/verification-contract.md"
       ],
       "current_surface": "API/CLI/provider status projections; provider-neutral receipt runtime pending",
-      "review_after": "2026-10-21"
+      "review_after": "2027-03-14"
     },
     {
       "id": "provider-neutral-verification",
@@ -46,7 +46,7 @@
         "tests/test_okf_docs.py"
       ],
       "current_surface": "canonical policy and Linear epic GRO-4203; provider-neutral runner operational",
-      "review_after": "2026-10-23"
+      "review_after": "2027-03-14"
     },
     {
       "id": "systemic-orchestration-correctness",
@@ -67,7 +67,7 @@
         "docs/architecture/verification-engine.md"
       ],
       "current_surface": "API/CLI",
-      "review_after": "2026-10-21"
+      "review_after": "2027-03-14"
     },
     {
       "id": "canonical-knowledge",
@@ -87,7 +87,7 @@
         "docs/decisions/ADR-0001-documentation-source-of-truth.md"
       ],
       "current_surface": "docs/CI",
-      "review_after": "2026-10-21"
+      "review_after": "2027-03-14"
     },
     {
       "id": "sustainable-maintainability",
@@ -106,7 +106,7 @@
         "docs/research/verifiers-are-king-evidence-review.md"
       ],
       "current_surface": "documentation; instrumentation pending",
-      "review_after": "2026-10-21"
+      "review_after": "2027-03-14"
     },
     {
       "id": "canonical-agy-execution",
@@ -135,7 +135,7 @@
         "docs/decisions/ADR-0003-canonical-agy-cli-workflow.md"
       ],
       "current_surface": "canonical CLI/harness/contract plus dashboard activity projection; legacy launcher delegation pending",
-      "review_after": "2026-10-25"
+      "review_after": "2027-03-14"
     },
     {
       "id": "authoritative-operator-view",
@@ -155,7 +155,7 @@
         "docs/governance/source-of-truth-order.md"
       ],
       "current_surface": "dashboard/API/Telegram",
-      "review_after": "2026-10-21"
+      "review_after": "2027-03-14"
     },
     {
       "id": "hermes-fleet-prismatic-integration",
@@ -182,7 +182,7 @@
         "scripts/run_unified_streaming_swarm_audit.py"
       ],
       "current_surface": "Telegram/Signals SSE/Hermes Desktop (9119)/SwarmLock API",
-      "review_after": "2026-10-25"
+      "review_after": "2027-03-14"
     }
   ]
 }

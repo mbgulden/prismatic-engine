@@ -114,4 +114,4 @@ All signal agents route through the same Nudge Executor LLM cron. Kai and Autobo
 - **Trigger file must be deleted by the executor on success OR final failure.** If the executor crashes mid-work, the retry counter ensures re-delivery. If the trigger file persists with retries < max, the next cycle re-processes it.
 - **Missing `agent:autobot` from AGENT_CONFIG** was a bug fixed June 2026. When adding new signal agents, add to BOTH AGENT_CONFIG and AGENT_LAUNCHERS.
 - **Pipeline tasks** (with `## Robot Agent Pipeline` in description) are NOT auto-transitioned — the agent reads the pipeline context and re-labels itself.
-- **GPU node down means no local models.** Nudge Executor uses `deepseek-v4-flash` as fallback. When GPU node (100.78.237.7) is online, switch to `qwen3:32b` for free unlimited inference on small tasks.
+- **GPU node down means no local models.** Nudge Executor uses `deepseek-v4-flash` as fallback. When GPU node (<tailnet-ip>) is online, switch to `qwen3:32b` for free unlimited inference on small tasks.

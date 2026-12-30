@@ -291,7 +291,17 @@ def test_success_emits_no_gateway_alerts(gw_home, alert_log):
 
 
 class _StubGatewayRedeployer:
-    def __init__(self, success=True, skipped=True, reason="stub", rolled_back=False):
+    """Gateway double reporting the deployed SHA and flipping live links.
+
+    The receiver's SHA verification compares the bookkeeping/live links
+    against the SHA the redeployer reports, so the stub must report the
+    ``pr_sha`` it was asked to deploy (not a fixed placeholder) and flip
+    fake ``current``/``venv_current`` links naming it, like the real
+    redeployer. ``home`` roots the fake ``~/.prismatic`` tree.
+    """
+
+    def __init__(self, success=True, skipped=True, reason="stub",
+                 rolled_back=False, home=None):
         self._res = GatewayDeployResult(
             success=success,
             skipped=skipped,
@@ -299,8 +309,29 @@ class _StubGatewayRedeployer:
             pr_sha="t" * 40,
             rolled_back=rolled_back,
         )
+        self.current_link = None
+        self.venv_link = None
+        if home is not None:
+            pris = Path(home) / ".prismatic"
+            self.current_link = pris / "current"
+            self.venv_link = pris / "venv_current"
 
-    def redeploy(self, pr_sha="", repo=None, dry_run=False):
+    def redeploy(self, pr_sha="", repo=None, dry_run=False, repo_config=None):
+        if pr_sha:
+            self._res.pr_sha = pr_sha
+            if self.current_link is not None:
+                pris = self.current_link.parent
+                live_rel = pris / "releases" / f"prismatic-engine-{pr_sha}"
+                live_venv = pris / "venvs" / f"prismatic-engine-{pr_sha}"
+                live_rel.mkdir(parents=True, exist_ok=True)
+                live_venv.mkdir(parents=True, exist_ok=True)
+                for link, target in (
+                    (self.current_link, live_rel),
+                    (self.venv_link, live_venv),
+                ):
+                    if link.is_symlink() or link.exists():
+                        link.unlink()
+                    link.symlink_to(target)
         return self._res
 
 
@@ -311,6 +342,8 @@ def _make_pipeline(tmp_path, gateway_redeployer):
     from pe.deploy.manifest import DeployManifestStore
     from pe.deploy.receiver import DeployReceiverPipeline
 
+    import subprocess
+
     versions = tmp_path / "versions"
     releases = tmp_path / "releases"
     versions.mkdir()
@@ -318,7 +351,21 @@ def _make_pipeline(tmp_path, gateway_redeployer):
     source = tmp_path / "repo"
     (source / "prismatic").mkdir(parents=True)
     (source / "prismatic" / "__init__.py").write_text("# main")
-    return DeployReceiverPipeline(
+    # Real git repo: deploys build a pristine worktree of an exact commit
+    # (fail-fast source validation, Sep 22 2026).
+    def _g(*args):
+        subprocess.run(["git", *args], cwd=str(source), check=True,
+                       capture_output=True, text=True)
+    _g("init", "-q", "-b", "main", ".")
+    _g("config", "user.email", "test@example.com")
+    _g("config", "user.name", "test")
+    _g("add", ".")
+    _g("commit", "-qm", "seed")
+    head_sha = subprocess.run(
+        ["git", "-C", str(source), "rev-parse", "HEAD"],
+        check=True, capture_output=True, text=True,
+    ).stdout.strip()
+    pipeline = DeployReceiverPipeline(
         source_repo=source,
         deploy_runner=AtomicDeployRunner(
             versions_dir=versions,
@@ -330,12 +377,14 @@ def _make_pipeline(tmp_path, gateway_redeployer):
         gateway_redeployer=gateway_redeployer,
         mirror_repo=tmp_path / "no-such-dir",  # fail-closed, no fetch
     )
+    pipeline.test_head_sha = head_sha
+    return pipeline
 
 
 def test_process_deploy_success_emits_info(tmp_path, alert_log):
-    pipeline = _make_pipeline(tmp_path, _StubGatewayRedeployer())
+    pipeline = _make_pipeline(tmp_path, _StubGatewayRedeployer(home=tmp_path))
     record = pipeline.process_deploy(
-        {"pr_sha": "d" * 40, "pr_number": 7, "pr_title": "alert test"}
+        {"pr_sha": pipeline.test_head_sha, "pr_number": 7, "pr_title": "alert test"}
     )
     assert record.success is True
     (entry,) = [
@@ -343,7 +392,7 @@ def test_process_deploy_success_emits_info(tmp_path, alert_log):
     ]
     assert entry["severity"] == "info"
     assert record.deploy_id in entry["summary"]
-    assert f"pr_sha={'d' * 40}" in entry["details"]
+    assert f"pr_sha={pipeline.test_head_sha}" in entry["details"]
     assert "duration_ms=" in entry["details"]
 
 
@@ -351,10 +400,13 @@ def test_process_deploy_rollback_emits_critical(tmp_path, alert_log):
     pipeline = _make_pipeline(
         tmp_path,
         _StubGatewayRedeployer(
-            success=False, skipped=False, reason="boom", rolled_back=True
+            success=False, skipped=False, reason="boom", rolled_back=True,
+            home=tmp_path,
         ),
     )
-    record = pipeline.process_deploy({"pr_sha": "e" * 40, "pr_number": 8})
+    record = pipeline.process_deploy(
+        {"pr_sha": pipeline.test_head_sha, "pr_number": 8}
+    )
     assert record.success is False
     (entry,) = [
         e for e in read_entries(alert_log) if e["name"] == "PostMergeDeployFailed"
@@ -365,7 +417,39 @@ def test_process_deploy_rollback_emits_critical(tmp_path, alert_log):
 
 
 def test_dry_run_emits_nothing(tmp_path, alert_log):
-    pipeline = _make_pipeline(tmp_path, _StubGatewayRedeployer())
+    pipeline = _make_pipeline(tmp_path, _StubGatewayRedeployer(home=tmp_path))
     record = pipeline.process_deploy({"pr_sha": "f" * 40, "dry_run": True})
     assert record.success is True
     assert event_names(alert_log) == [], "dry-run must keep zero side effects"
+
+
+def test_default_emit_never_touches_production_log():
+    """Regression (Sep 22, 2026): a bare ``emit_deploy_alert`` (no ``log_path=``)
+    must land in the tmp-scoped log, never ``~/.prismatic/alerts.log``.
+
+    This is what the B1 verification violated: ``test_process_deploy_pipeline``
+    reached the real emit path with no override and polluted the production
+    alert log with 14 synthetic entries on the box.
+    """
+    scoped = os.environ.get("PRISMATIC_ALERT_LOG")
+    assert scoped, "autouse fixture must scope PRISMATIC_ALERT_LOG to tmp"
+    assert "pytest" in scoped, f"expected a pytest tmp path, got {scoped!r}"
+
+    production = Path.home() / ".prismatic" / "alerts.log"
+    before = production.read_bytes() if production.exists() else None
+
+    assert emit_deploy_alert("PytestGuard", "info", "guard", "d") is True
+
+    # The default path resolves to the tmp-scoped log, not production.
+    assert default_alert_log_path() == Path(scoped)
+    assert default_alert_log_path() != production
+
+    # Production log is byte-identical (or still absent).
+    if before is None:
+        assert not production.exists()
+    else:
+        assert production.read_bytes() == before
+
+    # The entry actually landed in the tmp log.
+    entries = read_entries(scoped)
+    assert any(e["name"] == "PytestGuard" for e in entries)

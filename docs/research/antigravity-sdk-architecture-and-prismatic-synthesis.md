@@ -3,7 +3,7 @@
 **Status:** Research Evidence & Architectural Specification
 **Owner:** Prismatic Engine Core & Antigravity Orchestration Maintainers
 **Last Verified:** 2026-09-10
-**Scope:** `webtop-hermes` (Linux VM 800), `lightbringer-windows` (Windows 11 GPU Workstation), `google-antigravity-0.1.15`
+**Scope:** `<fleet-host>` (Linux VM 800), `lightbringer-windows` (Windows 11 GPU Workstation), `google-antigravity-0.1.15`
 **Decision Target:** [`docs/okf-antigravity-sdk-dual-instance-integration.md`](https://prismatic.growthwebdev.com/workspaces?file=docs/okf-antigravity-sdk-dual-instance-integration.md)
 
 ---
@@ -11,8 +11,8 @@
 ## 1. Executive Summary & SDK Discovery
 
 With the user's installation of the official **Google Antigravity SDK** (`google-antigravity-0.1.15`) on both active Antigravity 2.0 environments:
-1. **Hermes Webtop** (`webtop-hermes`, IP `100.83.32.92`, Linux VM 800)
-2. **Lightbringer Workstation** (`lightbringer-windows`, IP `100.93.104.46`, Windows 11 Host with NVIDIA RTX GPU)
+1. **Hermes Webtop** (`<fleet-host>`, IP `<tailnet-ip>`, Linux VM 800)
+2. **Lightbringer Workstation** (`lightbringer-windows`, IP `<tailnet-ip>`, Windows 11 Host with NVIDIA RTX GPU)
 
 Prismatic Engine gains the programmatic capability to transition from an external CLI supervisor (relying on `tmux` session wrapping, terminal ANSI scraping, and subprocess hook scripts) to a **native, in-process, async Python integration**.
 
@@ -83,8 +83,8 @@ The swarm infrastructure distinguishes sharply between **24/7 dedicated server c
          ┌─────────────────────────┼─────────────────────────┐
          ▼                         ▼                         ▼
 ┌─────────────────────────┐ ┌─────────────────────────┐ ┌─────────────────────────┐
-│       NODE: PVE1        │ │       NODE: PVE3        │ │  NODE: webtop-hermes    │
-│  100.114.18.91 / .2     │ │  100.115.231.48 / .202  │ │      100.83.32.92       │
+│       NODE: PVE1        │ │       NODE: PVE3        │ │  NODE: <fleet-host>    │
+│  <tailnet-ip> / .2     │ │  <tailnet-ip> / .202  │ │      <tailnet-ip>       │
 ├─────────────────────────┤ ├─────────────────────────┤ ├─────────────────────────┤
 │ • ALWAYS-ON SERVER GPU  │ │ • Dedicated Enterprise  │ │ • Central Gateway (9000)│
 │ • Hosts: Fred & Ned     │ │   Server Hardware       │ │ • SQLite WAL Master DB  │
@@ -97,7 +97,7 @@ The swarm infrastructure distinguishes sharply between **24/7 dedicated server c
                                    ▼
                       ┌─────────────────────────┐
                       │   NODE: Lightbringer    │
-                      │  100.93.104.46 / .58    │
+                      │  <tailnet-ip> / .58    │
                       ├─────────────────────────┤
                       │ • Windows 11 Laptop     │
                       │ • Michael's Workstation │
@@ -109,12 +109,12 @@ The swarm infrastructure distinguishes sharply between **24/7 dedicated server c
 ```
 
 ### Dedicated Server Nodes (PVE1, PVE3, Hermes)
-1. **PVE1 (`100.114.18.91` / `192.168.1.2`)**: Enterprise Proxmox node equipped with an **always-on server GPU**. Dedicated home for **Fred** (Lead Orchestrator) and **Ned** (Verification Guard). Runs 24/7 background worker daemons handling GPU model inference, verification proofs, and asset pipelines.
-2. **PVE3 (`100.115.231.48` / `192.168.1.202`)**: Dedicated enterprise Proxmox node hosting **George** (Concurrency Specialist) and **Kai** (UI/Mobile/Browser QA). Handles high-throughput multi-agent concurrency barrages and headless browser rendering.
-3. **`webtop-hermes` (`100.83.32.92`)**: Linux VM 800 hosting the Central Gateway (`:9000`), SQLite WAL databases (`~/.hermes/state.db`), and SwarmLock coordination.
+1. **PVE1 (`<tailnet-ip>` / `<lan-ip>`)**: Enterprise Proxmox node equipped with an **always-on server GPU**. Dedicated home for **Fred** (Lead Orchestrator) and **Ned** (Verification Guard). Runs 24/7 background worker daemons handling GPU model inference, verification proofs, and asset pipelines.
+2. **PVE3 (`<tailnet-ip>` / `<lan-ip>`)**: Dedicated enterprise Proxmox node hosting **George** (Concurrency Specialist) and **Kai** (UI/Mobile/Browser QA). Handles high-throughput multi-agent concurrency barrages and headless browser rendering.
+3. **`<fleet-host>` (`<tailnet-ip>`)**: Linux VM 800 hosting the Central Gateway (`:9000`), SQLite WAL databases (`~/.hermes/state.db`), and SwarmLock coordination.
 
 ### Operator Satellite Client (Lightbringer)
-- **Lightbringer (`100.93.104.46` / `192.168.1.58`)**: Michael's personal mobile development laptop.
+- **Lightbringer (`<tailnet-ip>` / `<lan-ip>`)**: Michael's personal mobile development laptop.
 - **Role**: **Interactive Operator Satellite Client**.
   - **Zero Background Dependencies**: The Gateway task queue never routes unattended background swarm tasks to Lightbringer. If the laptop closes its lid, sleeps, or travels, **zero swarm tasks stall or drop**.
   - **In-Process SwarmLock Fencing**: Intercepts Michael's interactive tool edits via `@hooks.pre_tool_call_decide`, warning him if a target file is currently locked by Fred or Ned on PVE1.
@@ -245,7 +245,7 @@ from google.antigravity import Agent, LocalAgentConfig, triggers
 async def poll_prismatic_gateway_tasks(node_id: str, capabilities: list[str]) -> dict | None:
     async with httpx.AsyncClient() as client:
         resp = await client.post(
-            "http://100.83.32.92:9000/api/gateway/tasks/claim",
+            "http://<tailnet-ip>:9000/api/gateway/tasks/claim",
             json={"node_id": node_id, "capabilities": capabilities},
             timeout=5.0
         )

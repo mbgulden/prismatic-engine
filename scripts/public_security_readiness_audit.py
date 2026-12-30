@@ -59,6 +59,7 @@ SKIP_DIRS = {
     "node_modules",
     "prismatic_state",
     "worktrees",
+    ".prismatic_worktrees",
 }
 
 REQUIRED_DOC_MARKERS = {
@@ -87,7 +88,13 @@ def _iter_public_text_files(root: Path = REPO_ROOT) -> list[Path]:
     for path in root.rglob("*"):
         if not path.is_file():
             continue
-        if any(part in SKIP_DIRS for part in path.relative_to(root).parts):
+        # Skip vendored/nested trees: any virtualenv (.venv, .venv-ci, ...)
+        # or nested checkout is not public repo content, and scanning it
+        # flags secret-like strings inside third-party packages.
+        if any(
+            part in SKIP_DIRS or part.startswith(".venv")
+            for part in path.relative_to(root).parts
+        ):
             continue
         if path.name in {".env"}:
             continue
@@ -142,11 +149,16 @@ def check_env_example() -> list[str]:
         if marker not in text:
             failures.append(f".env.example missing {marker!r}")
     forbidden_assignments = ["TOKEN=", "PASSWORD=", "SECRET=", "API_KEY="]
-    for marker in forbidden_assignments:
-        if marker in text:
-            failures.append(
-                f".env.example should not contain credential assignment marker {marker!r}"
-            )
+    for line_no, line in enumerate(text.splitlines(), start=1):
+        stripped = line.strip()
+        if stripped.startswith("#"):
+            continue  # documented placeholders in comments are not assignments
+        for marker in forbidden_assignments:
+            if marker in line:
+                failures.append(
+                    f".env.example:{line_no} should not contain credential "
+                    f"assignment marker {marker!r}"
+                )
     return failures
 
 

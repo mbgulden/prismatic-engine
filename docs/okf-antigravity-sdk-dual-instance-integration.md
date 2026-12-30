@@ -2,7 +2,7 @@
 
 **Status:** Canonical Operator & Architecture Standard
 **Owner:** Prismatic Engine Core & Antigravity Orchestration Maintainers
-**Scope:** PVE Cluster (`pve1` Server GPU, `pve3`), `webtop-hermes` (Gateway/Hub), `lightbringer-windows` (Operator Satellite), `AGYSDKHarness`
+**Scope:** PVE Cluster (`pve1` Server GPU, `pve3`), `<fleet-host>` (Gateway/Hub), `lightbringer-windows` (Operator Satellite), `AGYSDKHarness`
 **System of Record:** SwarmLock Mutex Leases + Prismatic Signals + Antigravity SDK Sessions + Tailscale Mesh Identity
 **Registry Objective ID:** `antigravity-sdk-cluster-integration`
 
@@ -52,12 +52,12 @@ Objective → Key Result → Function → Evidence
          ┌─────────────────────────────────┼─────────────────────────────────┐
          ▼                                 ▼                                 ▼
 ┌─────────────────────────────────┐ ┌─────────────────────────────────┐ ┌─────────────────────────────────┐
-│     NODE: PVE1 (Always-On)      │ │     NODE: PVE3 (Always-On)      │ │  NODE: webtop-hermes (Central)  │
-│  IP: 100.114.18.91 / 192.168.1.2│ │ IP: 100.115.231.48 / .202       │ │  IP: 100.83.32.92 (VM 800)      │
+│     NODE: PVE1 (Always-On)      │ │     NODE: PVE3 (Always-On)      │ │  NODE: <fleet-host> (Central)  │
+│  IP: <tailnet-ip> / <lan-ip>│ │ IP: <tailnet-ip> / .202       │ │  IP: <tailnet-ip> (VM 800)      │
 ├─────────────────────────────────┤ ├─────────────────────────────────┤ ├─────────────────────────────────┤
 │ • DEDICATED SERVER GPU          │ │ • DEDICATED SERVER              │ │ • Central Gateway (Port 9000)   │
 │ • Hosts: Fred & Ned             │ │ • Hosts: George & Kai           │ │ • SQLite WAL Master Authority   │
-│ • vLLM Server (192.168.1.230)   │ │ • Playwright Browser Engine     │ │ • Local Unix Domain SwarmLock   │
+│ • vLLM Server (<lan-ip>)   │ │ • Playwright Browser Engine     │ │ • Local Unix Domain SwarmLock   │
 │ • Capabilities: [server_gpu,    │ │ • Capabilities: [concurrency,   │ │ • Telemetry Event Hub           │
 │     orchestration, verification]│ │     ui_mobile, browser_qa]      │ │ • Role: Control Plane Coord.    │
 │ • Role: 24/7 Compute Worker     │ │ • Role: 24/7 Concurrency Worker │ │                                 │
@@ -67,7 +67,7 @@ Objective → Key Result → Function → Evidence
                                                    ▼
                                     ┌─────────────────────────────────┐
                                     │    NODE: Lightbringer (Laptop)  │
-                                    │   IP: 100.93.104.46 / .58       │
+                                    │   IP: <tailnet-ip> / .58       │
                                     ├─────────────────────────────────┤
                                     │ • Windows 11 Mobile Workstation │
                                     │ • Michael's Interactive Station │
@@ -86,11 +86,11 @@ Objective → Key Result → Function → Evidence
 
 | Node | Hardware & Uptime Profile | Local / Cloud Engine | Assigned Swarm Roles | Background Queue Dependency |
 |---|---|---|---|---|
-| **PVE1** (`100.114.18.91`) | Dedicated Proxmox Server, **Always-On Server GPU**, 24/7 Uptime | Dedicated Server GPU + vLLM (`192.168.1.230:8000`) + Cloud Gemini | **Fred** (Lead Orchestrator) & **Ned** (Verification Guard); batch GPU processing; asset destruction | **Critical Primary**: 24/7 background queue consumer |
-| **PVE3** (`100.115.231.48`) | Dedicated Proxmox Server, 24/7 Uptime | High-vCPU + Playwright Chromium Engine + Cloud Gemini | **George** (Concurrency Specialist) & **Kai** (UI/Mobile); browser rendering; test barrages | **Critical Primary**: 24/7 background queue consumer |
-| **PVE2** (`100.119.225.27`) | Proxmox Server (GPU under diagnosis) | Maintenance / Standby | Reserved for GPU troubleshooting and secondary cluster failover | **Offline / Standby**: Excluded from active queue |
-| **`webtop-hermes`** (`100.83.32.92`) | Linux VM 800 (Ubuntu 24.04), 24/7 Uptime | LocalAgentConfig (Gemini API) + Local Gateway Services | Central Gateway, SQLite WAL authority, SwarmLock coordinator, fleet hygiene | **Control Plane**: Manages state, leases, and queues |
-| **Lightbringer** (`100.93.104.46`) | **Windows 11 Laptop (Mobile/Intermittent)**; sleeps, travels | `LiteRTAgentConfig(backend='gpu')` (personal) + Cloud Gemini | **Michael's Interactive Station**: interactive coding, manual agent runs, visual UI inspection | **ZERO (Exempt)**: Laptop sleep/travel never stalls the swarm |
+| **PVE1** (`<tailnet-ip>`) | Dedicated Proxmox Server, **Always-On Server GPU**, 24/7 Uptime | Dedicated Server GPU + vLLM (`<lan-ip>:8000`) + Cloud Gemini | **Fred** (Lead Orchestrator) & **Ned** (Verification Guard); batch GPU processing; asset destruction | **Critical Primary**: 24/7 background queue consumer |
+| **PVE3** (`<tailnet-ip>`) | Dedicated Proxmox Server, 24/7 Uptime | High-vCPU + Playwright Chromium Engine + Cloud Gemini | **George** (Concurrency Specialist) & **Kai** (UI/Mobile); browser rendering; test barrages | **Critical Primary**: 24/7 background queue consumer |
+| **PVE2** (`<tailnet-ip>`) | Proxmox Server (GPU under diagnosis) | Maintenance / Standby | Reserved for GPU troubleshooting and secondary cluster failover | **Offline / Standby**: Excluded from active queue |
+| **`<fleet-host>`** (`<tailnet-ip>`) | Linux VM 800 (Ubuntu 24.04), 24/7 Uptime | LocalAgentConfig (Gemini API) + Local Gateway Services | Central Gateway, SQLite WAL authority, SwarmLock coordinator, fleet hygiene | **Control Plane**: Manages state, leases, and queues |
+| **Lightbringer** (`<tailnet-ip>`) | **Windows 11 Laptop (Mobile/Intermittent)**; sleeps, travels | `LiteRTAgentConfig(backend='gpu')` (personal) + Cloud Gemini | **Michael's Interactive Station**: interactive coding, manual agent runs, visual UI inspection | **ZERO (Exempt)**: Laptop sleep/travel never stalls the swarm |
 
 ---
 
@@ -140,7 +140,7 @@ Objective → Key Result → Function → Evidence
 python3 -m prismatic.cli worker \
   --node-id "pve1" \
   --capabilities "server_gpu,orchestration,verification,vllm" \
-  --gateway-url "http://100.83.32.92:9000" \
+  --gateway-url "http://<tailnet-ip>:9000" \
   --poll-interval 1.5
 ```
 
@@ -150,7 +150,7 @@ python3 -m prismatic.cli worker \
 python3 -m prismatic.cli worker \
   --node-id "pve3" \
   --capabilities "concurrency,ui_mobile,browser_qa" \
-  --gateway-url "http://100.83.32.92:9000" \
+  --gateway-url "http://<tailnet-ip>:9000" \
   --poll-interval 1.5
 ```
 
@@ -159,7 +159,7 @@ python3 -m prismatic.cli worker \
 # Run from Lightbringer Windows terminal — registers as satellite client
 python -m prismatic.cli satellite `
   --node-id "lightbringer-windows" `
-  --gateway-url "http://100.83.32.92:9000" `
+  --gateway-url "http://<tailnet-ip>:9000" `
   --enable-swarmlock `
   --enable-signals
 ```

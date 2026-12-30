@@ -1,0 +1,9 @@
+.git
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+prismatic_state/
+__pycache__/
+.venv_dev/

@@ -17,6 +17,11 @@ Two schemes live here:
 
    Every rejection path returns a short machine-readable reason code so the
    caller can log it to the audit ledger without leaking secret material.
+
+Rejection recording (:func:`record_ledger_auth_failure`) is one ledger
+row per delivery by default, or -- with
+``PRISMATIC_AGGREGATE_WEBHOOK_AUTH_FAILURES=1`` -- one aggregated
+signal row per (source, reason, window) with a count (K04).
 """
 
 from __future__ import annotations
@@ -25,13 +30,16 @@ import hashlib
 import hmac
 import logging
 import os
+import threading
 import time
 import uuid
+from typing import Any
 
 logger = logging.getLogger(__name__)
 
 SIGNATURE_HEADER = "X-Prismatic-Signature"
 DEFAULT_MAX_AGE_SECONDS = 300
+DEFAULT_AGGREGATION_WINDOW_SECONDS = 3600
 
 
 # ── Configuration ────────────────────────────────────────────────────
@@ -77,9 +85,7 @@ def get_max_age_seconds() -> int:
 # ── Prismatic generic scheme ─────────────────────────────────────────
 
 
-def sign_delivery(
-    secret: str, body: bytes, timestamp: int | None = None
-) -> str:
+def sign_delivery(secret: str, body: bytes, timestamp: int | None = None) -> str:
     """Build an ``X-Prismatic-Signature`` header value for a delivery.
 
     Operator/test helper — this is how a sender signs a webhook delivery.
@@ -94,16 +100,12 @@ def sign_delivery(
 def _parse_signature_header(value: str) -> tuple[int, str] | None:
     """Parse ``t=<ts>,v1=<hex>``. Returns ``(timestamp, hex)`` or None."""
     try:
-        parts = dict(
-            item.split("=", 1) for item in value.split(",") if "=" in item
-        )
+        parts = dict(item.split("=", 1) for item in value.split(",") if "=" in item)
         ts = int(parts["t"].strip())
         presented = parts["v1"].strip().lower()
     except (KeyError, ValueError, AttributeError):
         return None
-    if len(presented) != 64 or any(
-        c not in "0123456789abcdef" for c in presented
-    ):
+    if len(presented) != 64 or any(c not in "0123456789abcdef" for c in presented):
         return None
     return ts, presented
 
@@ -134,9 +136,7 @@ def verify_delivery(
         return False, "stale-timestamp"
     signed = f"{ts}.".encode("utf-8") + body
     for secret in secrets:
-        expected = hmac.new(
-            secret.encode("utf-8"), signed, hashlib.sha256
-        ).hexdigest()
+        expected = hmac.new(secret.encode("utf-8"), signed, hashlib.sha256).hexdigest()
         if hmac.compare_digest(expected, presented):
             return True, "ok"
     return False, "bad-signature"
@@ -163,9 +163,7 @@ def verify_vendor_hmac(
     presented = presented_hex.strip().lower()
     match = False
     for secret in secrets:
-        expected = hmac.new(
-            secret.encode("utf-8"), body, hashlib.sha256
-        ).hexdigest()
+        expected = hmac.new(secret.encode("utf-8"), body, hashlib.sha256).hexdigest()
         # compare_digest across every secret: no early exit, no slot oracle.
         if hmac.compare_digest(expected, presented):
             match = True
@@ -173,29 +171,235 @@ def verify_vendor_hmac(
 
 
 # ── Audit logging (best-effort, never raises) ────────────────────────
+#
+# Default (flag off): one hypervisor audit-ledger row per rejected
+# delivery -- the legacy behavior that produced ~988
+# WEBHOOK_AUTH_FAILED rows/day from a steady stream of deliveries that
+# never authenticate (each row carried a fresh uuid task_id, so the
+# rows were structurally undedupable).
+#
+# With PRISMATIC_AGGREGATE_WEBHOOK_AUTH_FAILURES=1 (K04, plan item 1):
+# failures aggregate into ONE signal-store row per
+# (source, reason, window) with a live ``count`` field, routed through
+# the K03 dedupe store with explicit system attribution
+# (scope="system", subsystem="gateway.webhook_auth"). The remote
+# address is deliberately NOT part of the aggregate identity --
+# rotating remotes must not be able to recreate one row per delivery;
+# first/last remote are kept in the row metadata instead. The first
+# failure in a window also writes one ledger marker row so the
+# hash-chained audit ledger still traces every window; subsequent
+# failures in the window only increment the count. Nothing is
+# silently dropped: if the signal store is unavailable, the failure
+# falls back to the legacy per-event ledger row. Fail-closed
+# verification above is untouched either way.
 
 
-def record_ledger_auth_failure(
-    source: str, reason: str, *, remote: str | None = None
-) -> None:
-    """Write a rejected webhook delivery to the hypervisor audit ledger.
+def aggregation_enabled() -> bool:
+    """Whether auth-failure aggregation is on (default off, advisory)."""
+    return os.environ.get("PRISMATIC_AGGREGATE_WEBHOOK_AUTH_FAILURES") == "1"
 
-    Best-effort by design — logging must never break the request path or
-    leak secret material. The ledger payload carries only the source,
-    the machine-readable reason code, and (optionally) the remote address.
-    Callers pair this with the redacted event-bus notification.
+
+def get_aggregation_window_seconds() -> int:
+    """Aggregation window length in seconds (default one hour)."""
+    raw = os.environ.get("PRISMATIC_WEBHOOK_AUTH_AGGREGATION_WINDOW_SECONDS", "")
+    try:
+        window = int(raw)
+    except (TypeError, ValueError):
+        window = DEFAULT_AGGREGATION_WINDOW_SECONDS
+    if window < 1:
+        logger.warning(
+            "PRISMATIC_WEBHOOK_AUTH_AGGREGATION_WINDOW_SECONDS=%r invalid;"
+            " using default %d",
+            raw,
+            DEFAULT_AGGREGATION_WINDOW_SECONDS,
+        )
+        return DEFAULT_AGGREGATION_WINDOW_SECONDS
+    return window
+
+
+def _record_ledger_row(
+    source: str,
+    reason: str,
+    remote: str | None,
+    *,
+    window_start: int | None = None,
+    window_seconds: int | None = None,
+) -> bool:
+    """Write one WEBHOOK_AUTH_FAILED ledger row; return success.
+
+    Without a window this is the legacy per-event row (fresh uuid
+    task_id). With a window it is the once-per-window aggregate
+    marker, keyed deterministically by source + window start.
     """
-    payload = {"source": source, "reason": reason}
+    payload: dict[str, Any] = {"source": source, "reason": reason}
     if remote:
         payload["remote"] = remote
+    if window_start is not None:
+        payload["aggregated"] = True
+        payload["window_start"] = window_start
+        payload["window_seconds"] = window_seconds
+        task_id = f"webhook-auth-{source}-{window_start}"
+    else:
+        task_id = f"webhook-auth-{source}-{uuid.uuid4().hex[:12]}"
     try:
         from prismatic.hypervisor.ledger import get_hypervisor_ledger
 
         get_hypervisor_ledger().record_event(
-            task_id=f"webhook-auth-{source}-{uuid.uuid4().hex[:12]}",
+            task_id=task_id,
             producer="gateway",
             action="WEBHOOK_AUTH_FAILED",
             payload=payload,
         )
+        return True
     except Exception as exc:  # noqa: BLE001 — logging is best-effort
         logger.warning("webhook auth-failure ledger write failed: %s", exc)
+        return False
+
+
+# One cached store connection per resolved path: reopening (and
+# re-running schema checks) per rejected delivery would put SQLite
+# setup on the request path for a stream that arrives ~3x/minute.
+_aggregate_store: Any = None
+_aggregate_store_path: str | None = None
+_aggregate_store_lock = threading.Lock()
+
+
+def _get_aggregate_store() -> Any:
+    global _aggregate_store, _aggregate_store_path
+    path = os.environ.get("PRISMATIC_SIGNAL_STORE", "prismatic_state/signals.db")
+    with _aggregate_store_lock:
+        if _aggregate_store is None or _aggregate_store_path != path:
+            if _aggregate_store is not None:
+                try:
+                    _aggregate_store.close()
+                except Exception:  # noqa: BLE001 — replacing a stale handle
+                    pass
+            from prismatic.signals import SignalStore
+
+            _aggregate_store = SignalStore(path)
+            _aggregate_store_path = path
+        return _aggregate_store
+
+
+def _drop_aggregate_store() -> None:
+    global _aggregate_store, _aggregate_store_path
+    with _aggregate_store_lock:
+        if _aggregate_store is not None:
+            try:
+                _aggregate_store.close()
+            except Exception:  # noqa: BLE001 — already failing over
+                pass
+        _aggregate_store = None
+        _aggregate_store_path = None
+
+
+def record_ledger_auth_failure(
+    source: str,
+    reason: str,
+    *,
+    remote: str | None = None,
+    now: float | None = None,
+    synthetic: bool = False,
+) -> dict[str, Any]:
+    """Record a rejected webhook delivery. Best-effort, never raises.
+
+    Default: one audit-ledger row per delivery (legacy). With
+    aggregation enabled: one aggregated signal row per
+    (source, reason, window) carrying a ``count``, plus one ledger
+    marker row for the first failure in each window; a signal-store
+    failure falls back to the legacy ledger row so a rejection is
+    never silently dropped. ``synthetic`` events (drills/replays)
+    never write ledger rows and carry ``synthetic=1`` in the store.
+
+    Returns a summary dict: ``mode`` is ``"ledger"``,
+    ``"aggregated"``, ``"ledger-fallback"``, or
+    ``"synthetic-skipped"``; ``count`` is the aggregate count after
+    this event (None outside aggregated mode); ``window_start`` and
+    ``aggregated_created`` describe the aggregate row when relevant.
+    Callers pair this with the redacted event-bus notification.
+    """
+    if not aggregation_enabled():
+        if synthetic:
+            return {
+                "mode": "synthetic-skipped",
+                "count": None,
+                "window_start": None,
+                "aggregated_created": None,
+            }
+        _record_ledger_row(source, reason, remote)
+        return {
+            "mode": "ledger",
+            "count": None,
+            "window_start": None,
+            "aggregated_created": None,
+        }
+
+    window_seconds = get_aggregation_window_seconds()
+    seen_at = now if now is not None else time.time()
+    window_start = int(seen_at // window_seconds) * window_seconds
+    metadata: dict[str, Any] = {}
+    if remote:
+        metadata["first_remote"] = remote
+        metadata["last_remote"] = remote
+    try:
+        from prismatic.attribution import Attribution
+        from prismatic.signals import SignalEvent
+
+        store = _get_aggregate_store()
+        _, count, created = store.emit_aggregated(
+            SignalEvent(
+                source="gateway",
+                type="WEBHOOK_AUTH_FAILED",
+                attribution=Attribution(
+                    scope="system", subsystem="gateway.webhook_auth"
+                ),
+                payload={
+                    "source": source,
+                    "reason": reason,
+                    "window_start": window_start,
+                    "window_seconds": window_seconds,
+                },
+                synthetic=synthetic,
+            ),
+            now=seen_at,
+            metadata=metadata,
+        )
+    except Exception as exc:  # noqa: BLE001 — never drop a rejection
+        logger.warning(
+            "webhook auth-failure aggregation failed (%s);"
+            " falling back to per-event ledger row",
+            exc,
+        )
+        _drop_aggregate_store()
+        if synthetic:
+            return {
+                "mode": "synthetic-skipped",
+                "count": None,
+                "window_start": window_start,
+                "aggregated_created": None,
+            }
+        _record_ledger_row(source, reason, remote)
+        return {
+            "mode": "ledger-fallback",
+            "count": None,
+            "window_start": window_start,
+            "aggregated_created": None,
+        }
+
+    if created and not synthetic:
+        # Once-per-window hash-chained marker. If this write fails the
+        # count is already recorded in the signal store, so the
+        # rejection is still not dropped; the helper logs the failure.
+        _record_ledger_row(
+            source,
+            reason,
+            remote,
+            window_start=window_start,
+            window_seconds=window_seconds,
+        )
+    return {
+        "mode": "aggregated",
+        "count": count,
+        "window_start": window_start,
+        "aggregated_created": created,
+    }

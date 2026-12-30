@@ -1,0 +1,24 @@
+# Prismatic Engine
+
+> Auditable control plane for AI agents. Verdicts (CLEAN / REPAIR / REJECT / ESCALATE / BLOCKED) are derived from check evidence, never from the agent's own claim. Run and merge receipts are Ed25519-signed over canonical JSON and verifiable offline. Empty or incomplete evidence is BLOCKED, never a pass.
+
+Claims on this site are classified LIVE (executed and verified), ADVISORY (primitive exists, surrounding system not claimed), or ROADMAP (not built yet). See the evidence page for the full classification and reproduction commands.
+
+## Pages
+
+- [Home](https://prismaticengine.com/): overview
+- [How It Works](https://prismaticengine.com/how-it-works): verdict and receipt mechanics
+- [Evidence](https://prismaticengine.com/evidence): auditable claims, LIVE / ADVISORY / ROADMAP, with demo commands
+- [Use Cases](https://prismaticengine.com/use-cases): practical scenarios, labeled LIVE / ADVISORY / ROADMAP
+- [Compare](https://prismaticengine.com/compare): Prismatic vs observability, guardrail, orchestration, CI, supply-chain, data, and monitoring tools; tandem use for each
+- [Notes](https://prismaticengine.com/changelog): build-in-public notes with receipts
+- [Autonomy Tiers](https://prismaticengine.com/autonomy-tiers): earned-autonomy model (roadmap beyond report-only)
+- [Plugins & Harnesses](https://prismaticengine.com/plugins-harnesses): plugin and harness direction (roadmap)
+
+## Reproduce
+
+From a clone, Python 3.10+, zero required dependencies:
+
+    PYTHONPATH=src python3 -m prismatic_engine demo --out-dir /tmp/prismatic-demo
+    PYTHONPATH=src python3 -m prismatic_engine verify /tmp/prismatic-demo/run-receipt.json --pubkey "$(cat /tmp/prismatic-demo/public-key.txt)"
+    PYTHONPATH=src python3 -m unittest discover -s tests -v

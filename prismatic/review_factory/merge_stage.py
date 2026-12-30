@@ -28,11 +28,11 @@ Ladder mapping:
        authorization. ``live_tiers`` may not contain 2 or 3 — rejected at
        config time.
 
-Env overrides (all optional; defaults keep the stage inert):
-
-  PRISMATIC_RF_MERGE_AUTHORITY=1      enable the stage
-  PRISMATIC_RF_MERGE_DRY_RUN=0        allow live merges (default 1 = dry-run)
-  PRISMATIC_RF_MERGE_LIVE_TIERS=0,1   tiers allowed to merge live
+Arming (single ceremony): T1 moves only on a valid signed ``t1_armed``
+trust-ledger record (see ``prismatic.review_factory.arming``). The old
+``PRISMATIC_RF_MERGE_AUTHORITY`` / ``PRISMATIC_RF_MERGE_DRY_RUN`` /
+``PRISMATIC_RF_MERGE_LIVE_TIERS`` environment variables are RETIRED and
+ignored (a warning is logged if set).
 """
 
 from __future__ import annotations
@@ -43,6 +43,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Optional
 
+from prismatic.review_factory import arming
 from prismatic.review_factory.models import ReviewJobState
 
 logger = logging.getLogger(__name__)
@@ -57,13 +58,6 @@ _AUTO_MERGEABLE_TIERS = frozenset({0, 1})
 # the default detector from the shipped policy"; an explicit None disables
 # the screen entirely.
 _UNSET: Any = object()
-
-
-def _env_flag(name: str, default: bool) -> bool:
-    raw = os.environ.get(name)
-    if raw is None:
-        return default
-    return raw.strip().lower() in {"1", "true", "yes", "on"}
 
 
 @dataclass
@@ -89,21 +83,28 @@ class MergeStageConfig:
 
     @classmethod
     def from_env(cls) -> "MergeStageConfig":
-        raw_tiers = os.environ.get("PRISMATIC_RF_MERGE_LIVE_TIERS", "").strip()
-        tiers: set[int] = set()
-        for part in raw_tiers.split(","):
-            part = part.strip()
-            if not part:
-                continue
-            try:
-                tiers.add(int(part))
-            except ValueError:
-                logger.warning("ignoring invalid live tier %r", part)
-        return cls(
-            enabled=_env_flag("PRISMATIC_RF_MERGE_AUTHORITY", False),
-            dry_run=_env_flag("PRISMATIC_RF_MERGE_DRY_RUN", True),
-            live_tiers=frozenset(tiers),
-        )
+        """Return the inert default config.
+
+        The ``PRISMATIC_RF_MERGE_AUTHORITY`` / ``PRISMATIC_RF_MERGE_DRY_RUN`` /
+        ``PRISMATIC_RF_MERGE_LIVE_TIERS`` environment variables are RETIRED:
+        T1 arming is now the single signed ``t1_armed`` trust-ledger record
+        (see ``prismatic.review_factory.arming``), and the daemon wires the
+        merge stage from that record. If any of the retired variables is set,
+        a warning is logged so operators are not silently confused; the
+        values are ignored.
+        """
+        for name in (
+            "PRISMATIC_RF_MERGE_AUTHORITY",
+            "PRISMATIC_RF_MERGE_DRY_RUN",
+            "PRISMATIC_RF_MERGE_LIVE_TIERS",
+        ):
+            if os.environ.get(name) is not None:
+                logger.warning(
+                    "ignoring retired env var %s: T1 arming now comes from the "
+                    "signed t1_armed trust-ledger record (arming ceremony)",
+                    name,
+                )
+        return cls()
 
 
 @dataclass
@@ -111,8 +112,9 @@ class MergeStageResult:
     """Outcome of one merge-stage decision."""
 
     job_id: str
-    action: str  # skipped_disabled | refused_tier | authorize_failed |
-    #            # dry_run_ok | merged | failed
+    action: str  # skipped_disabled | refused_tier | refused_autonomy |
+    #            # refused_not_armed | authorize_failed | dry_run_ok |
+    #            # merged | failed | judgment_escalated
     merge_sha: str = ""
     authorization_id: str = ""
     error: str = ""
@@ -158,6 +160,25 @@ class MergeStage:
     def process(self, job: Any) -> MergeStageResult:
         """Run the staged merge decision for one leased MERGE_READY job."""
         job_id = job.review_job_id
+
+        # The single arming consult: T1 moves only on a valid signed arming
+        # record. This gate runs before everything else — a missing, invalid,
+        # or expired record leaves the stage inert for this job.
+        arming_status = arming.t1_arming_status()
+        if not arming_status["armed"]:
+            self._audit_once(
+                job_id,
+                "auto_merge_refused_not_armed",
+                {"reason": arming_status["reason"]},
+            )
+            logger.info(
+                "auto-merge refused for job %s: T1 not armed (%s)",
+                job_id,
+                arming_status["reason"],
+            )
+            return MergeStageResult(job_id=job_id, action="refused_not_armed")
+        arming_tier = int((arming_status["record"] or {}).get("tier", 1))
+
         tier = int(getattr(job, "risk_tier", 1) or 0)
 
         # Tier 2/3: NEVER auto-merge. Fail closed before anything else.
@@ -209,7 +230,54 @@ class MergeStage:
         # audit trail and the merge-stage audit; the verdict is advisory
         # only — the pipeline is NEVER halted and nothing is quarantined
         # by this path. Inert while the novelty policy is disabled.
-        self._novelty_screen(job, job_id)
+        # Trip flags ARE fed into the earned-autonomy consult below, so the
+        # novelty-clean predicate is enforced when the detector is armed.
+        novelty_flags, novelty_inert = self._novelty_screen(job, job_id)
+
+        # L2 judgment layer (Jev validation-loop plan section 8): Jev judges
+        # only what the deterministic floor cannot decide. CLEAN-only (jobs
+        # reach MERGE_READY only on a deterministic CLEAN; evaluate() asserts
+        # it), behind the default-off CallSiteGate("review_judgment") and the
+        # tiering rule (tier-0 trivial diffs skip). Fail-open: any judgment
+        # failure leaves the deterministic verdict standing. PAUSE on CLEAN
+        # escalates via apply_jev_advice and the merge is never authorized.
+        if self._judgment_holds_for_human(job, job_id, tier):
+            return MergeStageResult(job_id=job_id, action="judgment_escalated")
+
+        # Earned-autonomy tier consult (Phase 3 wiring): the phase-2 policy
+        # engine decides whether this tier/change-class may auto-merge.
+        # Fail-closed: any consult failure refuses. The consult runs in
+        # dry-run mode too — dry_run_ok means "would have merged under
+        # autonomy".
+        autonomy_allowed, autonomy_reason = self._autonomy_consult(
+            job,
+            arming_tier=arming_tier,
+            novelty_flags=novelty_flags,
+            novelty_inert=novelty_inert,
+        )
+        if not autonomy_allowed:
+            self._audit(
+                job_id,
+                "auto_merge_refused_autonomy",
+                {
+                    "risk_tier": tier,
+                    "reason": autonomy_reason,
+                    "note": (
+                        "earned-autonomy policy engine refused the merge; "
+                        "no authorization was created"
+                    ),
+                },
+            )
+            logger.info(
+                "auto-merge refused by autonomy consult for job %s: %s",
+                job_id,
+                autonomy_reason,
+            )
+            return MergeStageResult(
+                job_id=job_id,
+                action="refused_autonomy",
+                error=autonomy_reason,
+            )
 
         auth_id = self.queue.authorize_merge(job_id, actor=actor)
         if not auth_id:
@@ -399,7 +467,7 @@ class MergeStage:
             expected_schema_hash=_get("novelty_expected_schema_hash", None),
         )
 
-    def _novelty_screen(self, job: Any, job_id: str) -> None:
+    def _novelty_screen(self, job: Any, job_id: str) -> tuple[tuple[str, ...], bool]:
         """Run the monitor-only novelty screen for a merge candidate.
 
         The shipped novelty policy is disabled, so this is inert until the
@@ -410,15 +478,22 @@ class MergeStage:
         quarantined by this path. Enforcing mode is a separate
         phase-advancement step consumed by the quarantine-routing path,
         which is deliberately NOT wired here.
+
+        Returns ``(trip_flags, inert)``: the tripped novelty input names
+        (fed into the earned-autonomy consult so the novelty-clean
+        predicate is actually enforced when the detector is armed), and
+        whether the screen was inert (detector missing/disabled/failed —
+        the consult records a ``novelty_inert`` note as evidence the
+        predicate was vacuous, never a quiet pass).
         """
         detector = self.novelty_detector
         if detector is None:
-            return
+            return (), True
         try:
             result = detector.evaluate(self._novelty_input_for_job(job, job_id))
         except Exception as exc:
             logger.warning("novelty screen failed for %s: %s", job_id, exc)
-            return
+            return (), True
         self._audit(
             job_id,
             "merge_novelty_screen",
@@ -435,6 +510,147 @@ class MergeStage:
                 ),
             },
         )
+        flags = tuple(t.input for t in result.trips)
+        # Disabled/invalid detector = the novelty-clean predicate was
+        # vacuous for this candidate (recorded as a novelty_inert note by
+        # the consult, never a quiet pass).
+        inert = result.state in ("disabled", "invalid")
+        return flags, inert
+
+    # ── L2 judgment screen ─────────────────────────────────────────
+
+    def _judgment_holds_for_human(self, job: Any, job_id: str, tier: int) -> bool:
+        """Run the L2 Jev judgment screen on a merge-ready job.
+
+        Returns True only when Jev escalated CLEAN -> human review is
+        required (the caller must not authorize the merge). Everything else
+        -- gate closed, tier-0 skip, null judgment, CLEAR, any failure --
+        returns False: fail-open toward the deterministic result, since Jev
+        can only escalate.
+
+        Guarded like the #547 wiring: a judgment failure must never break
+        the hot path.
+
+        Note: on ESCALATE the job stays MERGE_READY (the human-wait state)
+        with merge authorization withheld -- that IS the pause-for-human the
+        plan's L3 describes. MERGE_READY has no ->QUARANTINED edge in the
+        state graph and quarantine_routing.py is explicitly shadow-only, so
+        no state transition is attempted here.
+        """
+        try:
+            from prismatic.jev.gates import CallSiteGate, apply_jev_advice
+            from prismatic.review_factory.judge import (
+                JUDGMENT_CALL_SITE,
+                artifact_from_review_job,
+                build_judge,
+                judgment_advice,
+                maybe_evaluate,
+            )
+        except Exception as exc:
+            logger.warning("judgment layer unavailable for %s: %s", job_id, exc)
+            return False
+        try:
+            if not CallSiteGate(JUDGMENT_CALL_SITE).allow():
+                return False
+            artifact = artifact_from_review_job(job)
+            judgment = maybe_evaluate(
+                build_judge(),
+                artifact,
+                "CLEAN",  # MERGE_READY is only reachable on deterministic CLEAN
+                tier=tier,
+                novelty_flagged=bool(artifact.get("novelty_flagged", False)),
+                first_time_author=bool(artifact.get("first_time_author", False)),
+            )
+            if judgment.skipped is not None:
+                self._audit(
+                    job_id,
+                    "merge_stage_judgment_skipped",
+                    {
+                        "judgment_skipped": judgment.skipped,
+                        "risk_tier": tier,
+                        "explicit_non_claims": list(judgment.explicit_non_claims),
+                    },
+                )
+                return False
+            self._audit(job_id, "merge_stage_judgment", judgment.to_audit_dict())
+            # The judge speaks {CLEAR, PAUSE}; the enforcer speaks
+            # {CLEAN, REPAIR, REJECT, ESCALATE} -- judgment_advice bridges
+            # the two vocabularies (PAUSE -> ESCALATE advice).
+            final = apply_jev_advice("CLEAN", judgment_advice(judgment))
+            if final == "ESCALATE":
+                self._audit(
+                    job_id,
+                    "merge_stage_judgment_escalated",
+                    {
+                        "decision": judgment.decision,
+                        "confidence": judgment.confidence,
+                        "trace_id": judgment.trace_id,
+                        "note": (
+                            "Jev escalated a deterministic-CLEAN job; merge "
+                            "authorization withheld for human review"
+                        ),
+                    },
+                )
+                logger.info(
+                    "judgment escalated job %s (trace %s); merge withheld",
+                    job_id,
+                    judgment.trace_id,
+                )
+                return True
+            return False
+        except Exception as exc:
+            logger.warning(
+                "judgment screen failed for %s (deterministic stands): %s",
+                job_id,
+                exc,
+            )
+            return False
+
+    # ── earned-autonomy consult (lazy phase-2 boundary) ────────────
+
+    def _autonomy_consult(
+        self,
+        job: Any,
+        *,
+        arming_tier: int = 1,
+        judgment: Any = None,
+        novelty_flags: tuple[str, ...] = (),
+        novelty_inert: bool = False,
+    ) -> tuple[bool, str]:
+        """Consult the earned-autonomy tier engine for one merge candidate.
+
+        Returns (allowed, reason). Fail-closed: the merge is refused
+        whenever the phase-2 module is absent or any part of the consult
+        raises. The tier comes from the signed T1 arming record (consulted
+        by the caller in ``process()``) — the ledger ``current_tier`` no
+        longer arms anything, and the ``PRISMATIC_AUTONOMY_ENABLED`` brake
+        no longer gates merges (emergency stop is the disarm ceremony).
+        ``novelty_flags`` carries the novelty screen's trips so the
+        novelty-clean predicate is enforced when the detector is armed;
+        ``novelty_inert`` notes the predicate was vacuous (never a quiet
+        pass).
+        """
+        try:
+            from prismatic.review_factory import autonomy
+        except Exception:
+            logger.debug("earned-autonomy autonomy module absent; merge withheld")
+            return False, "autonomy_module_absent"
+        try:
+            from prismatic.review_factory.merge_executor import classify_change_class
+
+            decision = autonomy.can_auto_merge(
+                tier=int(arming_tier),
+                change_class=classify_change_class(job),
+                deterministic_verdict=getattr(job, "deterministic_verdict", "UNKNOWN"),
+                judgment=judgment,
+                brake_engaged=False,
+                novelty_flags=tuple(novelty_flags),
+                novelty_inert=bool(novelty_inert),
+            )
+            return bool(decision.allowed), str(decision.reason)
+        except Exception as exc:
+            logger.warning("earned-autonomy consult failed: %s", exc)
+            return False, "autonomy_consult_error"
 
     # ── audit helpers ────────────────────────────────────────────
 

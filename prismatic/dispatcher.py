@@ -60,8 +60,6 @@ from .linear_rate_limit import (
     LinearRateLimitCircuitOpen,
     ensure_linear_circuit_closed,
     get_linear_rate_limit_snapshot,
-    record_linear_response_headers,
-    trip_linear_circuit_from_error,
 )
 from .core.governor import DistributedComputeGovernor
 
@@ -74,94 +72,41 @@ except ImportError:
     _HAS_IPC_BRIDGE = False
 
 
-class LinearBudgetExhaustedError(RuntimeError):
-    """Raised when the Linear API budget is exhausted for this cycle."""
-
-
-DISPATCHER_POLLING_BUDGET_MARKER = "DISPATCHER_POLLING_BUDGET_OK"
-DEFAULT_POLL_MAX_CALLS_PER_CYCLE = int(
-    os.environ.get("PRISMATIC_POLL_MAX_LINEAR_CALLS_PER_CYCLE", "6")
-)
-DEFAULT_LABEL_SCAN_TTL_SECONDS = int(
-    os.environ.get("PRISMATIC_POLL_LABEL_SCAN_TTL_SECONDS", "300")
-)
-DEFAULT_ROUTE_SCAN_CADENCE = int(
-    os.environ.get("PRISMATIC_POLL_ROUTE_SCAN_CADENCE", "10")
-)
-DEFAULT_AGENT_SCAN_CADENCE = int(
-    os.environ.get("PRISMATIC_POLL_AGENT_SCAN_CADENCE", "1")
-)
-DEFAULT_RECOVERY_SCAN_CADENCE = int(
-    os.environ.get("PRISMATIC_POLL_RECOVERY_SCAN_CADENCE", "20")
-)
-DEFAULT_ORIGIN_SCAN_CADENCE = int(
-    os.environ.get("PRISMATIC_POLL_ORIGIN_SCAN_CADENCE", "20")
-)
-DEFAULT_PIPELINE_SCAN_CADENCE = int(
-    os.environ.get("PRISMATIC_POLL_PIPELINE_SCAN_CADENCE", "20")
+# ═══════════════════════════════════════════════════════════════
+# Linear GraphQL client + polling budget (moved to prismatic/linear/client.py
+# — Phase 1 of the dispatcher-removal plan, t_350929e6). Re-exported so the
+# gateway (:9000 polling-budget panel), the dispatch loop, and existing tests
+# keep working until Phases 2-6 retire the dispatcher.
+# ═══════════════════════════════════════════════════════════════
+from .linear.client import (  # noqa: E402,F401  (re-exports)
+    _env_int,
+    _linear_api_key,
+    _persist_polling_budget_status,
+    _polling_budget_state_path,
+    DEFAULT_AGENT_SCAN_CADENCE,
+    DEFAULT_LABEL_SCAN_TTL_SECONDS,
+    DEFAULT_ORIGIN_SCAN_CADENCE,
+    DEFAULT_PIPELINE_SCAN_CADENCE,
+    DEFAULT_POLL_MAX_CALLS_PER_CYCLE,
+    DEFAULT_RECOVERY_SCAN_CADENCE,
+    DEFAULT_ROUTE_SCAN_CADENCE,
+    DISPATCHER_POLLING_BUDGET_MARKER,
+    LinearBudgetExhaustedError,
+    LinearCycleBudget,
+    get_dispatcher_polling_budget_snapshot,
+    gql,
+    label_scan_ttl_seconds,
+    linear_broad_poll_allowed,
+    poll_fallback_enabled,
+    poll_max_calls_per_cycle,
+    scan_cadence,
+    section_due,
+    skip_budget_section,
 )
 _POLL_CYCLE_NUMBER = 0
 _CURRENT_POLL_BUDGET: "LinearCycleBudget | None" = None
 _LABEL_SCAN_CACHE: dict[tuple[str, str, int], tuple[float, list[dict[str, Any]]]] = {}
 _LAST_POLL_BUDGET_STATUS: dict[str, Any] = {}
-
-
-@dataclass
-class LinearCycleBudget:
-    max_calls: int
-    cycle_number: int
-    poll_fallback_enabled: bool
-    calls_used: int = 0
-    calls_by_source: dict[str, int] = field(default_factory=dict)
-    cache_hits: int = 0
-    cache_misses: int = 0
-    skipped_sections: list[str] = field(default_factory=list)
-    last_skip_reason: str | None = None
-
-    def remaining(self) -> int:
-        return max(0, self.max_calls - self.calls_used)
-
-    def consume(self, source: str) -> None:
-        if self.calls_used >= self.max_calls:
-            self.last_skip_reason = f"linear call budget exhausted before {source}"
-            raise LinearBudgetExhaustedError(self.last_skip_reason)
-        self.calls_used += 1
-        self.calls_by_source[source] = self.calls_by_source.get(source, 0) + 1
-
-    def skip(self, section: str, reason: str) -> None:
-        if section not in self.skipped_sections:
-            self.skipped_sections.append(section)
-        self.last_skip_reason = reason
-
-    def as_dict(self, *, rate_limit_cooldown_active: bool = False) -> dict[str, Any]:
-        return {
-            "marker": DISPATCHER_POLLING_BUDGET_MARKER,
-            "poll_fallback_enabled": self.poll_fallback_enabled,
-            "cycle_number": self.cycle_number,
-            "max_calls_per_cycle": self.max_calls,
-            "calls_used_this_cycle": self.calls_used,
-            "last_cycle_calls": self.calls_used,
-            "calls_remaining_this_cycle": self.remaining(),
-            "calls_by_source": dict(sorted(self.calls_by_source.items())),
-            "cache_hits": self.cache_hits,
-            "cache_misses": self.cache_misses,
-            "skipped_sections": list(self.skipped_sections),
-            "last_skip_reason": self.last_skip_reason,
-            "rate_limit_cooldown_active": rate_limit_cooldown_active,
-            "label_scan_ttl_seconds": label_scan_ttl_seconds(),
-            "cadence": {
-                "pipeline_scan": scan_cadence("pipeline_scan"),
-                "route_scan": scan_cadence("route_scan"),
-                "agent_scan": scan_cadence("agent_scan"),
-                "recovery_scan": scan_cadence("recovery_scan"),
-                "origin_scan": scan_cadence("origin_scan"),
-            },
-            "non_claims": {
-                "webhook_queue_active": False,
-                "assigned_agent_event_dispatch": False,
-                "linear_mutation_applied": False,
-            },
-        }
 
 
 mode_switch = get_mode_switch()
@@ -516,16 +461,36 @@ DEFAULT_DB_PATH: str = os.path.join(
     "event_router.db",
 )
 
-# Agent binary paths — override via env vars
-AGY_PATH: str = os.environ.get("AGY_PATH", "agy")
-JULES_PATH: str = os.environ.get("JULES_PATH", "jules")
-CODEX_PATH: str = os.environ.get("CODEX_PATH", "codex")
 
 # Polling interval (seconds)
 POLL_INTERVAL: int = int(os.environ.get("PRISMATIC_POLL_INTERVAL", "30"))
-MAX_CYCLES_BEFORE_RECOVER: int = int(
-    os.environ.get("PRISMATIC_MAX_CYCLES_BEFORE_RECOVER", "6")
+def _int_env(name: str, default: int) -> int:
+    """Read an int env var; fall back to *default* with a warning on garbage.
+
+    Import-time ``int(os.environ.get(...))`` turns a typo'd env var into a
+    ValueError that kills the whole module import. Prefer a loud default.
+    """
+    raw = os.environ.get(name)
+    if raw is None:
+        return default
+    try:
+        return int(raw)
+    except (TypeError, ValueError):
+        print(
+            f"[dispatcher] WARNING: {name}={raw!r} is not an integer; "
+            f"using default {default}"
+        )
+        return default
+
+
+MAX_CYCLES_BEFORE_RECOVER: int = _int_env(
+    "PRISMATIC_MAX_CYCLES_BEFORE_RECOVER", 6
 )
+
+# Page size for the stalled-AGY label scan. Tracker pruning below only runs
+# when the fetch was NOT truncated (len < this), since a full page may hide
+# more stalled issues.
+_STALL_SCAN_MAX_ISSUES = 20
 
 # Nudge directory for file-based signal providers
 NUDGE_DIR: str = os.environ.get("PRISMATIC_NUDGE_DIR", "/tmp/prismatic")
@@ -643,226 +608,6 @@ def log_completed_pipeline_metrics(
         print(f"[dispatcher] Failed to write metrics: {exc}")
 
 
-def _env_int(name: str, default: int) -> int:
-    try:
-        return max(0, int(os.environ.get(name, str(default))))
-    except ValueError:
-        return default
-
-
-def poll_fallback_enabled() -> bool:
-    value = os.environ.get("PRISMATIC_POLL_FALLBACK_ENABLED", "1").strip().lower()
-    return value not in {"0", "false", "no", "off", "disabled"}
-
-
-def poll_max_calls_per_cycle() -> int:
-    return _env_int(
-        "PRISMATIC_POLL_MAX_LINEAR_CALLS_PER_CYCLE", DEFAULT_POLL_MAX_CALLS_PER_CYCLE
-    )
-
-
-def label_scan_ttl_seconds() -> int:
-    return _env_int(
-        "PRISMATIC_POLL_LABEL_SCAN_TTL_SECONDS", DEFAULT_LABEL_SCAN_TTL_SECONDS
-    )
-
-
-def scan_cadence(section: str) -> int:
-    defaults = {
-        "pipeline_scan": DEFAULT_PIPELINE_SCAN_CADENCE,
-        "route_scan": DEFAULT_ROUTE_SCAN_CADENCE,
-        "agent_scan": DEFAULT_AGENT_SCAN_CADENCE,
-        "recovery_scan": DEFAULT_RECOVERY_SCAN_CADENCE,
-        "origin_scan": DEFAULT_ORIGIN_SCAN_CADENCE,
-    }
-    env_names = {
-        "pipeline_scan": "PRISMATIC_POLL_PIPELINE_SCAN_CADENCE",
-        "route_scan": "PRISMATIC_POLL_ROUTE_SCAN_CADENCE",
-        "agent_scan": "PRISMATIC_POLL_AGENT_SCAN_CADENCE",
-        "recovery_scan": "PRISMATIC_POLL_RECOVERY_SCAN_CADENCE",
-        "origin_scan": "PRISMATIC_POLL_ORIGIN_SCAN_CADENCE",
-    }
-    return max(1, _env_int(env_names[section], defaults[section]))
-
-
-def _polling_budget_state_path() -> Path:
-    explicit = os.environ.get("PRISMATIC_DISPATCHER_POLLING_BUDGET_STATE")
-    if explicit:
-        return Path(explicit)
-    state_dir = Path(
-        os.environ.get("PRISMATIC_STATE_DIR", str(Path.cwd() / "prismatic_state"))
-    )
-    return state_dir / "dispatcher_polling_budget_state.json"
-
-
-def _persist_polling_budget_status(status: dict[str, Any]) -> None:
-    global _LAST_POLL_BUDGET_STATUS
-    _LAST_POLL_BUDGET_STATUS = status
-    try:
-        path = _polling_budget_state_path()
-        path.parent.mkdir(parents=True, exist_ok=True)
-        tmp = path.with_suffix(path.suffix + ".tmp")
-        tmp.write_text(json.dumps(status, indent=2, sort_keys=True))
-        tmp.replace(path)
-    except Exception as exc:
-        print(f"[dispatcher] polling budget status write failed: {exc}")
-
-
-def get_dispatcher_polling_budget_snapshot() -> dict[str, Any]:
-    if _LAST_POLL_BUDGET_STATUS:
-        return dict(_LAST_POLL_BUDGET_STATUS)
-    path = _polling_budget_state_path()
-    try:
-        raw = json.loads(path.read_text())
-        if isinstance(raw, dict):
-            return raw
-    except (FileNotFoundError, OSError, json.JSONDecodeError):
-        pass
-    snapshot = get_linear_rate_limit_snapshot()
-    return {
-        "marker": DISPATCHER_POLLING_BUDGET_MARKER,
-        "poll_fallback_enabled": poll_fallback_enabled(),
-        "cycle_number": 0,
-        "max_calls_per_cycle": poll_max_calls_per_cycle(),
-        "calls_used_this_cycle": 0,
-        "last_cycle_calls": 0,
-        "calls_remaining_this_cycle": poll_max_calls_per_cycle(),
-        "calls_by_source": {},
-        "cache_hits": 0,
-        "cache_misses": 0,
-        "skipped_sections": [],
-        "last_skip_reason": None,
-        "rate_limit_cooldown_active": bool(snapshot.get("cooldown_active")),
-        "label_scan_ttl_seconds": label_scan_ttl_seconds(),
-        "cadence": {
-            "pipeline_scan": scan_cadence("pipeline_scan"),
-            "route_scan": scan_cadence("route_scan"),
-            "agent_scan": scan_cadence("agent_scan"),
-            "recovery_scan": scan_cadence("recovery_scan"),
-            "origin_scan": scan_cadence("origin_scan"),
-        },
-        "non_claims": {
-            "webhook_queue_active": False,
-            "assigned_agent_event_dispatch": False,
-            "linear_mutation_applied": False,
-        },
-    }
-
-
-def section_due(section: str, cycle_number: int) -> bool:
-    cadence = scan_cadence(section)
-    return cadence <= 1 or cycle_number % cadence == 0
-
-
-def skip_budget_section(section: str, reason: str) -> None:
-    if _CURRENT_POLL_BUDGET is not None:
-        _CURRENT_POLL_BUDGET.skip(section, reason)
-    print(f"[dispatcher] polling budget skip {section}: {reason}")
-
-
-# ═══════════════════════════════════════════════════════════════
-# Linear GraphQL helpers
-# ═══════════════════════════════════════════════════════════════
-
-
-def _linear_api_key() -> str:
-    """Get the Linear API key from the environment.
-
-    Raises RuntimeError if ``LINEAR_API_KEY`` is not set.
-    """
-    key = os.environ.get("LINEAR_API_KEY")
-    if not key:
-        raise RuntimeError("LINEAR_API_KEY environment variable is required")
-    return key
-
-
-def gql(
-    query: str,
-    variables: dict[str, Any] | None = None,
-    *,
-    source: str = "dispatcher.gql",
-) -> dict[str, Any]:
-    """Execute a Linear GraphQL query or mutation with request-count circuit breaking.
-
-    Uses the ``LINEAR_API_KEY`` env var for authentication. No
-    ``Bearer`` prefix is added — the raw key value is used directly
-    as the HTTP ``Authorization`` header (Linear's API token format).
-    """
-    import urllib.request
-    import urllib.error
-
-    try:
-        ensure_linear_circuit_closed(source=source)
-    except LinearRateLimitCircuitOpen as exc:
-        raise LinearBudgetExhaustedError(str(exc)) from exc
-
-    if _CURRENT_POLL_BUDGET is not None:
-        _CURRENT_POLL_BUDGET.consume(source)
-
-    api_key = _linear_api_key()
-    payload = json.dumps(
-        {
-            "query": query,
-            "variables": variables or {},
-        }
-    ).encode("utf-8")
-
-    req = urllib.request.Request(
-        "https://api.linear.app/graphql",
-        data=payload,
-        headers={
-            "Content-Type": "application/json",
-            "Authorization": api_key,  # No "Bearer" prefix
-        },
-        method="POST",
-    )
-
-    try:
-        with urllib.request.urlopen(req, timeout=30) as resp:
-            body = json.loads(resp.read().decode("utf-8"))
-            record_linear_response_headers(resp.headers, source=source)
-    except urllib.error.HTTPError as exc:
-        raw_body = exc.read().decode(errors="replace")
-        try:
-            error_payload: Any = json.loads(raw_body)
-        except json.JSONDecodeError:
-            error_payload = raw_body
-        tripped = trip_linear_circuit_from_error(error_payload, source=source)
-        if tripped:
-            raise LinearBudgetExhaustedError(
-                f"Linear API rate-limit circuit open: {tripped.get('reason')}"
-            ) from exc
-        raise RuntimeError(f"Linear API HTTP {exc.code}: {raw_body[:500]}") from exc
-    except (urllib.error.URLError, OSError, json.JSONDecodeError) as exc:
-        raise RuntimeError(f"Linear API request failed: {exc}") from exc
-
-    if "errors" in body:
-        tripped = trip_linear_circuit_from_error(body, source=source)
-        if tripped:
-            raise LinearBudgetExhaustedError(
-                f"Linear API rate-limit circuit open: {tripped.get('reason')}"
-            )
-        raise RuntimeError(
-            f"Linear API error(s): {json.dumps(body['errors'], indent=2)[:1000]}"
-        )
-
-    return body.get("data", {})
-
-
-def linear_broad_poll_allowed(*, source: str = "dispatcher.broad_poll") -> bool:
-    """Return False when request-count cooldown should skip broad Linear scans."""
-
-    snapshot = get_linear_rate_limit_snapshot()
-    if snapshot.get("cooldown_active"):
-        print(
-            "[dispatcher] Linear rate-limit circuit open; "
-            f"skipping broad poll source={source} until {snapshot.get('cooldown_until')} "
-            f"reason={snapshot.get('reason')}"
-        )
-        return False
-    return True
-
-
 # ═══════════════════════════════════════════════════════════════
 # Linear Label / Issue helpers
 # ═══════════════════════════════════════════════════════════════
@@ -875,7 +620,7 @@ def get_label_id(label_name: str, *, team_id: str | None = None) -> str | None:
     automatically.
 
     Args:
-        label_name: Display name of the label (e.g. ``"agent::fred"``).
+        label_name: Display name of the label (e.g. ``"agent:fred"``).
         team_id: Team ID override. Falls back to ``TEAM_ID`` constant.
 
     Returns:
@@ -1041,7 +786,7 @@ def report_lane_starvation(
     agent_name: str, candidate_count: int, gated_count: int
 ) -> None:
     """Emit a visible no-runnable-work signal for an agent lane."""
-    label = f"agent::{agent_name}"
+    label = f"agent:{agent_name}"
     if candidate_count == 0:
         print(
             f"[dispatcher] 🟡 STARVED {label}: no candidate issues found for this lane"
@@ -1109,8 +854,8 @@ def transition_label(
 
     Args:
         issue_id: Linear issue UUID.
-        remove_label: Name of the label to remove (e.g. ``"agent::fred"``).
-        add_label: Name of the label to add (e.g. ``"agent::kai"``).
+        remove_label: Name of the label to remove (e.g. ``"agent:fred"``).
+        add_label: Name of the label to add (e.g. ``"agent:kai"``).
         team_id: Team ID for label resolution.
 
     Returns:
@@ -1337,164 +1082,19 @@ def record_launch_record(
 
 
 # ═══════════════════════════════════════════════════════════════
-# Agent Configuration
+# Agent Configuration (moved to prismatic/agent_config.py — Phase 1 of the
+# dispatcher-removal plan, t_350929e6). Re-exported so existing consumers
+# (tests patching dispatcher.AGENT_CONFIG / AGY_PATH / JULES_PATH / CODEX_PATH,
+# api/routers/jobs.py) keep working until Phases 2-6 retire the dispatcher.
 # ═══════════════════════════════════════════════════════════════
-
-def _build_dynamic_agent_config() -> dict[str, dict[str, Any]]:
-    """Dynamically discover and construct agent configuration dictionary."""
-    config: dict[str, dict[str, Any]] = {}
-    try:
-        from prismatic.agents.discovery import AgentDiscoveryService
-        profiles = AgentDiscoveryService.get_agents()
-        for p in profiles:
-            agent_id = p.agent_id.lower()
-            harness = str((p.metadata or {}).get("harness", "") or "").lower()
-            if not harness:
-                if "agy" in agent_id or "antigravity" in agent_id:
-                    harness = "antigravity"
-                elif "jules" in agent_id:
-                    harness = "jules"
-                elif "codex" in agent_id:
-                    harness = "codex"
-                else:
-                    harness = "hermes"
-
-            if "antigravity" in harness or "agy" in harness:
-                exe = AGY_PATH
-                mode = "launch"
-            elif "jules" in harness:
-                exe = JULES_PATH
-                mode = "launch"
-            elif "codex" in harness:
-                exe = CODEX_PATH
-                mode = "launch"
-            else:
-                exe = f"hermes --profile {p.agent_id}"
-                mode = "signal"
-            config[agent_id] = {
-                "executable": exe,
-                "mode": mode,
-                "timeout": 600,
-                "next_label": "",
-                "description": f"{p.name} — {p.role}",
-                "model": p.active_model,
-                "harness": harness,
-            }
-    except Exception:
-        pass
-
-    # Dispatch lanes for registered launchers that discovery does not cover
-    # (jules/codex use external binaries configured via JULES_PATH/CODEX_PATH
-    # and have mode-switch transitions registered in dispatch_once).
-    for agent_id, exe in (("jules", JULES_PATH), ("codex", CODEX_PATH)):
-        if agent_id not in config:
-            config[agent_id] = {
-                "executable": exe,
-                "mode": "launch",
-                "timeout": 600,
-                "next_label": "",
-                "description": f"{agent_id} — external agent launcher",
-                "harness": agent_id,
-            }
-
-    if not config:
-        config = {
-            "orchestrator": {
-                "executable": AGY_PATH,
-                "mode": "launch",
-                "timeout": 600,
-                "next_label": "",
-                "description": "Sovereign Orchestration Agent",
-            },
-            "architect": {
-                "executable": AGY_PATH,
-                "mode": "launch",
-                "timeout": 900,
-                "next_label": "",
-                "description": "System Architecture & Spec Agent",
-            },
-            "executor": {
-                "executable": AGY_PATH,
-                "mode": "launch",
-                "timeout": 1200,
-                "next_label": "",
-                "description": "Code Execution & Refactoring Agent",
-            },
-            "verifier": {
-                "executable": AGY_PATH,
-                "mode": "launch",
-                "timeout": 600,
-                "next_label": "",
-                "description": "Deterministic Verification & Test Agent",
-            },
-            "curator": {
-                "executable": AGY_PATH,
-                "mode": "launch",
-                "timeout": 300,
-                "next_label": "",
-                "description": "Ledger & Audit Curation Agent",
-            },
-        }
-    return config
-
-
-class DynamicAgentConfigDict(dict):
-    """Dict proxy that transparently refreshes discovered agents if empty."""
-
-    def __init__(self, *args: Any, **kwargs: Any) -> None:
-        super().__init__(*args, **kwargs)
-        self._last_refresh = 0.0
-        self._ttl = 30.0
-        self._refreshing = False
-
-    def _ensure_fresh(self) -> None:
-        if self._refreshing:
-            return
-        now = time.time()
-        if super().__len__() == 0 or (now - self._last_refresh > self._ttl):
-            self._refreshing = True
-            try:
-                fresh = _build_dynamic_agent_config()
-                self.clear()
-                self.update(fresh)
-                self._last_refresh = now
-            finally:
-                self._refreshing = False
-
-    def __getitem__(self, key: Any) -> Any:
-        self._ensure_fresh()
-        return super().__getitem__(key)
-
-    def __iter__(self) -> Any:
-        self._ensure_fresh()
-        return super().__iter__()
-
-    def __len__(self) -> int:
-        self._ensure_fresh()
-        return super().__len__()
-
-    def __contains__(self, key: Any) -> bool:
-        self._ensure_fresh()
-        return super().__contains__(key)
-
-    def keys(self) -> Any:
-        self._ensure_fresh()
-        return super().keys()
-
-    def values(self) -> Any:
-        self._ensure_fresh()
-        return super().values()
-
-    def items(self) -> Any:
-        self._ensure_fresh()
-        return super().items()
-
-    def get(self, key: Any, default: Any = None) -> Any:
-        self._ensure_fresh()
-        return super().get(key, default)
-
-
-AGENT_CONFIG: dict[str, dict[str, Any]] = DynamicAgentConfigDict(_build_dynamic_agent_config())
+from .agent_config import (  # noqa: E402,F401  (re-exports)
+    AGENT_CONFIG,
+    AGY_PATH,
+    CODEX_PATH,
+    DynamicAgentConfigDict,
+    JULES_PATH,
+    _build_dynamic_agent_config,
+)
 
 
 # Jules host-path pre-screen: Jules sessions cannot safely inspect host-only
@@ -1808,6 +1408,79 @@ def _assigned_agent_execution_prompt(
     )
 
 
+def _repair_agent_execution_prompt(payload: dict[str, Any]) -> str:
+    """Build the wake prompt for a review-factory repair dispatch.
+
+    Unlike the generic Linear-task prompt, this renders the repair brief the
+    worker needs: what failed, what to fix, and how to re-queue the job for
+    re-verification. All fields come from the repair payload (see
+    ReviewQueue._repair_context in prismatic/review_factory/queue.py).
+    """
+    review_job_id = str(payload.get("review_job_id") or "")
+    agent = str(payload.get("target_agent") or "agent").upper()
+    title = str(payload.get("title") or f"REPAIR: {review_job_id or 'repair'}")
+    requeue = payload.get("requeue")
+    requeue = requeue if isinstance(requeue, dict) else {}
+    requeue_method = str(
+        requeue.get("method") or "ReviewQueue.requeue_repaired_candidate"
+    )
+    cls_name, _, meth_name = requeue_method.rpartition(".")
+    requeue_call = f"{cls_name}().{meth_name}" if cls_name and meth_name else requeue_method
+    findings = payload.get("findings") or []
+    if not isinstance(findings, list):
+        findings = [findings]
+    lines = [
+        f"You are {agent} executing one Prismatic Engine repair task: {review_job_id or title}.",
+        "",
+        f"Title: {title}",
+        f"Review job id: {review_job_id or 'n/a'}",
+        f"Verdict: {payload.get('verdict') or 'n/a'}",
+        f"Receipt: {payload.get('receipt_id') or 'n/a'}",
+        f"Failure reason: {payload.get('failure_reason') or 'see findings'}",
+        "",
+        "Findings to fix:",
+    ]
+    if findings:
+        for finding in findings[:10]:
+            if isinstance(finding, dict):
+                lines.append(
+                    "- [{}] {}: {}".format(
+                        finding.get("severity", "?"),
+                        finding.get("check") or finding.get("code") or "finding",
+                        finding.get("message") or finding.get("detail") or "",
+                    ).rstrip()
+                )
+            else:
+                lines.append(f"- {finding}")
+        if len(findings) > 10:
+            lines.append(
+                f"- ... and {len(findings) - 10} more finding(s); see the repair brief"
+            )
+    else:
+        lines.append("- (no structured findings recorded)")
+    description = str(payload.get("description") or "")
+    if description:
+        lines += ["", "Repair brief:", description]
+    lines += [
+        "",
+        "When the fix is committed, re-queue the job for re-verification:",
+        "from prismatic.review_factory.queue import ReviewQueue",
+        f"{requeue_call}({review_job_id!r}, new_candidate_commit, new_candidate_tree)",
+        "",
+        "Required final compact packet:",
+        "COMMAND=<main command(s) or action taken>",
+        "RESULT=<PASS|BLOCKED|FAIL>",
+        "LOG=<path to detailed log/artifact>",
+        "SCOPE=<files/features verified>",
+        "AD_HOC_OR_CANONICAL=<ad-hoc targeted|canonical suite>",
+        "NOT_CLAIMING=<explicit non-claims>",
+        "MARKER=<ISSUE_SPECIFIC_OK_OR_BLOCKED>",
+        "",
+        "Do not claim the repair is complete unless the fix is committed and the job is re-queued.",
+    ]
+    return "\n".join(lines)
+
+
 def launch_visible_hermes_agent(
     agent: str,
     issue_id: str,
@@ -1818,6 +1491,7 @@ def launch_visible_hermes_agent(
     cycle_id: str | None = None,
     request_id: str | None = None,
     run_id: str = "",
+    prompt: str | None = None,
 ) -> subprocess.Popen | None:
     """Launch Fred/Kai as actual Hermes profile executions with durable logs.
 
@@ -1844,10 +1518,14 @@ def launch_visible_hermes_agent(
     safe_issue = re.sub(r"[^A-Za-z0-9_.-]+", "-", identifier or issue_id or "task")[:80]
     ts = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     log_path = log_dir / f"hermes-{agent}-{safe_issue}-{ts}.log"
-    prompt = _assigned_agent_execution_prompt(
-        agent, identifier or issue_id, title=title, run_id=run_id
+    wake_prompt = (
+        prompt
+        if prompt is not None
+        else _assigned_agent_execution_prompt(
+            agent, identifier or issue_id, title=title, run_id=run_id
+        )
     )
-    cmd = [hermes, "--profile", profile, "-z", prompt]
+    cmd = [hermes, "--profile", profile, "-z", wake_prompt]
     try:
         emit_visible_agent_stream_event(
             agent,
@@ -3092,6 +2770,10 @@ def dispatch_assigned_agent_event(
         }
     launcher_map = launchers or AGENT_LAUNCHERS
     title = str(payload.get("title") or identifier)
+    is_repair = str(payload.get("kind") or "") == "review-factory-repair" or str(
+        row.get("event_type") or ""
+    ) == "task.review-factory"
+    repair_prompt = _repair_agent_execution_prompt(payload) if is_repair else None
     emit_visible_agent_stream_event(
         target, identifier, "WAKE_STARTED", title=title, run_id=run_id
     )
@@ -3107,6 +2789,7 @@ def dispatch_assigned_agent_event(
                 cycle_id=str(row.get("cycle_id") or ""),
                 request_id=str(row.get("request_id") or row.get("event_id") or ""),
                 run_id=run_id,
+                prompt=repair_prompt,
             )
         if not proc:
             proc = launcher_map[target](identifier, title=title, priority=3)
@@ -3425,6 +3108,35 @@ def dispatch_issue_by_identifier(
     return dispatch_assigned_agent_event(normalize_row(row), **kwargs)
 
 
+def dispatch_repair_by_identifier(
+    identifier: str, **kwargs: Any
+) -> dict[str, Any] | None:
+    """Bounded queue drain entrypoint for review-factory repair events.
+
+    Same mechanics as dispatch_issue_by_identifier: look up the pending queue
+    row by identifier, normalize it, and dispatch to the assigned agent. The
+    repair payload carries its agent in ``target_agent``/``agent``/``agent_name``
+    keys (see ReviewQueue._repair_context), which resolve_assigned_agent picks
+    up. Idempotent: once dispatched, the row leaves 'pending' and a redelivery
+    resolves to no_op.
+    """
+    from .ingestion_queue import QUEUE_TABLE, _connect, normalize_row
+
+    with _connect() as conn:
+        row = conn.execute(
+            f"SELECT * FROM {QUEUE_TABLE} WHERE identifier = ? AND dispatch_status = 'pending' ORDER BY COALESCE(received_at, 0) ASC, id ASC LIMIT 1",
+            (identifier,),
+        ).fetchone()
+    if row is None:
+        return {
+            "ok": False,
+            "status": "no_op",
+            "reason": "no pending queue row for identifier",
+            "wakes": [],
+        }
+    return dispatch_assigned_agent_event(normalize_row(row), **kwargs)
+
+
 # ═══════════════════════════════════════════════════════════════
 # Process observer — fixes GRO-2979 / GRO-2978 closure gap.
 #
@@ -3683,8 +3395,11 @@ def setup_pipeline_issues(max_issues: int = 20) -> list[dict[str, Any]]:
 def cleanup_stale_agy(max_age_minutes: int = 5) -> int:
     """Kill AGY processes older than *max_age_minutes*.
 
-    Scans the process table for ``agy`` processes and sends SIGTERM
-    to any that have been running longer than the threshold.
+    Scans the process table for processes whose executable/process
+    name is exactly ``agy`` and sends SIGTERM to any that have been
+    running longer than the threshold.  A process that merely
+    mentions ``agy`` in an argument (for example an rsync
+    ``--exclude 'agy_warm_cache/'``) is never matched.
 
     Args:
         max_age_minutes: Maximum allowed lifetime in minutes.
@@ -3699,20 +3414,26 @@ def cleanup_stale_agy(max_age_minutes: int = 5) -> int:
     try:
         # Use ps to find AGY processes with their start times
         result = _subprocess.run(
-            ["ps", "-eo", "pid,etime,args", "--no-headers"],
+            ["ps", "-eo", "pid,etime,comm,args", "--no-headers"],
             capture_output=True,
             text=True,
             timeout=10,
         )
 
         for line in result.stdout.splitlines():
-            if "agy" not in line.lower():
-                continue
-            parts = line.strip().split(None, 2)
-            if len(parts) < 3:
+            parts = line.strip().split(None, 3)
+            if len(parts) < 4:
                 continue
             pid_str = parts[0]
             etime_str = parts[1]
+            comm = parts[2]
+            argv0 = parts[3].split(None, 1)[0]
+            # Exact executable/process-name match only.  Never match
+            # a substring elsewhere in the command line: backup rsync
+            # was SIGTERMed every 5 minutes because its arguments
+            # contained --exclude 'agy_warm_cache/'.
+            if comm != "agy" and os.path.basename(argv0) != "agy":
+                continue
 
             # Parse elapsed time format: [[DD-]hh:]mm:ss
             age_seconds = _parse_etime(etime_str)
@@ -3773,7 +3494,7 @@ def recover_stalled_agy(
     """Retry stalled AGY tasks, then escalate to another agent.
 
     A stalled AGY task is one where the issue still has an
-    ``agent::agy`` label after ``MAX_CYCLES_BEFORE_RECOVER``
+    ``agent:agy`` label after ``MAX_CYCLES_BEFORE_RECOVER``
     dispatcher cycles with no visible progress.
 
     .. note::
@@ -3803,8 +3524,29 @@ def recover_stalled_agy(
     )
 
     try:
-        # Find issues with agent::agy label that have been seen multiple cycles
-        issues = get_issues_with_label("agent::agy")
+        # Find issues with agent:agy label that have been seen multiple cycles.
+        # Canonical Linear label is single-colon (docs/proof-loop-demo-wedge.md);
+        # the old double-colon query matched nothing, so stalled AGY work was
+        # never recovered.
+        issues = get_issues_with_label(
+            "agent:agy", max_issues=_STALL_SCAN_MAX_ISSUES
+        )
+
+        # Prune tracker rows for issues no longer carrying agent:agy so a
+        # future stall episode starts with a fresh count. Skipped when the
+        # fetch was truncated (a full page may hide more stalled issues).
+        if len(issues) < _STALL_SCAN_MAX_ISSUES:
+            seen_ids = [issue["id"] for issue in issues]
+            if seen_ids:
+                placeholders = ",".join("?" * len(seen_ids))
+                cursor.execute(
+                    "DELETE FROM agy_stall_tracker "
+                    f"WHERE issue_id NOT IN ({placeholders})",
+                    seen_ids,
+                )
+            else:
+                cursor.execute("DELETE FROM agy_stall_tracker")
+            conn.commit()
 
         for issue in issues:
             issue_id = issue["id"]
@@ -3821,37 +3563,84 @@ def recover_stalled_agy(
             else:
                 cycle_count = 1
 
+            # Preserve a prior escalation: INSERT OR REPLACE would reset
+            # escalated=0 every cycle and re-trigger the full escalation.
             cursor.execute(
                 """
-                INSERT OR REPLACE INTO agy_stall_tracker
+                INSERT INTO agy_stall_tracker
                     (issue_id, cycle_count, last_seen, escalated)
                 VALUES (?, ?, ?, 0)
+                ON CONFLICT(issue_id) DO UPDATE SET
+                    cycle_count = excluded.cycle_count,
+                    last_seen = excluded.last_seen
                 """,
                 (issue_id, cycle_count, datetime.now(timezone.utc).isoformat()),
             )
             conn.commit()
+            cursor.execute(
+                "SELECT escalated FROM agy_stall_tracker WHERE issue_id = ?",
+                (issue_id,),
+            )
+            already_escalated = bool(cursor.fetchone()[0])
 
             if cycle_count >= max_retries:
-                transition = ("execute", "review")
-                if not mode_switch.request_approval(
-                    *transition,
-                    is_escalation=True,
-                    reason=f"AGY stalled after {max_retries} cycles",
-                ):
-                    add_comment(
-                        issue_id,
-                        f"Transition paused: Escalation {transition[0]} -> {transition[1]} after AGY stalled. Comment /approve to continue.",
+                identifier = issue.get("identifier", issue_id)
+                if already_escalated:
+                    # A previous escalation attempt did not clear the
+                    # agent:agy label (its label transition likely failed).
+                    # Complete it WITHOUT repeating the kill-all: retry only
+                    # the transition, then the notify/launch steps.
+                    try:
+                        transition_label(
+                            issue_id,
+                            remove_label="agent:agy",
+                            add_label=f"agent:{escalate_to}",
+                        )
+                    except Exception as exc:  # noqa: BLE001 - best-effort recovery
+                        print(
+                            f"[dispatcher] stuck-AGY label re-transition "
+                            f"failed for {identifier}: {exc}"
+                        )
+                        continue
+                    print(
+                        f"[dispatcher] stuck-AGY label transition recovered "
+                        f"for {identifier}; completing escalation"
                     )
-                    continue
-                # Escalate — kill AGY and transition to escalate_to agent
-                cleanup_stale_agy(max_age_minutes=0)  # Kill all AGY processes
-
-                # Transition label
-                transition_label(
-                    issue_id,
-                    remove_label="agent::agy",
-                    add_label=f"agent::{escalate_to}",
-                )
+                else:
+                    transition = ("execute", "review")
+                    if not mode_switch.request_approval(
+                        *transition,
+                        is_escalation=True,
+                        reason=f"AGY stalled after {max_retries} cycles",
+                    ):
+                        add_comment(
+                            issue_id,
+                            f"Transition paused: Escalation {transition[0]} -> {transition[1]} after AGY stalled. Comment /approve to continue.",
+                        )
+                        continue
+                    # Record the attempt BEFORE side effects: if the
+                    # transition fails below, later cycles complete the
+                    # escalation instead of re-killing every AGY process.
+                    cursor.execute(
+                        "UPDATE agy_stall_tracker SET escalated = 1 "
+                        "WHERE issue_id = ?",
+                        (issue_id,),
+                    )
+                    conn.commit()
+                    # Escalate — kill AGY and transition to escalate_to agent
+                    cleanup_stale_agy(max_age_minutes=0)  # Kill all AGY procs
+                    try:
+                        transition_label(
+                            issue_id,
+                            remove_label="agent:agy",
+                            add_label=f"agent:{escalate_to}",
+                        )
+                    except Exception as exc:  # noqa: BLE001 - best-effort recovery
+                        print(
+                            f"[dispatcher] escalation label transition "
+                            f"failed for {identifier}: {exc}"
+                        )
+                        continue
 
                 # Post escalation comment
                 add_comment(
@@ -3859,13 +3648,6 @@ def recover_stalled_agy(
                     f"⚠️ **AGY stalled** after {max_retries} cycles. "
                     f"Escalating to **{escalate_to}**.",
                 )
-
-                # Mark as escalated
-                cursor.execute(
-                    "UPDATE agy_stall_tracker SET escalated = 1 WHERE issue_id = ?",
-                    (issue_id,),
-                )
-                conn.commit()
 
                 # Signal the escalation target
                 launcher = AGENT_LAUNCHERS.get(escalate_to)
@@ -3878,7 +3660,7 @@ def recover_stalled_agy(
 
                 print(
                     f"[dispatcher] Escalated stalled AGY issue "
-                    f"{issue.get('identifier', issue_id)} to {escalate_to}"
+                    f"{identifier} to {escalate_to}"
                 )
 
             else:
@@ -3987,12 +3769,27 @@ class EventRouterDedup:
     This is a minimal standalone version (no external deps).
     """
 
+    # ── Dispatch cap (GRO-2979) — hard cap on dispatches per issue ──
+    # Same env vars and defaults as prismatic.dedup so the dispatcher
+    # enforces the same policy as the canonical dedup layer. Read at
+    # import time, matching dedup.py.
+    MAX_DISPATCH_COUNT_PER_ISSUE = _int_env(
+        "PRISMATIC_MAX_DISPATCH_PER_ISSUE", 20
+    )
+    MAX_DISPATCH_WINDOW_HOURS = _int_env(
+        "PRISMATIC_MAX_DISPATCH_WINDOW_HOURS", 48
+    )
+
     def __init__(self, db_path: str | None = None):
         self._db_path = db_path or DEFAULT_DB_PATH
         db_dir = os.path.dirname(self._db_path)
         if db_dir and not os.path.exists(db_dir):
             os.makedirs(db_dir, exist_ok=True)
-        self._conn = sqlite3.connect(self._db_path)
+        self._lock = threading.Lock()
+        # check_same_thread=False: all DB access is serialized by
+        # self._lock (every method takes it); without this, any
+        # cross-thread use raises sqlite3.ProgrammingError.
+        self._conn = sqlite3.connect(self._db_path, check_same_thread=False)
         self._init_db()
 
     def _init_db(self) -> None:
@@ -4031,69 +3828,304 @@ class EventRouterDedup:
             ON label_snapshots(issue_id, label_name)
             """
         )
+        # ── Dispatch cap counters (GRO-2979) ──
+        self._conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS dispatch_counts (
+                issue_id TEXT PRIMARY KEY,
+                count INTEGER NOT NULL DEFAULT 0,
+                last_dispatched_at REAL,
+                first_dispatched_at REAL
+            )
+            """
+        )
         self._conn.commit()
 
     def is_processed(self, issue_id: str, agent_label: str, cycle_id: str) -> bool:
         """Check if this issue+agent+cycle was already processed."""
-        cursor = self._conn.execute(
-            "SELECT 1 FROM dedup_log WHERE issue_id=? AND agent_label=? AND cycle_id=?",
-            (issue_id, agent_label, cycle_id),
-        )
-        return cursor.fetchone() is not None
+        with self._lock:
+            cursor = self._conn.execute(
+                "SELECT 1 FROM dedup_log WHERE issue_id=? AND agent_label=? AND cycle_id=?",
+                (issue_id, agent_label, cycle_id),
+            )
+            return cursor.fetchone() is not None
 
     def mark_processed(self, issue_id: str, agent_label: str, cycle_id: str) -> None:
         """Record that this issue+agent+cycle was processed."""
-        self._conn.execute(
-            """
-            INSERT OR IGNORE INTO dedup_log (issue_id, agent_label, cycle_id, processed_at)
-            VALUES (?, ?, ?, ?)
-            """,
-            (issue_id, agent_label, cycle_id, datetime.now(timezone.utc).isoformat()),
-        )
-        self._conn.commit()
+        with self._lock:
+            self._conn.execute(
+                """
+                INSERT OR IGNORE INTO dedup_log (issue_id, agent_label, cycle_id, processed_at)
+                VALUES (?, ?, ?, ?)
+                """,
+                (issue_id, agent_label, cycle_id, datetime.now(timezone.utc).isoformat()),
+            )
+            self._conn.commit()
 
     def get_cycle_count(self, issue_id: str, agent_label: str) -> int:
         """Count how many cycles this issue has been sitting on a label."""
-        cursor = self._conn.execute(
-            "SELECT COUNT(*) FROM dedup_log WHERE issue_id=? AND agent_label=?",
-            (issue_id, agent_label),
-        )
-        return cursor.fetchone()[0]
+        with self._lock:
+            cursor = self._conn.execute(
+                "SELECT COUNT(*) FROM dedup_log WHERE issue_id=? AND agent_label=?",
+                (issue_id, agent_label),
+            )
+            return cursor.fetchone()[0]
 
     def snapshot_labels(
         self, issue_id: str, label_names: list[str], cycle_id: str
     ) -> None:
         """Record the current label set for an issue in this cycle."""
-        now = datetime.now(timezone.utc).isoformat()
-        self._conn.executemany(
-            """
-            INSERT OR IGNORE INTO label_snapshots
-            (issue_id, label_name, cycle_id, seen_at)
-            VALUES (?, ?, ?, ?)
-            """,
-            [(issue_id, name, cycle_id, now) for name in label_names],
-        )
-        self._conn.commit()
+        with self._lock:
+            now = datetime.now(timezone.utc).isoformat()
+            self._conn.executemany(
+                """
+                INSERT OR IGNORE INTO label_snapshots
+                (issue_id, label_name, cycle_id, seen_at)
+                VALUES (?, ?, ?, ?)
+                """,
+                [(issue_id, name, cycle_id, now) for name in label_names],
+            )
+            self._conn.commit()
 
     def had_label(self, issue_id: str, label_name: str) -> bool:
         """Check if an issue ever had a specific label in any cycle."""
-        cursor = self._conn.execute(
-            "SELECT 1 FROM label_snapshots WHERE issue_id=? AND label_name=?",
-            (issue_id, label_name),
-        )
-        return cursor.fetchone() is not None
+        with self._lock:
+            cursor = self._conn.execute(
+                "SELECT 1 FROM label_snapshots WHERE issue_id=? AND label_name=?",
+                (issue_id, label_name),
+            )
+            return cursor.fetchone() is not None
 
     def had_labels(self, issue_id: str, label_names: list[str]) -> bool:
         """Check if an issue ever had ALL of the specified labels."""
-        placeholders = ",".join("?" * len(label_names))
-        params = [issue_id] + label_names
-        cursor = self._conn.execute(
-            f"SELECT COUNT(DISTINCT label_name) FROM label_snapshots "
-            f"WHERE issue_id=? AND label_name IN ({placeholders})",
-            params,
+        with self._lock:
+            placeholders = ",".join("?" * len(label_names))
+            params = [issue_id] + label_names
+            cursor = self._conn.execute(
+                f"SELECT COUNT(DISTINCT label_name) FROM label_snapshots "
+                f"WHERE issue_id=? AND label_name IN ({placeholders})",
+                params,
+            )
+            count = cursor.fetchone()[0]
+            return count == len(label_names)
+
+    # ── Dispatch cap (GRO-2979) ─────────────────────────────────────
+    # Ported from prismatic.dedup, adapted to this class's tuple-row
+    # style. Guards against retry storms (GRO-2051 re-dispatched 178
+    # times): an issue re-dispatched past the cap inside the window is
+    # auto-marked stuck by the dispatcher's cap check.
+
+    def _ensure_dispatch_counts_table(self) -> None:
+        """Create dispatch_counts (with stuck_notified_at) if missing.
+
+        Must be called with self._lock held. Migrates older tables that
+        predate the stuck-notification column.
+        """
+        self._conn.execute(
+            """CREATE TABLE IF NOT EXISTS dispatch_counts (
+                issue_id TEXT PRIMARY KEY,
+                count INTEGER NOT NULL DEFAULT 0,
+                last_dispatched_at REAL,
+                first_dispatched_at REAL,
+                stuck_notified_at REAL
+            )"""
         )
-        count = cursor.fetchone()[0]
-        return count == len(label_names)
+        cols = {
+            row[1]
+            for row in self._conn.execute("PRAGMA table_info(dispatch_counts)")
+        }
+        if "stuck_notified_at" not in cols:
+            self._conn.execute(
+                "ALTER TABLE dispatch_counts ADD COLUMN stuck_notified_at REAL"
+            )
+        self._conn.commit()
+
+    def stuck_notified(self, issue_id: str) -> bool:
+        """True if the stuck comment was already posted for this episode."""
+        with self._lock:
+            self._ensure_dispatch_counts_table()
+            row = self._conn.execute(
+                "SELECT stuck_notified_at FROM dispatch_counts WHERE issue_id = ?",
+                (issue_id,),
+            ).fetchone()
+            return bool(row and row[0])
+
+    def mark_stuck_notified(self, issue_id: str) -> None:
+        """Record that the stuck comment was posted for this episode."""
+        with self._lock:
+            self._ensure_dispatch_counts_table()
+            now = time.time()
+            self._conn.execute(
+                """INSERT INTO dispatch_counts
+                       (issue_id, count, stuck_notified_at)
+                   VALUES (?, 0, ?)
+                   ON CONFLICT(issue_id) DO UPDATE SET
+                       stuck_notified_at = ?""",
+                (issue_id, now, now),
+            )
+            self._conn.commit()
+
+    def _count_dispatches(self, issue_id: str) -> int:
+        """Return the total recorded dispatch count for *issue_id*.
+
+        Reads from the ``dispatch_counts`` table; creates the table if
+        it doesn't exist. Returns 0 if the issue was never dispatched.
+        """
+        with self._lock:
+            self._ensure_dispatch_counts_table()
+            row = self._conn.execute(
+                "SELECT count FROM dispatch_counts WHERE issue_id = ?",
+                (issue_id,),
+            ).fetchone()
+            return row[0] if row else 0
+
+    def record_dispatch(self, issue_id: str) -> int:
+        """Bump the dispatch counter for *issue_id*. Returns new count.
+
+        Idempotent against back-to-back calls: every dispatch increments
+        exactly once.
+        """
+        with self._lock:
+            self._ensure_dispatch_counts_table()
+            now = time.time()
+            self._conn.execute(
+                """INSERT INTO dispatch_counts
+                       (issue_id, count, last_dispatched_at, first_dispatched_at)
+                   VALUES (?, 1, ?, ?)
+                   ON CONFLICT(issue_id) DO UPDATE SET
+                       count = count + 1,
+                       last_dispatched_at = ?,
+                       stuck_notified_at = NULL""",
+                (issue_id, now, now, now),
+            )
+            self._conn.commit()
+            row = self._conn.execute(
+                "SELECT count FROM dispatch_counts WHERE issue_id = ?",
+                (issue_id,),
+            ).fetchone()
+            return row[0] if row else 0
+
+    def acquire_dispatch_slot(self, issue_id: str) -> tuple[int, bool]:
+        """Atomically check the dispatch cap and reserve a slot.
+
+        Cross-process atomic check-and-increment for the dispatch cap
+        (GRO-2979): the read, the cap decision, and the conditional
+        increment happen inside a single ``BEGIN IMMEDIATE`` write
+        transaction, so two processes can never both pass the check for
+        the last slot. (``self._lock`` only serializes threads within
+        this process; the IMMEDIATE transaction serializes processes.)
+
+        Returns ``(count, over_cap)``. When over cap, the count is left
+        unchanged and no slot is consumed. Otherwise the counter is
+        incremented and ``stuck_notified_at`` is cleared (like
+        ``record_dispatch``) so a fresh storm re-notifies.
+
+        This is the commit-point primitive: call it immediately before
+        launching, not as a separate check-then-act pair.
+        """
+        with self._lock:
+            self._ensure_dispatch_counts_table()
+            self._conn.execute("BEGIN IMMEDIATE")
+            try:
+                row = self._conn.execute(
+                    "SELECT count, last_dispatched_at FROM dispatch_counts "
+                    "WHERE issue_id = ?",
+                    (issue_id,),
+                ).fetchone()
+                count = row[0] if row else 0
+                last_at = (row[1] if row else None) or 0.0
+                window_seconds = self.MAX_DISPATCH_WINDOW_HOURS * 3600
+                over_cap = (
+                    count >= self.MAX_DISPATCH_COUNT_PER_ISSUE
+                    and (time.time() - last_at) <= window_seconds
+                )
+                if over_cap:
+                    self._conn.execute("ROLLBACK")
+                    return count, True
+                now = time.time()
+                self._conn.execute(
+                    """INSERT INTO dispatch_counts
+                           (issue_id, count, last_dispatched_at,
+                            first_dispatched_at)
+                       VALUES (?, 1, ?, ?)
+                       ON CONFLICT(issue_id) DO UPDATE SET
+                           count = count + 1,
+                           last_dispatched_at = ?,
+                           stuck_notified_at = NULL""",
+                    (issue_id, now, now, now),
+                )
+                self._conn.execute("COMMIT")
+            except Exception:
+                try:
+                    self._conn.execute("ROLLBACK")
+                except Exception:
+                    pass
+                raise
+            row = self._conn.execute(
+                "SELECT count FROM dispatch_counts WHERE issue_id = ?",
+                (issue_id,),
+            ).fetchone()
+            return (row[0] if row else 0), False
+
+    def is_over_dispatch_cap(
+        self, issue_id: str, *, window_hours: int | None = None
+    ) -> bool:
+        """True if *issue_id* exceeded the dispatch cap inside the window.
+
+        Reads ``dispatch_counts.count`` and ``last_dispatched_at``;
+        returns True when both:
+          (a) count >= ``MAX_DISPATCH_COUNT_PER_ISSUE``, AND
+          (b) last_dispatched_at is within ``window_hours`` (default
+              ``MAX_DISPATCH_WINDOW_HOURS``).
+        """
+        if window_hours is None:
+            window_hours = self.MAX_DISPATCH_WINDOW_HOURS
+        with self._lock:
+            self._ensure_dispatch_counts_table()
+            row = self._conn.execute(
+                "SELECT count, last_dispatched_at FROM dispatch_counts "
+                "WHERE issue_id = ?",
+                (issue_id,),
+            ).fetchone()
+        if not row:
+            return False
+        count = row[0]
+        last_at = row[1] or 0.0
+        if count < self.MAX_DISPATCH_COUNT_PER_ISSUE:
+            return False
+        window_seconds = window_hours * 3600
+        return (time.time() - last_at) <= window_seconds
+
+    def reset_dispatch_cap(self, issue_id: str) -> dict:
+        """Operator recovery: clear the dispatch-cap episode for *issue_id*.
+
+        Deletes the ``dispatch_counts`` row, resetting the count, the
+        sliding window, and the stuck-notification state, so dispatch can
+        resume immediately without waiting for window expiry. Returns a
+        before/after dict for the operator to inspect.
+        """
+        with self._lock:
+            self._ensure_dispatch_counts_table()
+            row = self._conn.execute(
+                "SELECT count, last_dispatched_at, first_dispatched_at, "
+                "stuck_notified_at FROM dispatch_counts WHERE issue_id = ?",
+                (issue_id,),
+            ).fetchone()
+            before = (
+                {
+                    "count": row[0],
+                    "last_dispatched_at": row[1],
+                    "first_dispatched_at": row[2],
+                    "stuck_notified_at": row[3],
+                }
+                if row
+                else None
+            )
+            self._conn.execute(
+                "DELETE FROM dispatch_counts WHERE issue_id = ?", (issue_id,)
+            )
+            self._conn.commit()
+            return {"issue_id": issue_id, "reset": True, "before": before}
 
     def close(self) -> None:
         self._conn.close()
@@ -4139,11 +4171,9 @@ def detect_origin_completions(
 
     # 1. Snapshot: record current labels for issues the dispatcher
     #    has seen (builds label history over cycles)
-    agent_labels = [f"agent::{name}" for name in AGENT_CONFIG] + [
-        # Also track single-colon variants (actual Linear label names)
-        f"agent:{name}"
-        for name in AGENT_CONFIG
-    ]
+    # Canonical Linear labels are single-colon (docs/proof-loop-demo-wedge.md).
+    # Double-colon variants match nothing in Linear, so they are not queried.
+    agent_labels = [f"agent:{name}" for name in AGENT_CONFIG]
     for label_name in agent_labels:
         try:
             issues = get_issues_with_label(label_name, max_issues=50)
@@ -4187,7 +4217,11 @@ def detect_origin_completions(
         # (b) is NOT the current reviewer (agy) or the terminal (fred)
         origin_agent = None
         for agent_name in AGENT_CONFIG:
-            label = f"agent::{agent_name}"
+            # Single-colon: the skip-list below compares against the
+            # canonical label names, so this must match Linear reality.
+            # (Double-colon here could never match a real snapshot, and the
+            # skip-list comparison was dead code.)
+            label = f"agent:{agent_name}"
             if label in ("agent:agy", "agent:fred", "agent:done"):
                 continue
             if dedup.had_label(issue_id, label):
@@ -4333,7 +4367,7 @@ def dispatch_once(
 
     Process flow:
       1. Discover new pipeline issues (``setup_pipeline_issues``).
-      2. For each configured agent, find issues with ``agent::<name>``
+      2. For each configured agent, find issues with ``agent:<name>``
          label that haven't been dispatched this cycle.
       3. Dispatch each issue to its agent's launch function.
       4. Clean up stale AGY processes.
@@ -4357,6 +4391,8 @@ def dispatch_once(
         poll_fallback_enabled=poll_fallback_enabled(),
     )
     _CURRENT_POLL_BUDGET = cycle_budget
+    import prismatic.linear.client as _linear_client
+    _linear_client._CURRENT_POLL_BUDGET = cycle_budget
     counts: dict[str, int] = {
         "dispatched": 0,
         "pipeline_setup": 0,
@@ -4502,7 +4538,9 @@ def dispatch_once(
         if not linear_poll_allowed or not agent_scan_due:
             counts["broad_poll_skipped"] = 1
             continue
-        label = f"agent::{agent_name}"
+        # Canonical Linear label is single-colon (docs/proof-loop-demo-wedge.md).
+        # Double-colon matched nothing in Linear, so every lane reported STARVED.
+        label = f"agent:{agent_name}"
         try:
             issues = get_issues_with_label(label)
         except LinearBudgetExhaustedError as exc:
@@ -4570,16 +4608,23 @@ def dispatch_once(
                         f"(cap={dedup.MAX_DISPATCH_COUNT_PER_ISSUE}). "
                         f"Skipping dispatch; needs human triage."
                     )
+                    # Notify once per episode: the comment is the
+                    # human-visible stuck mark; reposting it every cycle
+                    # is spam. record_dispatch() clears the flag when a
+                    # dispatch goes through, so a new storm re-notifies.
                     try:
-                        add_comment(
-                            issue_id,
-                            f"⚠️ **Auto-marked stuck**: {stuck_count} "
-                            f"dispatches in "
-                            f"{dedup.MAX_DISPATCH_WINDOW_HOURS}h with no "
-                            f"closure. Cap is "
-                            f"{dedup.MAX_DISPATCH_COUNT_PER_ISSUE}. "
-                            f"Pausing dispatch — needs review.",
-                        )
+                        if not dedup.stuck_notified(issue_id):
+                            posted = add_comment(
+                                issue_id,
+                                f"⚠️ **Auto-marked stuck**: {stuck_count} "
+                                f"dispatches in "
+                                f"{dedup.MAX_DISPATCH_WINDOW_HOURS}h with no "
+                                f"closure. Cap is "
+                                f"{dedup.MAX_DISPATCH_COUNT_PER_ISSUE}. "
+                                f"Pausing dispatch — needs review.",
+                            )
+                            if posted:
+                                dedup.mark_stuck_notified(issue_id)
                     except Exception:
                         pass
                     counts.setdefault("stuck", 0)
@@ -4758,6 +4803,29 @@ def dispatch_once(
                             "cycle_id": cycle_id,
                         }
                     )
+                # ── Dispatch cap: atomic acquire (GRO-2979) ──────
+                # The advisory is_over_dispatch_cap check above can race
+                # across processes (check-then-act). Re-check and reserve
+                # the slot atomically at the commit point — the last
+                # statement before the launch — so the counter can never
+                # overshoot the cap.
+                try:
+                    _slot_count, _slot_over_cap = dedup.acquire_dispatch_slot(issue_id)
+                except Exception as exc:
+                    # Cap telemetry is best-effort; never block dispatch.
+                    print(f"[dispatcher] dispatch-cap acquire failed: {exc}")
+                    _slot_over_cap = False
+                if _slot_over_cap:
+                    print(
+                        f"[dispatcher] \u26a0\ufe0f  STUCK {agent_name} \u2192 "
+                        f"{identifier}: cap reached at commit point; "
+                        "skipping launch."
+                    )
+                    counts.setdefault("stuck", 0)
+                    counts["stuck"] += 1
+                    continue
+                # ── End dispatch cap ─────────────────────────────
+
                 result = launcher(issue_id, **launch_kwargs)
                 if result:
                     dedup.mark_processed(issue_id, label, cycle_id)
@@ -4802,11 +4870,8 @@ def dispatch_once(
                         )
                     # ── End process observer/token drain ───────────────
                     # ── Dispatch counter (GRO-2979) ──────────────────
-                    # Bump per-issue counter so the cap can detect storms.
-                    try:
-                        dedup.record_dispatch(issue_id)
-                    except Exception as exc:
-                        print(f"[dispatcher] record_dispatch failed: {exc}")
+                    # Slot was reserved atomically at the commit point above
+                    # (acquire_dispatch_slot); no post-launch increment.
                     # ── End dispatch counter ──────────────────────────
                     # Emit agent_launched event to IPC bridge
                     _emit_agent_event(
@@ -4892,6 +4957,8 @@ def dispatch_once(
     status["counts"] = dict(counts)
     _persist_polling_budget_status(status)
     _CURRENT_POLL_BUDGET = None
+    import prismatic.linear.client as _linear_client
+    _linear_client._CURRENT_POLL_BUDGET = None
     return counts
 
 
@@ -5123,6 +5190,34 @@ def cmd_doctor(args: Any) -> int:
     return _doctor_run(args)
 
 
+def cmd_reset_dispatch_cap(args: Any) -> int:
+    """Operator recovery after a dispatch-cap episode.
+
+    Clears the dispatch counter / stuck state for one issue so dispatch can
+    resume immediately without waiting for the sliding window to expire.
+    Defaults to the production dedup DB; --db targets a different one.
+    """
+    dedup = EventRouterDedup(db_path=args.db) if args.db else EventRouterDedup()
+    try:
+        state = dedup.reset_dispatch_cap(args.issue_id)
+    finally:
+        dedup.close()
+    if args.json:
+        print(json.dumps(state, indent=2, default=str))
+        return 0
+    before = state["before"]
+    if before is None:
+        print(f"No dispatch-cap record for {args.issue_id}; nothing to reset.")
+        return 0
+    print(f"Dispatch-cap episode cleared for {args.issue_id}:")
+    print(f"  count was:            {before['count']}")
+    print(f"  first dispatched at:  {before['first_dispatched_at']}")
+    print(f"  last dispatched at:   {before['last_dispatched_at']}")
+    print(f"  stuck notified at:    {before['stuck_notified_at']}")
+    print("Dispatch may now resume for this issue.")
+    return 0
+
+
 def main() -> None:
     """Entry point: parse CLI arguments and start the dispatcher.
 
@@ -5261,6 +5356,16 @@ def main() -> None:
     )
     doctor_parser.add_argument("--provider", default=None)
 
+    cap_parser = subparsers.add_parser(
+        "reset-dispatch-cap",
+        help="Operator recovery: clear a dispatch-cap episode for one issue",
+    )
+    cap_parser.add_argument("issue_id", help="Issue ID, e.g. GRO-1234")
+    cap_parser.add_argument(
+        "--db", default=None, help="Dedup DB path (default: production)"
+    )
+    cap_parser.add_argument("--json", action="store_true", help="Emit JSON")
+
     # ── Help / No Command ─────────────────────────────────────
     if len(sys.argv) == 1:
         parser.print_help()
@@ -5299,6 +5404,8 @@ def main() -> None:
         cmd_billing_report(args)
     elif args.command == "doctor":
         sys.exit(cmd_doctor(args))
+    elif args.command == "reset-dispatch-cap":
+        sys.exit(cmd_reset_dispatch_cap(args))
     elif args.command == "serve":
         if args.setup_pipelines:
             issues = setup_pipeline_issues()

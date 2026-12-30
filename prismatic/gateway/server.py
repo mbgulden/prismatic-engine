@@ -186,8 +186,13 @@ from prismatic.completed_work_gate import (
 )
 from prismatic.dispatcher import get_dispatcher_polling_budget_snapshot
 from prismatic.gateway.control_auth import control_authorization_middleware
-from prismatic.gateway.event_bus import get_event_bus
-from prismatic.gateway.ipc_bridge import UnixSocketListener, create_event_ingest_route
+from prismatic.gateway.event_bus import ensure_bus_autoincrement, get_event_bus
+from prismatic.gateway.ipc_bridge import (
+    UnixSocketListener,
+    create_event_ingest_route,
+    cron_event_ws_forwarder,
+    deploy_event_ws_forwarder,
+)
 from prismatic.gateway.workspace_tree import (
     RegistryError,
     WorkspaceTreeError,
@@ -205,6 +210,9 @@ from prismatic.gateway.verification_daemon import (
     start_verification_daemon,
     stop_verification_daemon,
 )
+from prismatic.gateway.webhook_receipt_emitter import handle_github_webhook_event
+from prismatic.gateway.release_info import get_running_sha, write_deployed_sha_marker
+from prismatic.gateway.truth import get_truth_snapshot
 from prismatic.linear_rate_limit import (
     LINEAR_RATE_LIMIT_CIRCUIT_BREAKER_MARKER,
     get_linear_rate_limit_snapshot,
@@ -398,19 +406,78 @@ class GatewayUdsProxy:
 _uds_proxy: GatewayUdsProxy | None = None
 
 
+async def _record_agent_signal_offloop(**kwargs: Any) -> dict[str, Any]:
+    """Record a signal without blocking the event loop on file IO.
+
+    The append is small, but under IO pressure a synchronous write (and the
+    ledger fsync below) stalls every other request, including /health
+    (loop-lag warnings to 27s, Dec 27 2026). Durability is unchanged: the
+    caller still awaits completion, just on a worker thread.
+    """
+    from prismatic.agent_signal_stream import record_agent_signal
+
+    return await asyncio.to_thread(record_agent_signal, **kwargs)
+
+
+async def _ledger_record_offloop(**kwargs: Any) -> Any:
+    """Hypervisor ledger write (SQLite synchronous=FULL fsync) off-loop."""
+    from prismatic.hypervisor.ledger import get_hypervisor_ledger
+
+    return await asyncio.to_thread(get_hypervisor_ledger().record_event, **kwargs)
+
+
+async def _event_loop_lag_monitor(interval: float = 1.0, threshold: float = 2.0) -> None:
+    """Log when the event loop is blocked >threshold (hub stall attribution)."""
+    loop = asyncio.get_running_loop()
+    while True:
+        start = loop.time()
+        await asyncio.sleep(interval)
+        lag = loop.time() - start - interval
+        if lag > threshold:
+            logger.warning("event loop lag %.2fs (threshold %.2fs)", lag, threshold)
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Lifecycle manager for EventBus, IPC bridge, WebSocket broadcaster, and store."""
     global _started_at, _run_store, _ipc_listener, _uds_proxy
 
     _started_at = time.time()
+    write_deployed_sha_marker()
 
     # Initialize EventBus (ensure singleton)
     get_event_bus()
 
+    # Layer (b): migrate any legacy plain-rowid `events` table to AUTOINCREMENT
+    # so a future vacuum/emptied table can never restart rowids under the cursor.
+    # Idempotent (no-op when already AUTOINCREMENT). Non-fatal: a transient DB
+    # hiccup at startup logs a warning and retries next startup — the Layer (a)
+    # vacuum guard and the fail-closed gate still protect the bus meanwhile.
+    try:
+        ensure_bus_autoincrement()
+    except Exception as exc:
+        logger.warning("Bus AUTOINCREMENT migration at startup failed (will retry next start): %s", exc)
+
     # Start IPC bridge Unix socket listener
     _ipc_listener = UnixSocketListener()
     await _ipc_listener.start()
+
+    # Portal Phase 1 (P0 #3): bridge the EventBus to /ws. Deploy lifecycle
+    # events pushed by the receiver over the IPC bridge publish to the bus;
+    # this forwards deploy.* on to the /ws subscribers so the portal
+    # updates live instead of polling the alert log.
+    await get_event_bus().subscribe(deploy_event_ws_forwarder(broadcast_ws_json))
+
+    # WR-2: signed merge receipts for GitHub-UI merges. The /api/gateway/github
+    # route HMAC-verifies deliveries and publishes them to the bus; this
+    # subscriber builds/signs/persists a merge receipt for default-branch
+    # pushes (idempotent on merge SHA), closing the receipt gap for merges
+    # that bypass merge_executor.
+    await get_event_bus().subscribe(handle_github_webhook_event)
+
+    # Cron overhaul WI-4: forward cron.mutated / cron.run_recorded to the
+    # dashboard's /ws clients so the crons tab goes live.
+    await get_event_bus().subscribe(cron_event_ws_forwarder(broadcast_ws_json))
 
     # Start Gateway HTTP Unix socket proxy
     port = int(os.environ.get("PRISMATIC_PORT", "9000"))
@@ -426,6 +493,7 @@ async def lifespan(app: FastAPI):
     store_path = os.path.join(state_dir, "run_records.json")
     _run_store = AgentRunRecordStore(store_path)
 
+    lag_task = asyncio.create_task(_event_loop_lag_monitor())
     logger.info(
         "Gateway started at %s, store=%s, ipc=%s",
         time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
@@ -433,6 +501,7 @@ async def lifespan(app: FastAPI):
         _ipc_listener.socket_path,
     )
     yield
+    lag_task.cancel()
     if _uds_proxy:
         await _uds_proxy.stop()
         _uds_proxy = None
@@ -749,7 +818,16 @@ async def health() -> dict[str, Any]:
         "status": "ok",
         "uptime_seconds": round(uptime, 1),
         "started_at": _started_at,
+        "sha": get_running_sha(),
     }
+
+
+@app.get("/api/gateway/truth")
+def gateway_truth() -> dict[str, Any]:
+    """Read-only truth panels: trust ledger, merge receipts, T1 status,
+    deployed SHA, consumer lag, run receipts. Single atomic snapshot,
+    fail-open per panel."""
+    return get_truth_snapshot()
 
 
 @app.get("/api/harnesses")
@@ -4130,7 +4208,6 @@ async def gateway_ledger_spans(limit: int = 50) -> dict[str, Any]:
 async def gateway_decision_resolve(body: dict[str, Any]) -> dict[str, Any]:
     """Operator endpoint to approve or reject a Tier 3 Attention Barrier decision."""
     from swarmgate.bridge import PendingDecisionStore
-    from prismatic.agent_signal_stream import record_agent_signal
 
     decision_id = body.get("decision_id") or body.get("id")
     approved = bool(body.get("approved", True))
@@ -4146,7 +4223,7 @@ async def gateway_decision_resolve(body: dict[str, Any]) -> dict[str, Any]:
 
     # Emit & broadcast decision resolution
     action_text = "Approved" if approved else "Rejected"
-    sig_item = record_agent_signal(
+    sig_item = await _record_agent_signal_offloop(
         agent="operator",
         severity="info" if approved else "warning",
         event_type="decision_resolved",
@@ -4192,7 +4269,9 @@ async def gateway_agent_signals(
     """Return durable assigned-agent signal/chat/transcript stream for dashboard Signals."""
     from prismatic.agent_signal_stream import list_agent_signals
 
-    return list_agent_signals(limit=limit, agent=agent, include_log_tails=True)
+    return await asyncio.to_thread(
+        list_agent_signals, limit=limit, agent=agent, include_log_tails=True
+    )
 
 
 @app.get("/api/signals/stream")
@@ -4232,7 +4311,9 @@ async def gateway_agent_signals_stream(
 
             # 2. Replay recent snapshot if requested
             if limit > 0:
-                snapshot = list_agent_signals(limit=limit, agent=agent, include_log_tails=False)
+                snapshot = await asyncio.to_thread(
+                    list_agent_signals, limit=limit, agent=agent, include_log_tails=False
+                )
                 snapshot_event = {
                     "type": "signals.snapshot",
                     "count": len(snapshot.get("items", [])),
@@ -4284,7 +4365,6 @@ async def gateway_swarmlock_acquire(body: dict[str, Any]) -> dict[str, Any]:
     """Acquire a workspace or file lock with rich metadata, emit signal, record to Hypervisor Ledger, and broadcast to WebSocket."""
     import uuid
     from prismatic.lock import _get_lock_manager
-    from prismatic.agent_signal_stream import record_agent_signal
 
     paths = body.get("paths") or ([body["resource"]] if body.get("resource") else [])
     resource = body.get("resource") or (paths[0] if paths else "")
@@ -4325,7 +4405,7 @@ async def gateway_swarmlock_acquire(body: dict[str, Any]) -> dict[str, Any]:
     # Record to Hypervisor Ledger
     try:
         from prismatic.hypervisor.ledger import get_hypervisor_ledger
-        get_hypervisor_ledger().record_event(
+        await _ledger_record_offloop(
             task_id=task_id,
             producer=agent_id,
             action="SWARMLOCK_ACQUIRE" if acquired_all else "SWARMLOCK_COLLISION_DEFLECTED",
@@ -4336,7 +4416,7 @@ async def gateway_swarmlock_acquire(body: dict[str, Any]) -> dict[str, Any]:
 
     # Emit & broadcast real-time telemetry signal
     try:
-        sig_item = record_agent_signal(
+        sig_item = await _record_agent_signal_offloop(
             agent=agent_id,
             severity="lease",
             event_type="lock_acquired" if acquired_all else "collision_deflected",
@@ -4391,7 +4471,6 @@ async def gateway_swarmlock_heartbeat(body: dict[str, Any]) -> dict[str, Any]:
 async def gateway_swarmlock_release(body: dict[str, Any]) -> dict[str, Any]:
     """Release a lock, emit release signal, record to Hypervisor Ledger, and broadcast updated status to WebSocket."""
     from prismatic.lock import _get_lock_manager
-    from prismatic.agent_signal_stream import record_agent_signal
 
     paths = body.get("paths") or ([body["resource"]] if body.get("resource") else [])
     resource = body.get("resource") or (paths[0] if paths else "")
@@ -4413,7 +4492,7 @@ async def gateway_swarmlock_release(body: dict[str, Any]) -> dict[str, Any]:
     # Record to Hypervisor Ledger
     try:
         from prismatic.hypervisor.ledger import get_hypervisor_ledger
-        get_hypervisor_ledger().record_event(
+        await _ledger_record_offloop(
             task_id=task_id,
             producer=agent_id,
             action="SWARMLOCK_RELEASE",
@@ -4424,7 +4503,7 @@ async def gateway_swarmlock_release(body: dict[str, Any]) -> dict[str, Any]:
 
     # Emit & broadcast real-time telemetry signal
     try:
-        sig_item = record_agent_signal(
+        sig_item = await _record_agent_signal_offloop(
             agent=agent_id,
             severity="lease",
             event_type="lock_released",
@@ -4444,7 +4523,6 @@ async def gateway_swarmlock_release(body: dict[str, Any]) -> dict[str, Any]:
 async def gateway_swarmlock_evict(body: dict[str, Any]) -> dict[str, Any]:
     """Operator endpoint to force-evict a stale or abandoned lock."""
     from prismatic.lock import _get_lock_manager
-    from prismatic.agent_signal_stream import record_agent_signal
 
     resource = body.get("resource", "")
     reason = body.get("reason", "operator_eviction")
@@ -4456,7 +4534,7 @@ async def gateway_swarmlock_evict(body: dict[str, Any]) -> dict[str, Any]:
     enriched = mgr.get_enriched_status()
 
     try:
-        sig_item = record_agent_signal(
+        sig_item = await _record_agent_signal_offloop(
             agent="operator",
             severity="warning",
             event_type="lock_evicted",
@@ -4475,7 +4553,6 @@ async def gateway_swarmlock_evict(body: dict[str, Any]) -> dict[str, Any]:
 async def gateway_swarmlock_evict_all(body: dict[str, Any] | None = None) -> dict[str, Any]:
     """Operator endpoint to force-evict ALL active lock leases across the fleet."""
     from prismatic.lock import _get_lock_manager
-    from prismatic.agent_signal_stream import record_agent_signal
 
     body = body or {}
     reason = body.get("reason", "operator_emergency_evict_all")
@@ -4492,7 +4569,7 @@ async def gateway_swarmlock_evict_all(body: dict[str, Any] | None = None) -> dic
 
     enriched = mgr.get_enriched_status()
     try:
-        sig_item = record_agent_signal(
+        sig_item = await _record_agent_signal_offloop(
             agent="operator",
             severity="warning",
             event_type="fleet_locks_evicted",
@@ -4597,13 +4674,12 @@ async def gateway_agents_summary() -> dict[str, Any]:
 @app.post("/api/gateway/signals/emit")
 async def gateway_emit_signal(body: dict[str, Any]) -> dict[str, Any]:
     """Emit a durable signal event from CLI, agent harness, or webhook."""
-    from prismatic.agent_signal_stream import record_agent_signal
 
     raw_agent = str(body.get("agent") or body.get("agent_id") or "unknown").strip().lower()
     if raw_agent == "orchestrator":
         raw_agent = "fred"
 
-    item = record_agent_signal(
+    item = await _record_agent_signal_offloop(
         agent=raw_agent,
         event_type=body.get("event_type") or body.get("stage") or "custom",
         issue_id=body.get("issue_id", ""),
@@ -4621,7 +4697,7 @@ async def gateway_emit_signal(body: dict[str, Any]) -> dict[str, Any]:
         pass
     try:
         from prismatic.hypervisor.ledger import get_hypervisor_ledger
-        get_hypervisor_ledger().record_event(
+        await _ledger_record_offloop(
             task_id=body.get("task_id") or body.get("issue_id") or "SYSTEM",
             producer=body.get("agent", "unknown"),
             action=body.get("event_type", "signal"),
@@ -4640,11 +4716,10 @@ async def gateway_emit_signal(body: dict[str, Any]) -> dict[str, Any]:
 @app.post("/api/gateway/signals/nudge")
 async def gateway_nudge_agent(body: dict[str, Any]) -> dict[str, Any]:
     """Inject operator guidance or nudge to an active agent process."""
-    from prismatic.agent_signal_stream import record_agent_signal
 
     agent = body.get("agent", "all")
     message = body.get("message", "")
-    item = record_agent_signal(
+    item = await _record_agent_signal_offloop(
         agent=agent,
         event_type="nudge_injected",
         status="waiting_input",
@@ -4824,7 +4899,6 @@ async def gateway_preview_deliverable(project_slug: str) -> HTMLResponse:
 async def gateway_control_pause(body: dict[str, Any] | None = None) -> dict[str, Any]:
     """Pause the entire swarm fleet or a specific agent."""
     from prismatic.core.fleet_control import FleetControlManager
-    from prismatic.agent_signal_stream import record_agent_signal
 
     body = body or {}
     agent_id = body.get("agent_id", "all")
@@ -4833,7 +4907,7 @@ async def gateway_control_pause(body: dict[str, Any] | None = None) -> dict[str,
     state = mgr.pause(agent_id=agent_id, reason=reason)
 
     try:
-        sig_item = record_agent_signal(
+        sig_item = await _record_agent_signal_offloop(
             agent=agent_id,
             severity="warning",
             event_type="fleet_paused",
@@ -4852,7 +4926,6 @@ async def gateway_control_pause(body: dict[str, Any] | None = None) -> dict[str,
 async def gateway_control_resume(body: dict[str, Any] | None = None) -> dict[str, Any]:
     """Resume the entire swarm fleet or a specific agent."""
     from prismatic.core.fleet_control import FleetControlManager
-    from prismatic.agent_signal_stream import record_agent_signal
 
     body = body or {}
     agent_id = body.get("agent_id", "all")
@@ -4860,7 +4933,7 @@ async def gateway_control_resume(body: dict[str, Any] | None = None) -> dict[str
     state = mgr.resume(agent_id=agent_id)
 
     try:
-        sig_item = record_agent_signal(
+        sig_item = await _record_agent_signal_offloop(
             agent=agent_id,
             severity="info",
             event_type="fleet_resumed",
@@ -5305,10 +5378,9 @@ async def gateway_credentials_update(request: Request) -> dict[str, Any]:
 @app.post("/api/gateway/oauth/{service}/initiate")
 async def gateway_oauth_initiate(service: str) -> dict[str, Any]:
     """Initiate or refresh an OAuth flow for Google Antigravity or Jules CLI."""
-    from prismatic.agent_signal_stream import record_agent_signal
 
     srv = service.lower().replace("-", "_")
-    item = record_agent_signal(
+    item = await _record_agent_signal_offloop(
         agent="oauth_manager",
         event_type="oauth_initiated",
         status="active",
@@ -5996,6 +6068,26 @@ async def native_cron_action(cron_id: str, payload: dict[str, Any]):
         return JSONResponse(status_code=500, content={"error": str(exc)})
 
 
+@app.post("/native-crons", status_code=201)
+async def create_native_cron_endpoint(payload: dict[str, Any]):
+    """Create a PE-native cron definition.
+
+    Validates the payload through the shared create path: duplicate ids are
+    rejected (409) and schedules must be 5-field cron expressions or 'manual'
+    (400). A successful create best-effort refreshes the managed crontab block.
+    """
+    from fastapi.responses import JSONResponse
+
+    from prismatic.native_crons import DuplicateCronIdError, create_native_cron
+
+    try:
+        return create_native_cron(payload)
+    except DuplicateCronIdError as exc:
+        return JSONResponse(status_code=409, content={"error": str(exc)})
+    except (ValueError, KeyError, TypeError) as exc:
+        return JSONResponse(status_code=400, content={"error": str(exc)})
+
+
 # ── Opaque, descriptor-relative workspace-tree boundary ─────────────────
 
 
@@ -6492,7 +6584,7 @@ def main() -> None:
 @app.get("/api/pwp/kpi/sites")
 async def pwp_kpi_list_sites() -> dict[str, Any]:
     try:
-        from plugins.pwp.capabilities.publish_kpi_tracker import list_sites
+        from prismatic.shipped_plugins.pwp.capabilities.publish_kpi_tracker import list_sites
 
         return {"sites": list_sites()}
     except Exception as exc:
@@ -6502,7 +6594,7 @@ async def pwp_kpi_list_sites() -> dict[str, Any]:
 @app.get("/api/pwp/kpi/sites/{slug}")
 async def pwp_kpi_get_site(slug: str) -> dict[str, Any]:
     try:
-        from plugins.pwp.capabilities.publish_kpi_tracker import load_site
+        from prismatic.shipped_plugins.pwp.capabilities.publish_kpi_tracker import load_site
 
         return load_site(slug)
     except FileNotFoundError:
@@ -6516,7 +6608,7 @@ async def pwp_kpi_get_site(slug: str) -> dict[str, Any]:
 @app.post("/api/pwp/kpi/refresh")
 async def pwp_kpi_refresh() -> dict[str, Any]:
     try:
-        from plugins.pwp.capabilities.publish_kpi_tracker import list_sites
+        from prismatic.shipped_plugins.pwp.capabilities.publish_kpi_tracker import list_sites
 
         return {"status": "ok", "sites_refreshed": len(list_sites())}
     except Exception as exc:
@@ -6530,7 +6622,7 @@ async def pwp_kpi_publish_dashboard(request: Request) -> dict[str, Any]:
         publish_root = body.get("publish_root", "")
         if not publish_root:
             raise HTTPException(status_code=400, detail="publish_root required")
-        from plugins.pwp.capabilities.publish_kpi_tracker import (
+        from prismatic.shipped_plugins.pwp.capabilities.publish_kpi_tracker import (
             publish_publish_kpi_dashboard,
         )
 
@@ -6561,19 +6653,13 @@ def _kpi_dashboard_root() -> Path:
 
 
 def _kpi_dashboard_import():
-    # NOTE: the `plugins.pwp...` import path used by the /api/pwp/kpi/* cluster
-    # does not resolve in the deployed gateway (no top-level `plugins` package);
-    # the live, verified path is prismatic.shipped_plugins.pwp....
-    try:
-        from prismatic.shipped_plugins.pwp.capabilities import (
-            publish_kpi_tracker as _kpi,
-        )
+    # Single live path (the old `plugins.pwp...` namespace was removed in the
+    # #376 rescue; no top-level `plugins` package exists).
+    from prismatic.shipped_plugins.pwp.capabilities import (
+        publish_kpi_tracker as _kpi,
+    )
 
-        return _kpi
-    except Exception:
-        from plugins.pwp.capabilities import publish_kpi_tracker as _kpi  # type: ignore
-
-        return _kpi
+    return _kpi
 
 
 def _kpi_dashboard_ensure_fresh() -> None:
@@ -6642,11 +6728,25 @@ _dep_router = create_deploy_router()
 if _dep_router:
     app.include_router(_dep_router, prefix="/api")
 
+from prismatic.gateway.deploy_control import (  # noqa: E402
+    create_deploy_control_router,
+)
+
+_deploy_control_router = create_deploy_control_router()
+if _deploy_control_router:
+    app.include_router(_deploy_control_router, prefix="/api")
+
 from prismatic.gateway.routes.pwp import pwp_router  # noqa: E402
 app.include_router(pwp_router)
 
 from prismatic.gateway.routes.worker import worker_router  # noqa: E402
 app.include_router(worker_router)
+
+# Portal Phase 1 (P0 #5): revocable API tokens.  Admin-only; enforced by the
+# control-auth middleware's /api/tokens classification plus an in-handler
+# re-check (fail closed).
+from prismatic.gateway.token_routes import router as portal_token_router  # noqa: E402
+app.include_router(portal_token_router)
 
 
 
@@ -6690,14 +6790,11 @@ async def gateway_workspace_tree(
         raise HTTPException(status_code=500, detail=str(exc)) from exc
 
 
-@app.get("/api/deploy/status")
-async def gateway_deploy_status() -> dict[str, Any]:
-    return {
-        "status": "ok",
-        "deploy_receiver": "active",
-        "mode": "standalone",
-        "timestamp": time.time(),
-    }
+# NOTE: the canonical GET /api/deploy/status handler lives in
+# prismatic/deploy/routes.py (mounted above, so it takes precedence).
+# The duplicate stub that used to sit here returned static data and was
+# unreachable; it was removed in Portal Phase 1 (P0 #4) in favor of the
+# real implementation built by prismatic/gateway/deploy_status.py.
 
 
 # ── SwarmProof Truth Oracle & Verification API ───────────────────────────

@@ -6,6 +6,16 @@ This is the stable public-launch entrypoint for Prismatic Engine. It points firs
 
 Prismatic Engine is a local-first orchestration engine for plugin-governed automation. PE Core owns lifecycle, policy, jobs, artifacts, provenance, dashboard/API visibility, and plugin discovery. Plugins own domain-specific implementation.
 
+Claim discipline: the README's "What this is / is not" section and claims table
+are the public pitch of record (pitch honesty, measured Dec 12, 2026). In
+short: independent verdicts on ~90% of fleet completions, a hash-chained
+tool-call audit ledger, a local-first core, and signed merge receipts that
+exist and verify. Not yet claimed: signed proof-of-done for everyday work,
+provider-neutral `BLOCKED` (GitHub + local git only until the T5 gate),
+harness-agnostic in production, plugin governance in daily use, and dashboard
+numbers (not citable until the item 3 dashboard-truth gate). Plugin governance
+below describes built-and-wired machinery, not a daily-use claim.
+
 ## North Star and user touchpoint
 
 The one-sentence North Star is:

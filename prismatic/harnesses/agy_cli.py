@@ -454,7 +454,11 @@ class AGYCLIHarness(AgentHarness):
         except ProcessLookupError:
             return False
         process_result_path = self._launch_dir(run_id) / "process-result.json"
-        deadline = time.monotonic() + 10
+        # The supervisor is a separate process that must kill the exact
+        # tree and publish its receipt; under load that can take well
+        # over 10s (signal/review-factory flake 2026-12-15, #687).
+        # Fail-closed is unchanged: still raise if it never publishes.
+        deadline = time.monotonic() + 60
         while time.monotonic() < deadline:
             if process_result_path.is_file():
                 break
@@ -475,7 +479,7 @@ class AGYCLIHarness(AgentHarness):
             stderr=subprocess.DEVNULL,
             check=False,
         )
-        deadline = time.monotonic() + 5
+        deadline = time.monotonic() + 30
         while time.monotonic() < deadline:
             if _proc_start_ticks(pane_pid) != pane_start_ticks:
                 break

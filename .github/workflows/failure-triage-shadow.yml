@@ -34,6 +34,13 @@ on:
 
 # Least privilege: read the run's jobs via the API. Without actions:read
 # the jobs fetch 403s and the workflow can never succeed (Sep 22, 2026).
+
+# Serialize: triage runs must complete, never be dropped. Concurrent
+# runs race on the shared dedup store.
+concurrency:
+  group: failure-triage-shadow
+  cancel-in-progress: false
+
 permissions:
   contents: read
   actions: read
@@ -41,7 +48,7 @@ permissions:
 jobs:
   triage-shadow:
     name: shadow triage
-    runs-on: [self-hosted, linux, x64]
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     # Failures only. Success/cancelled runs are ignored.
     if: >
@@ -49,10 +56,10 @@ jobs:
       github.event.workflow_run.conclusion == 'failure'
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.12"
 
@@ -62,11 +69,15 @@ jobs:
       - name: Run shadow triage
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python scripts/failure_triage_shadow.py --audit-log failure-triage-shadow.jsonl
+          # R-1 Phase 1b: retry-only active mode. Seven-day audit soak begins on merge.
+          # execute_retry is idempotent (per-run dedup store), deterministic-verdict retries only;
+          # JEV-advised retries stay shadow. To stop: revert this block; no other change needed.
+          PRISMATIC_TRIAGE_RETRY_ENABLED: "1"
+        run: python scripts/failure_triage_shadow.py --mode active --audit-log failure-triage-shadow.jsonl
 
       - name: Upload shadow audit log
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: failure-triage-shadow-${{ github.run_id }}
           path: failure-triage-shadow.jsonl

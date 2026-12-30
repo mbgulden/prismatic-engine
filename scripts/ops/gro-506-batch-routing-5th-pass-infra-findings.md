@@ -22,7 +22,7 @@ Routing pattern is unchanged; this pass is intentionally a thin delta on top of 
    4th-pass note (`/home/ubuntu/.hermes/profiles/orchestrator/scripts/ned_delta_dispatcher.py`
    line 195/201) is still the unblocker. I'm not touching it from the ned profile.
 2. **Infra health snapshot at this cron tick:**
-   - 🔴 GPU node `k3s-node-230` (100.78.237.7) — **still OFFLINE**, now `last
+   - 🔴 GPU node `k3s-node-230` (<tailnet-ip>) — **still OFFLINE**, now `last
      seen 7d ago` (same as 4th pass; no change). Ollama `:31434/api/tags`
      times out at 3–5s. SSH times out. **Has been down ~7 days** — physical
      power check needed at Michael's earliest convenience. Affects all

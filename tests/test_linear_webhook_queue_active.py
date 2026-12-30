@@ -207,9 +207,14 @@ def test_webhook_drain_units_use_runtime_path_if_present():
     ]
     inspected = 0
     for unit in candidate_paths:
-        if not unit.exists() or unit.is_symlink():
+        # Host paths may be unreadable on CI runners (EACCES on
+        # /home/ubuntu); an unreadable unit is not inspected, not a failure.
+        try:
+            if not unit.exists() or unit.is_symlink():
+                continue
+            text = unit.read_text(errors="replace")
+        except PermissionError:
             continue
-        text = unit.read_text(errors="replace")
         inspected += 1
         if "ExecStart" in text:
             assert "/home/ubuntu/work/prismatic-engine" not in text

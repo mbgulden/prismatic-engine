@@ -3,6 +3,11 @@ name: Plugin Load Gate
 # Runs Gap 13's ship-time plugin load verification on every PR that
 # touches plugins/ or prismatic/core/registry.py. Fails the build if
 # any shipped plugin doesn't load in the current environment.
+#
+# pyproject.toml and prismatic/__init__.py are in the path filter so a
+# version-bump PR cannot skip the conformance check: the plugin<->engine
+# compatibility contract (docs/contracts/plugin-engine-compat-contract.md)
+# is versioned against the engine package version.
 
 on:
   pull_request:
@@ -14,10 +19,22 @@ on:
       - "prismatic/plugin_policy.py"
       - "prismatic/quality/plugin_load.py"
       - "tests/test_plugin_load_gate.py"
+      - "pyproject.toml"
+      - "prismatic/__init__.py"
   push:
     branches:
       - deploy-fresh
       - main
+    paths:
+      - "plugins/**"
+      - "prismatic/shipped_plugins/**"
+      - "prismatic/core/registry.py"
+      - "prismatic/plugin_architecture.py"
+      - "prismatic/plugin_policy.py"
+      - "prismatic/quality/plugin_load.py"
+      - "tests/test_plugin_load_gate.py"
+      - "pyproject.toml"
+      - "prismatic/__init__.py"
 
 # A new push kills the stale run instead of billing both.
 concurrency:
@@ -29,13 +46,13 @@ jobs:
     name: Verify shipped plugins load
     # Self-hosted webtop-hermes runner (free minutes; GitHub-hosted
     # minutes are blocked by the account billing state).
-    runs-on: [self-hosted, linux, x64]
+    runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.12"
 

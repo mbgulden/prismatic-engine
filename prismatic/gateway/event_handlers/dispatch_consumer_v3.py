@@ -61,7 +61,9 @@ import urllib.error
 import urllib.request
 import uuid
 from collections import defaultdict
+from enum import Enum, auto
 from pathlib import Path
+from typing import NamedTuple
 
 if sys.version_info < (3, 11):
     try:
@@ -98,6 +100,13 @@ STATE_FILE = os.environ.get("PRISMATIC_CONSUMER_STATE_FILE") or str(
 )
 DEDUP_WINDOW_SEC = 60  # suppress duplicate spawns for same issue_id within 60s
 COLD_START_BACKOFF_SEC = 300  # on first start, ignore events older than 5 min
+# Startup-gate read retry: a transient SQLite read failure (busy/locked/IO) must
+# not be treated as "database identity unavailable" and fail the gate closed in
+# one shot — observed on Nov 27, where a single slow read at 4:54 AM failed the
+# gate and left the consumer processing nothing until the 9:23 AM restart. The
+# gate retries the DB read a bounded number of times before failing closed.
+GATE_READ_RETRIES = 3
+GATE_READ_RETRY_DELAY_SEC = 1.0
 SUPERVISOR_PATH = os.environ.get("PRISMATIC_SUPERVISOR_PATH") or str(
     ORCHESTRATOR_PROFILE_HOME / "scripts" / "agy_sandbox_event_supervisor.py"
 )
@@ -245,6 +254,24 @@ def get_canonical_utc_now() -> str:
     return dt.strftime("%Y-%m-%dT%H:%M:%S.%f") + "Z"
 
 
+class CursorOutcome(Enum):
+    NO_MUTATION_FAIL_CLOSED = auto()
+    EXACT_ROLLBACK_COMPLETE = auto()
+    CONTENDER_STATE_PRESERVED = auto()
+    RECOVERY_REQUIRED_BACKUPS_RETAINED = auto()
+    SUCCESS = auto()
+
+class CursorPreState(NamedTuple):
+    kind: str  # "ABSENT" or "PRESENT"
+    bytes: bytes | None = None
+    dev: int | None = None
+    ino: int | None = None
+    mode: int | None = None
+    uid: int | None = None
+    nlink: int | None = None
+    size: int | None = None
+    mtime_ns: int | None = None
+
 class CursorLock:
     """Restrictive, no-follow canonical cursor lock file shared primitive."""
 
@@ -389,13 +416,282 @@ class CursorLock:
                 self.release()
 
 
+class CursorStateStore:
+    """Consolidated cursor storage primitive and state machine boundary."""
+
+    def __init__(self, state_file_path: str):
+        _validate_state_path_strict(state_file_path)
+        self.state_file_path = get_canonical_path(state_file_path)
+        self.lock = CursorLock(self.state_file_path)
+        self.prestate: CursorPreState | None = None
+
+    def acquire_lock(self, *, blocking: bool = True) -> CursorLock:
+        return self.lock.acquire(blocking=blocking)
+
+    def release_lock(self) -> None:
+        self.lock.release()
+
+    def snapshot_prestate(self) -> CursorPreState:
+        """Descriptor-bound no-follow existence snapshot establishing stable ABSENT or PRESENT pre-state."""
+        pre_st = None
+        try:
+            pre_st = os.lstat(self.state_file_path)
+        except FileNotFoundError:
+            pre_st = None
+
+        if pre_st is not None:
+            if stat.S_ISLNK(pre_st.st_mode):
+                raise ValueError(
+                    f"Cursor state path is a symlink: {self.state_file_path}"
+                )
+            if not stat.S_ISREG(pre_st.st_mode):
+                raise ValueError(
+                    f"Cursor state path is not a regular file: {self.state_file_path}"
+                )
+            if pre_st.st_mode & 0o077 != 0:
+                raise ValueError(
+                    f"Refusing to snapshot cursor state: unsafe permissions {oct(pre_st.st_mode)}"
+                )
+            if pre_st.st_nlink != 1:
+                raise ValueError(
+                    f"Cursor state path has hard links (st_nlink={pre_st.st_nlink}): {self.state_file_path}"
+                )
+            if pre_st.st_uid != os.geteuid():
+                raise ValueError(
+                    f"Cursor state path owner ({pre_st.st_uid}) does not match effective uid ({os.geteuid()}): {self.state_file_path}"
+                )
+
+        flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_CLOEXEC", 0)
+        try:
+            fd = os.open(self.state_file_path, flags)
+        except FileNotFoundError:
+            if pre_st is not None:
+                raise ValueError(
+                    f"Cursor existence transition: present at pre-check but absent at descriptor open: {self.state_file_path}"
+                )
+            self.prestate = CursorPreState(kind="ABSENT")
+            return self.prestate
+
+        if pre_st is None:
+            os.close(fd)
+            raise ValueError(
+                f"Cursor existence transition: absent at pre-check but present at descriptor open: {self.state_file_path}"
+            )
+
+        body_exc = None
+        close_exc = None
+        read_bytes = None
+        st_fd2 = None
+
+        try:
+            st_fd1 = os.fstat(fd)
+            if not stat.S_ISREG(st_fd1.st_mode):
+                raise ValueError(
+                    f"Opened cursor descriptor is not a regular file: {self.state_file_path}"
+                )
+            if st_fd1.st_nlink != 1:
+                raise ValueError(
+                    f"Opened cursor descriptor st_nlink != 1 ({st_fd1.st_nlink}): {self.state_file_path}"
+                )
+            if st_fd1.st_uid != os.geteuid():
+                raise ValueError(
+                    f"Opened cursor descriptor owner ({st_fd1.st_uid}) does not match effective uid ({os.geteuid()}): {self.state_file_path}"
+                )
+            if st_fd1.st_mode & 0o077 != 0:
+                raise ValueError(
+                    f"Opened cursor descriptor unsafe permissions {oct(st_fd1.st_mode)}: {self.state_file_path}"
+                )
+            if st_fd1.st_dev != pre_st.st_dev or st_fd1.st_ino != pre_st.st_ino:
+                raise ValueError(
+                    f"Opened cursor descriptor identity (dev={st_fd1.st_dev}, ino={st_fd1.st_ino}) "
+                    f"mismatches pre-open object (dev={pre_st.st_dev}, ino={pre_st.st_ino}): {self.state_file_path}"
+                )
+
+            chunks = []
+            while True:
+                chunk = os.read(fd, 65536)
+                if not chunk:
+                    break
+                chunks.append(chunk)
+            read_bytes = b"".join(chunks)
+
+            st_fd2 = os.fstat(fd)
+            if st_fd2.st_dev != st_fd1.st_dev or st_fd2.st_ino != st_fd1.st_ino:
+                raise ValueError("Cursor descriptor identity drift during read")
+            if st_fd2.st_size != len(read_bytes):
+                raise ValueError(
+                    f"Cursor descriptor size drift: stat={st_fd2.st_size} vs read={len(read_bytes)}"
+                )
+            if st_fd2.st_mtime_ns != st_fd1.st_mtime_ns:
+                raise ValueError("Cursor descriptor mtime drift during read")
+            if st_fd2.st_nlink != 1:
+                raise ValueError("Cursor descriptor link count drift during read")
+            if st_fd2.st_mode != st_fd1.st_mode or st_fd2.st_uid != st_fd1.st_uid:
+                raise ValueError("Cursor descriptor permission/owner drift during read")
+        except Exception as e:  # noqa: BLE001
+            body_exc = e
+
+        try:
+            os.close(fd)
+        except Exception as e:  # noqa: BLE001
+            close_exc = e
+
+        if body_exc is not None and close_exc is not None:
+            raise ExceptionGroup(
+                "Cursor snapshot failed and descriptor close encountered an error",
+                [body_exc, close_exc],
+            ) from body_exc
+        elif body_exc is not None:
+            raise body_exc
+        elif close_exc is not None:
+            raise close_exc
+
+        assert st_fd2 is not None
+        assert read_bytes is not None
+        self.prestate = CursorPreState(
+            kind="PRESENT",
+            bytes=read_bytes,
+            dev=st_fd2.st_dev,
+            ino=st_fd2.st_ino,
+            mode=st_fd2.st_mode,
+            uid=st_fd2.st_uid,
+            nlink=st_fd2.st_nlink,
+            size=st_fd2.st_size,
+            mtime_ns=st_fd2.st_mtime_ns,
+        )
+        return self.prestate
+
+    def write_atomic(self, content_bytes: bytes) -> None:
+        """Atomic restrictive durable cursor write using tempfile, fsync, and replace."""
+        if os.path.islink(self.state_file_path):
+            raise ValueError(
+                f"Refusing to write cursor state: target path is a symlink ({self.state_file_path})"
+            )
+        if os.path.exists(self.state_file_path):
+            st = os.lstat(self.state_file_path)
+            if not stat.S_ISREG(st.st_mode):
+                raise ValueError(
+                    "Refusing to write cursor state: target exists and is not a regular file"
+                )
+            if st.st_mode & 0o077 != 0:
+                raise ValueError(
+                    f"Refusing to write cursor state: unsafe file permissions {oct(st.st_mode)}"
+                )
+
+        target_dir = Path(self.state_file_path).parent
+        target_dir.mkdir(parents=True, exist_ok=True)
+
+        fd, temp_path = tempfile.mkstemp(
+            dir=str(target_dir), prefix=".dispatch_cursor_tmp_"
+        )
+        try:
+            os.chmod(temp_path, 0o600)
+            os.write(fd, content_bytes)
+            os.fsync(fd)
+            os.close(fd)
+
+            os.replace(temp_path, self.state_file_path)
+
+            dir_fd = os.open(
+                str(target_dir), os.O_RDONLY | getattr(os, "O_DIRECTORY", 0)
+            )
+            try:
+                os.fsync(dir_fd)
+            finally:
+                os.close(dir_fd)
+        except Exception as primary_exc:
+            cleanup_exc = None
+            if os.path.exists(temp_path) or os.path.islink(temp_path):
+                try:
+                    os.remove(temp_path)
+                    dir_fd = os.open(
+                        str(target_dir), os.O_RDONLY | getattr(os, "O_DIRECTORY", 0)
+                    )
+                    try:
+                        os.fsync(dir_fd)
+                    finally:
+                        os.close(dir_fd)
+                except Exception as ce:  # noqa: BLE001
+                    cleanup_exc = ce
+            if cleanup_exc is not None:
+                raise ExceptionGroup(
+                    "Failed to write cursor state and cleanup encountered an error",
+                    [primary_exc, cleanup_exc],
+                ) from primary_exc
+            raise
+
+    def safe_rollback(self, written_bytes: bytes | None) -> CursorOutcome:
+        """Reacquire lock nonblocking and attempt safe reserialized rollback."""
+        try:
+            rollback_lock = CursorLock(self.state_file_path)
+            rollback_lock.acquire(blocking=False)
+        except Exception:  # noqa: BLE001
+            return CursorOutcome.NO_MUTATION_FAIL_CLOSED
+
+        release_failed = False
+        # NB: snapshot_prestate() overwrites self.prestate, so the pre-write
+        # snapshot must be captured before re-snapshotting current state.
+        pre_write = self.prestate
+        try:
+            try:
+                curr_pre = self.snapshot_prestate()
+            except Exception:  # noqa: BLE001
+                return CursorOutcome.RECOVERY_REQUIRED_BACKUPS_RETAINED
+
+            if (
+                written_bytes is not None
+                and curr_pre.kind == "PRESENT"
+                and curr_pre.bytes == written_bytes
+            ):
+                try:
+                    if pre_write is None or pre_write.kind == "ABSENT":
+                        if os.path.exists(self.state_file_path) or os.path.islink(
+                            self.state_file_path
+                        ):
+                            os.remove(self.state_file_path)
+                            target_dir = Path(self.state_file_path).parent
+                            dir_fd = os.open(
+                                str(target_dir),
+                                os.O_RDONLY | getattr(os, "O_DIRECTORY", 0),
+                            )
+                            try:
+                                os.fsync(dir_fd)
+                            finally:
+                                os.close(dir_fd)
+                    else:
+                        assert pre_write.bytes is not None
+                        self.write_atomic(pre_write.bytes)
+                except Exception:  # noqa: BLE001
+                    return CursorOutcome.RECOVERY_REQUIRED_BACKUPS_RETAINED
+            else:
+                return CursorOutcome.CONTENDER_STATE_PRESERVED
+        finally:
+            try:
+                rollback_lock.release()
+            except Exception:  # noqa: BLE001
+                release_failed = not rollback_lock._last_release_closed
+
+        if release_failed:
+            return CursorOutcome.RECOVERY_REQUIRED_BACKUPS_RETAINED
+        return CursorOutcome.EXACT_ROLLBACK_COMPLETE
+
+
 def get_db_max_rowid_and_generation_readonly(
     db_path: str | None = None,
+    report_read_error: bool = False,
 ) -> tuple[int | None, str | None]:
     """Pure read-only query of MAX(rowid) and db_generation. Byte-for-byte mutates nothing.
 
     Returns (max_rowid, db_generation). If DB does not exist, events table is missing,
     or metadata/generation is missing/invalid, returns None for the missing component(s).
+
+    When ``report_read_error`` is True, a transient read failure (DB file exists but
+    the connection or query raises, or the connection is still open at cleanup)
+    re-raises the sqlite3.Error instead of being swallowed to (None, None). A missing
+    or symlinked DB file is still a soft (None, None) — it is a stable "no identity"
+    state, not a transient failure. This lets callers that need to distinguish
+    "read failed this once" from "identity genuinely absent" retry the former
+    without conflating it with the latter.
     """
     effective_db = DB_PATH if db_path is None else db_path
     canonical_db_path = get_canonical_path(effective_db)
@@ -418,8 +714,10 @@ def get_db_max_rowid_and_generation_readonly(
                     gen_str = str(row[0])
                     if validate_generation_format(gen_str):
                         db_gen = gen_str
-            except sqlite3.OperationalError:
-                pass
+            except sqlite3.OperationalError as gen_err:
+                if report_read_error:
+                    raise
+                _ = gen_err
 
             max_rowid = None
             try:
@@ -427,13 +725,23 @@ def get_db_max_rowid_and_generation_readonly(
                 row = cur.fetchone()
                 if row is not None:
                     max_rowid = int(row[0] or 0)
-            except sqlite3.OperationalError:
-                pass
+            except sqlite3.OperationalError as row_err:
+                if report_read_error:
+                    raise
+                _ = row_err
 
             return max_rowid, db_gen
         finally:
-            conn.close()
-    except sqlite3.Error:
+            try:
+                conn.close()
+            except sqlite3.Error as close_err:
+                if report_read_error:
+                    raise
+                _ = close_err
+    except sqlite3.Error as read_err:
+        if report_read_error:
+            raise
+        _ = read_err
         return None, None
 
 
@@ -1020,7 +1328,41 @@ def verify_startup_gate(
     effective_db = DB_PATH if db_path is None else db_path
     effective_state = STATE_FILE if state_file_path is None else state_file_path
     canonical_db_path = get_canonical_path(effective_db)
-    max_rowid, db_gen = get_db_max_rowid_and_generation_readonly(effective_db)
+
+    # Retry the read before failing closed. The November 27 incident: a single
+    # slow/transient SQLite read at startup failed the gate once and left the
+    # consumer processing nothing until the 9:23 AM restart. A transient read
+    # failure (report_read_error=True re-raises it) is retried a bounded number
+    # of times with a short delay between attempts before we give up. This is
+    # deliberately scoped to *transient read failures only*: a healthy DB whose
+    # identity is legitimately absent (missing DB / symlink / no valid
+    # generation) returns (None, None) without raising and is NOT retried — it
+    # fails closed immediately, as before. Genuine mismatches (path, generation,
+    # cursor ahead of max) are unaffected and still fail closed on the first pass.
+    max_rowid = None
+    db_gen = None
+    for attempt in range(1, GATE_READ_RETRIES + 1):
+        try:
+            max_rowid, db_gen = get_db_max_rowid_and_generation_readonly(
+                effective_db, report_read_error=True
+            )
+        except Exception as read_exc:
+            # A read that could not complete (e.g. "database is locked").
+            if attempt < GATE_READ_RETRIES:
+                print(
+                    f"[startup-gate] DB read failed ({read_exc!s}); "
+                    f"retrying read ({attempt}/{GATE_READ_RETRIES}) in "
+                    f"{GATE_READ_RETRY_DELAY_SEC}s"
+                )
+                time.sleep(GATE_READ_RETRY_DELAY_SEC)
+                continue
+            max_rowid, db_gen = None, None
+            break
+
+        # A successful read (no exception) means the DB is reachable. If it
+        # yields no identity, that is a *stable* condition (no valid
+        # generation), not a transient one — do not re-read a stable state.
+        break
 
     if max_rowid is None or db_gen is None:
         msg = f"[FAIL_CLOSED] Database error or identity unavailable: db_path={canonical_db_path!r}\nMARKER=PRISMATIC_DISPATCH_CURSOR_GENERATION_FAIL_CLOSED"
@@ -1535,17 +1877,21 @@ def fetch_issue(issue_id: str) -> dict | None:
     try:
         with urllib.request.urlopen(req, timeout=15) as r:
             d = json.loads(r.read())
-        return d.get("data", {}).get("issue")
+        if not isinstance(d, dict):
+            return None
+        data = d.get("data") or {}
+        if not isinstance(data, dict):
+            return None
+        return data.get("issue")
     except Exception as e:
         print(f"[consumer] fetch_issue error: {e}")
         return None
 
 
 def has_dispatch_label(issue: dict) -> bool:
-    labels = [
-        label.get("name", "") for label in issue.get("labels", {}).get("nodes", [])
-    ]
-    return any(label_name.startswith("dispatch:") for label_name in labels)
+    labels = (issue.get("labels") or {}).get("nodes", []) or []
+    names = [(label or {}).get("name", "") for label in labels]
+    return any(name.startswith("dispatch:") for name in names)
 
 
 def should_dispatch(issue: dict) -> bool:
@@ -1623,6 +1969,24 @@ def process_event(
             db_path=effective_db,
         )
         return
+    if not isinstance(event, dict):
+        # Poison-shape guard: valid JSON but not an object. Without this the
+        # .get() chains below raise AttributeError pre-claim, the row is never
+        # marked processed, the cursor never advances, and every poll refetches
+        # the same event (silent infinite stall). Dead-letter it instead.
+        print(
+            f"[consumer] bad payload shape rowid={rowid}: expected dict, "
+            f"got {type(event).__name__}; dead-lettered"
+        )
+        mark_processed(
+            rowid,
+            event_key,
+            topic,
+            expected_generation=expected_generation,
+            db_path=effective_db,
+        )
+        return
+
     if event.get("type") != "Issue":
         mark_processed(
             rowid,
@@ -1633,7 +1997,21 @@ def process_event(
         )
         return
 
-    issue_id = event.get("data", {}).get("identifier")
+    data = event.get("data") or {}
+    if not isinstance(data, dict):
+        print(
+            f"[consumer] bad payload shape rowid={rowid}: 'data' not a dict; "
+            "dead-lettered"
+        )
+        mark_processed(
+            rowid,
+            event_key,
+            topic,
+            expected_generation=expected_generation,
+            db_path=effective_db,
+        )
+        return
+    issue_id = data.get("identifier")
     if not issue_id:
         mark_processed(
             rowid,
@@ -1711,9 +2089,32 @@ def vacuum_processed(
                     f"[FAIL_CLOSED] Database generation mismatch during vacuum: expected {expected_generation!r} vs db {db_gen!r}\n"
                     "MARKER=PRISMATIC_DISPATCH_CURSOR_GENERATION_FAIL_CLOSED"
                 )
-        conn.execute(
-            "DELETE FROM events WHERE processed = 1 AND ts < ?",
+        # Layer (a) guard (2026-11-18; root cause 2026-11-15): a vacuum pass
+        # must never empty the live `events` table. Count the rows that would
+        # survive the delete; if none would remain (every row is processed and
+        # older than the 24h horizon), refuse the events delete and keep at
+        # least the newest processed row as the floor. The 30-day pek prune
+        # below is left unchanged and still runs in either branch.
+        would_remain = conn.execute(
+            "SELECT COUNT(*) FROM events WHERE NOT (processed = 1 AND ts < ?)",
             (time.time() - 86400,),
+        ).fetchone()[0]
+        if would_remain == 0:
+            print(
+                "[consumer] VACUUM_REFUSED_EMPTY: refusing vacuum pass that "
+                "would empty events; keeping newest processed row as the floor"
+            )
+        else:
+            conn.execute(
+                "DELETE FROM events WHERE processed = 1 AND ts < ?",
+                (time.time() - 86400,),
+            )
+        # Dedup keys are useless once their event is vacuumed: rowids only
+        # increase within a DB generation, so a vacuumed event can never be
+        # refetched. Retain 30d (vs the 24h event vacuum) for margin.
+        conn.execute(
+            "DELETE FROM processed_event_keys WHERE processed_at < ?",
+            (time.time() - 30 * 86400,),
         )
         conn.commit()
     except Exception:
@@ -1724,6 +2125,23 @@ def vacuum_processed(
         raise
     finally:
         conn.close()
+
+
+FAIL_CLOSED_BACKOFF_SEC = 300  # 5 minutes
+
+
+def _classify_loop_error(e: BaseException) -> str:
+    """Classify a main-loop exception.
+
+    Returns "backoff" for fail-closed gate failures (stay up, process nothing,
+    retry the gate after a backoff instead of crash-looping through systemd),
+    "raise" for other RuntimeErrors, "continue" for everything else.
+    """
+    if "PRISMATIC_DISPATCH_CURSOR_GENERATION_FAIL_CLOSED" in str(e):
+        return "backoff"
+    if isinstance(e, RuntimeError):
+        return "raise"
+    return "continue"
 
 
 def main_loop() -> None:
@@ -1761,11 +2179,25 @@ def main_loop() -> None:
                 vacuum_processed(expected_generation=expected_gen, db_path=DB_PATH)
                 last_vacuum = time.time()
         except Exception as e:
-            print(f"[consumer] loop error: {e}")
-            if "PRISMATIC_DISPATCH_CURSOR_GENERATION_FAIL_CLOSED" in str(
-                e
-            ) or isinstance(e, RuntimeError):
+            action = _classify_loop_error(e)
+            if action == "raise":
+                print(f"[consumer] loop error: {e}")
                 raise
+            if action == "backoff":
+                # Fail-closed: no events are processed while the gate fails,
+                # but the process stays up and re-verifies instead of
+                # crash-looping (observed 33k+ systemd restarts). A manual
+                # --repair-apply resumes processing without a restart.
+                print(
+                    f"[consumer] fail-closed gate failure; backing off "
+                    f"{FAIL_CLOSED_BACKOFF_SEC}s (no events processed while "
+                    "invalid)\n"
+                    "MARKER=PRISMATIC_DISPATCH_CONSUMER_FAIL_CLOSED_BACKOFF\n"
+                    f"[consumer] loop error: {e}"
+                )
+                time.sleep(FAIL_CLOSED_BACKOFF_SEC)
+                continue
+            print(f"[consumer] loop error: {e}")
         time.sleep(POLL_INTERVAL)
 
 

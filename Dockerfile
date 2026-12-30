@@ -23,7 +23,11 @@ COPY .env.example ./
 
 RUN python -m pip install --upgrade pip setuptools wheel \
     && python -m pip install -e ".[release]" \
-    && mkdir -p /app/prismatic_state
+    && mkdir -p /app/prismatic_state \
+    && useradd --system --uid 10001 --home-dir /app prismatic \
+    && chown -R prismatic:prismatic /app/prismatic_state
+
+USER prismatic
 
 EXPOSE 9000
 

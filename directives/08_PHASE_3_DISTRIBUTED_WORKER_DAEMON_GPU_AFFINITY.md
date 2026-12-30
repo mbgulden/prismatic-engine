@@ -4,10 +4,10 @@
 **Owner:** Prismatic Engine Core & Distributed Systems Maintainers
 **Target Linear Issue:** [GRO-4863](https://prismatic.growthwebdev.com/tab/tasks?issue=GRO-4863)
 **Applicable Nodes:**
-- **PVE1** (`100.114.18.91` / `192.168.1.2`): Dedicated 24/7 Proxmox Server with **Always-On Server GPU** (Fred & Ned)
-- **PVE3** (`100.115.231.48` / `192.168.1.202`): Dedicated 24/7 Proxmox Server (George & Kai)
-- **`webtop-hermes`** (`100.83.32.92`): 24/7 Central Gateway, Swarm Hub & SQLite WAL Authority
-- **Lightbringer** (`100.93.104.46` / `192.168.1.58`): Windows 11 Laptop — **Interactive Operator Satellite** (Intermittent/Mobile)
+- **PVE1** (`<tailnet-ip>` / `<lan-ip>`): Dedicated 24/7 Proxmox Server with **Always-On Server GPU** (Fred & Ned)
+- **PVE3** (`<tailnet-ip>` / `<lan-ip>`): Dedicated 24/7 Proxmox Server (George & Kai)
+- **`<fleet-host>`** (`<tailnet-ip>`): 24/7 Central Gateway, Swarm Hub & SQLite WAL Authority
+- **Lightbringer** (`<tailnet-ip>` / `<lan-ip>`): Windows 11 Laptop — **Interactive Operator Satellite** (Intermittent/Mobile)
 **Prerequisite Commits:** Phase 1 ([GRO-4861](https://prismatic.growthwebdev.com/tab/tasks?issue=GRO-4861)), Phase 2 ([GRO-4862](https://prismatic.growthwebdev.com/tab/tasks?issue=GRO-4862))
 **System of Record:** `prismatic/cli/worker.py` + Gateway Task Queue Ledger + Tailscale WireGuard Mesh + OKF Standard
 
@@ -21,7 +21,7 @@ Phase 3 establishes an enterprise-grade, 24/7 distributed compute fleet across M
 - **PVE1 is the Always-On Server GPU Node**: Dedicated 24/7 enterprise server hosting **Fred** (Orchestrator/Lead) and **Ned** (Verification/Proof). All heavy GPU inference, batch processing, and asset generation jobs execute here.
 - **PVE3 is the Dedicated Compute Node**: 24/7 enterprise server hosting **George** (Concurrency/Leases) and **Kai** (UI/Mobile/Browser QA).
 - **PVE2 is on Standby**: Currently undergoing GPU diagnostics; isolated from active queue scheduling.
-- **`webtop-hermes` is the Control Plane**: Hosts the Central Gateway, SQLite WAL database authority, and SwarmLock coordinator.
+- **`<fleet-host>` is the Control Plane**: Hosts the Central Gateway, SQLite WAL database authority, and SwarmLock coordinator.
 - **Lightbringer is a Mobile Laptop (NOT a Background Worker)**: Lightbringer is Michael's mobile development laptop. It goes to sleep, closes its lid, runs on battery, and travels. **Under no circumstances does the background swarm task queue depend on Lightbringer being awake**.
 - **Lightbringer Operator Satellite Protocol**: The Antigravity SDK on Lightbringer provides interactive SwarmLock fencing (preventing accidental file collisions with Fred/Ned), live telemetry streaming to the Hub, and ad-hoc local GPU acceleration *exclusively* for Michael's personal prompt turns while at his desk. When the laptop sleeps, zero swarm tasks drop or stall.
 
@@ -42,8 +42,8 @@ Phase 3 establishes an enterprise-grade, 24/7 distributed compute fleet across M
          ┌───────────────────────────┼───────────────────────────┐
          ▼                           ▼                           ▼
 ┌─────────────────────────┐ ┌─────────────────────────┐ ┌─────────────────────────┐
-│       NODE: PVE1        │ │       NODE: PVE3        │ │  NODE: webtop-hermes    │
-│  (100.114.18.91 / .2)   │ │ (100.115.231.48 / .202) │ │    (100.83.32.92)       │
+│       NODE: PVE1        │ │       NODE: PVE3        │ │  NODE: <fleet-host>    │
+│  (<tailnet-ip> / .2)   │ │ (<tailnet-ip> / .202) │ │    (<tailnet-ip>)       │
 ├─────────────────────────┤ ├─────────────────────────┤ ├─────────────────────────┤
 │ • ALWAYS-ON SERVER GPU  │ │ • ALWAYS-ON SERVER      │ │ • Central Gateway (9000)│
 │ • Hosts: Fred & Ned     │ │ • Hosts: George & Kai   │ │ • SQLite WAL Authority  │
@@ -57,7 +57,7 @@ Phase 3 establishes an enterprise-grade, 24/7 distributed compute fleet across M
                                      ▼
                         ┌─────────────────────────┐
                         │   NODE: Lightbringer    │
-                        │  (100.93.104.46 / .58)  │
+                        │  (<tailnet-ip> / .58)  │
                         ├─────────────────────────┤
                         │ • Windows 11 Laptop     │
                         │ • Michael's Workstation │
@@ -81,7 +81,7 @@ Deploys as persistent `systemd` services on **PVE1** and **PVE3**:
   python3 -m prismatic.cli worker \
     --node-id "pve1" \
     --capabilities "server_gpu,orchestration,verification,vllm" \
-    --gateway-url "http://100.83.32.92:9000" \
+    --gateway-url "http://<tailnet-ip>:9000" \
     --poll-interval 1.5
   ```
 - **On PVE3** (`hermes-worker@pve3.service`):
@@ -89,7 +89,7 @@ Deploys as persistent `systemd` services on **PVE1** and **PVE3**:
   python3 -m prismatic.cli worker \
     --node-id "pve3" \
     --capabilities "concurrency,ui_mobile,browser_qa" \
-    --gateway-url "http://100.83.32.92:9000" \
+    --gateway-url "http://<tailnet-ip>:9000" \
     --poll-interval 1.5
   ```
 
@@ -99,7 +99,7 @@ File: [`prismatic/gateway/tasks.py`](https://prismatic.growthwebdev.com/workspac
 **Routing Rules**:
 - Tasks tagged with `requires_gpu: true`, `node_affinity: "pve1"`, or verification proof generation strictly route to **PVE1** (Fred & Ned).
 - Tasks tagged with `requires_browser: true`, `node_affinity: "pve3"`, or concurrency barrages route to **PVE3** (George & Kai).
-- Core database migrations and worktree governance route to `webtop-hermes`.
+- Core database migrations and worktree governance route to `<fleet-host>`.
 - **Lightbringer Exclusion Guarantee**: The task dispatcher explicitly blocks background queue tasks from being assigned to `node_id: "lightbringer-windows"`.
 
 ### 3. Lightbringer Resilient Satellite Client Protocol

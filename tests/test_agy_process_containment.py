@@ -54,12 +54,16 @@ def _identity_active(pid: int, start_ticks: str) -> bool:
 
 
 def _identity(pidfile: Path) -> tuple[int, str]:
-    for _ in range(100):
-        if pidfile.is_file():
-            pid = int(pidfile.read_text())
+    # The detached child creates the pidfile before writing the pid, so an
+    # empty/partial file (or a not-yet-visible /proc entry) is a publish
+    # race, not a failure: keep polling (signal flake 2026-12-15, #686).
+    for _ in range(200):
+        try:
+            pid = int(pidfile.read_text().strip())
             raw = Path(f"/proc/{pid}/stat").read_text()
             return pid, raw[raw.rfind(")") + 2 :].split()[19]
-        time.sleep(0.05)
+        except (FileNotFoundError, ValueError, IndexError):
+            time.sleep(0.05)
     pytest.fail("detached descendant did not publish its identity")
 
 

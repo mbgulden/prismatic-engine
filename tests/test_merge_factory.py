@@ -917,9 +917,10 @@ def test_simultaneous_contention(temp_db):
 
     # Define a target task for threads
     def try_acquire(issue_id, barrier, results_dict):
-        barrier.wait()
-        # Independently opened connection per thread
+        # Independently opened connection per thread; construct before
+        # the barrier so schema setup does not contend with the race.
         t_store = MergeFactoryStore(db_path=temp_db)
+        barrier.wait()
         try:
             t_store.acquire_lease(
                 issue_id, stage=1, ttl_seconds=60, principal=agy_principal

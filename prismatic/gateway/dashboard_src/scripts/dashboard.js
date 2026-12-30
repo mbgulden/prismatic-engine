@@ -449,6 +449,7 @@
         let activeTab = 'dashboard';
         let loadedQueueItems = [];
         let loadedNativeCrons = [];
+        let loadedSchedules = [];
         let pendingCronDeleteId = null;
         let pollingInterval = null;
         let reviewFactoryToken = "";
@@ -612,6 +613,10 @@
                 icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m0-12.728l.707.707m12.728 12.728l.707.707M12 8a4 4 0 100 8 4 4 0 000-8z"></path>';
             }
         }
+        // No-preference theme default: light (Portal Phase 1, P0 #6; was dark).
+        // The manual toggle and the ?theme=light|dark query override keep working;
+        // only the first-visit default changed. An explicit saved "dark" is honored.
+        const DEFAULT_THEME = "light";
         function applyTheme() {
             const urlParams = new URLSearchParams(window.location.search);
             const queryTheme = urlParams.get("theme");
@@ -619,13 +624,10 @@
                 localStorage.setItem("theme", queryTheme);
             }
             const saved = localStorage.getItem("theme");
-            if (saved === "light") {
-                document.body.classList.add("light-mode");
-                updateThemeIcon(true);
-            } else {
-                document.body.classList.remove("light-mode");
-                updateThemeIcon(false);
-            }
+            const theme = saved === "dark" || saved === "light" ? saved : DEFAULT_THEME;
+            const isLight = theme === "light";
+            document.body.classList.toggle("light-mode", isLight);
+            updateThemeIcon(isLight);
         }
 
         // Tab Switching
@@ -646,7 +648,7 @@
             }
 
             // Toggle Tab Buttons
-            const tabs = ['studio', 'assets', 'pulse', 'dashboard', 'telemetry', 'merge', 'review-factory', 'workspaces', 'skills', 'signals', 'swarmproof', 'pwp', 'plugins', 'crons', 'quota', 'foundation', 'settings'];
+            const tabs = ['studio', 'assets', 'pulse', 'dashboard', 'telemetry', 'merge', 'review-factory', 'workspaces', 'skills', 'signals', 'swarmproof', 'pwp', 'plugins', 'crons', 'quota', 'foundation', 'truth', 'settings'];
             tabs.forEach(t => {
                 const btn = document.getElementById(`tab-btn-${t}`);
                 const sec = document.getElementById(`section-${t}`);
@@ -663,8 +665,10 @@
             fetchData();
             if (tab === 'crons') {
                 loadNativeCrons();
+                loadSchedules();
             } else if (tab === 'settings') {
                 fetchSettingsData();
+                loadApiTokens();
             } else if (tab === 'review-factory') {
                 loadReviewFactory();
             } else if (tab === 'skills') {
@@ -680,7 +684,137 @@
                 fetchPulseData();
             } else if (tab === 'assets') {
                 refreshDeployedAssets();
+            } else if (tab === 'truth') {
+                loadTruthPanels();
             }
+        }
+
+        /* =========================================================================
+           TRUTH PANELS — read-only "what is actually live" snapshot
+           ========================================================================= */
+        function truthSetText(id, text) {
+            const el = document.getElementById(id);
+            if (el) el.textContent = (text === null || text === undefined) ? "—" : String(text);
+        }
+
+        function truthSetDot(id, state) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            const cls = state === "ok"
+                ? "inline-block w-3 h-3 rounded-full bg-green-500"
+                : state === "warn"
+                    ? "inline-block w-3 h-3 rounded-full bg-amber-500"
+                    : "inline-block w-3 h-3 rounded-full bg-gray-600";
+            el.className = cls;
+        }
+
+        function truthNoData(panel) {
+            return !panel || panel.ok === false;
+        }
+
+        async function loadTruthPanels() {
+            truthSetText("truth-status-line", "Loading…");
+            let data = null;
+            try {
+                const res = await fetch("/api/gateway/truth");
+                if (!res.ok) throw new Error("http_" + res.status);
+                data = await res.json();
+            } catch (error) {
+                console.error("loadTruthPanels error:", error);
+                truthSetText("truth-status-line", "Live data unavailable");
+                return;
+            }
+            const p = (data && data.panels) || {};
+
+            // Trust ledger
+            const trust = p.trust_ledger;
+            if (truthNoData(trust)) {
+                truthSetText("truth-trust-ledger", "no data");
+                truthSetText("truth-trust-detail", "");
+                truthSetDot("truth-trust-dot", "nodata");
+            } else {
+                truthSetText("truth-trust-ledger", "Autonomy tier " + (trust.autonomy_tier ?? trust.current_tier) + " · " + trust.event_count + " events");
+                truthSetText("truth-trust-detail",
+                    "rollbacks 30d: " + trust.rollback_count_30d +
+                    " · revocations 30d: " + trust.revocation_count_30d +
+                    (trust.promotion_freeze_until ? "\nfreeze until: " + trust.promotion_freeze_until : ""));
+                truthSetDot("truth-trust-dot", "ok");
+            }
+
+            // T1 — read-only display only; no arming control exists here.
+            const t1 = p.t1;
+            if (truthNoData(t1)) {
+                truthSetText("truth-t1-status", "no data");
+                truthSetText("truth-t1-reason", "");
+                truthSetDot("truth-t1-dot", "nodata");
+            } else {
+                truthSetText("truth-t1-status", t1.armed ? "ARMED: YES" : "ARMED: NO");
+                truthSetText("truth-t1-reason", "reason: " + t1.reason + " · read-only");
+                truthSetDot("truth-t1-dot", t1.armed ? "warn" : "ok");
+            }
+
+            // Deployed SHA
+            const sha = p.deployed_sha;
+            if (truthNoData(sha)) {
+                truthSetText("truth-deployed-sha", "no data");
+                truthSetText("truth-sha-detail", "");
+                truthSetDot("truth-sha-dot", "nodata");
+            } else {
+                truthSetText("truth-deployed-sha", sha.sha);
+                truthSetText("truth-sha-detail", "via /health release SHA");
+                truthSetDot("truth-sha-dot", "ok");
+            }
+
+            // Merge-receipt coverage
+            const receipts = p.merge_receipts;
+            if (truthNoData(receipts)) {
+                truthSetText("truth-receipt-coverage", "no data");
+                truthSetText("truth-receipts-detail", "");
+                truthSetDot("truth-receipts-dot", "nodata");
+            } else {
+                truthSetText("truth-receipt-coverage", receipts.receipt_count + " receipts");
+                const latest = receipts.latest || {};
+                truthSetText("truth-receipts-detail",
+                    "signed: " + receipts.signed_count + "/" + receipts.receipt_count +
+                    "\nlatest: " + (latest.merge_sha || "—") + " (" + (latest.change_class || "—") + ")");
+                truthSetDot("truth-receipts-dot", receipts.unsigned_count > 0 ? "warn" : "ok");
+            }
+
+            // Consumer lag
+            const lag = p.consumer_lag;
+            if (truthNoData(lag)) {
+                truthSetText("truth-consumer-lag", "no data");
+                truthSetText("truth-lag-detail", "");
+                truthSetDot("truth-lag-dot", "nodata");
+            } else {
+                truthSetText("truth-consumer-lag", lag.pending + " pending");
+                truthSetText("truth-lag-detail",
+                    "claimed: " + lag.claimed + " · launched: " + lag.launched + " · failed: " + lag.failed +
+                    (lag.oldest_pending ? "\noldest pending: " + lag.oldest_pending : ""));
+                truthSetDot("truth-lag-dot", lag.pending > 0 ? "warn" : "ok");
+            }
+
+            // Run receipts (proof-of-done)
+            const runrcpt = p.run_receipts;
+            if (truthNoData(runrcpt)) {
+                truthSetText("truth-run-receipts", "no data");
+                truthSetText("truth-runrcpt-detail", "");
+                truthSetDot("truth-runrcpt-dot", "nodata");
+            } else {
+                const rlatest = runrcpt.latest || {};
+                const rdone = rlatest.done_gate_result === "done";
+                truthSetText("truth-run-receipts",
+                    runrcpt.done_count + " done / " + runrcpt.not_done_count + " not done");
+                truthSetText("truth-runrcpt-detail",
+                    "signed: " + runrcpt.signed_count + "/" + runrcpt.receipt_count +
+                    "\nlatest: " + (rlatest.agent_name || "—") + " · " +
+                    (rlatest.verification_status || "—") + " · " +
+                    (rdone ? "DONE" : "NOT DONE"));
+                truthSetDot("truth-runrcpt-dot",
+                    runrcpt.unsigned_count > 0 ? "warn" : (rdone ? "ok" : "warn"));
+            }
+
+            truthSetText("truth-status-line", "Live · updated " + new Date().toLocaleTimeString());
         }
 
         async function fetchSettingsData() {
@@ -962,6 +1096,139 @@
         function closeRFModal() {
             const modal = document.getElementById("rf-job-modal");
             if (modal) modal.classList.add("hidden");
+        }
+
+
+        // ---- Portal API Tokens (Phase 1) ----
+        function escapeHtml(value) {
+            return String(value ?? "").replace(/[&<>"']/g, (ch) => ({
+                "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+            }[ch]));
+        }
+
+        function formatTokenDate(iso) {
+            if (!iso) return "\u2014";
+            try { return new Date(iso).toLocaleString(); } catch (e) { return iso; }
+        }
+
+        async function loadApiTokens() {
+            const listEl = document.getElementById("api-token-list");
+            const statusEl = document.getElementById("api-token-status");
+            if (!listEl || !statusEl) return;
+            try {
+                const res = await fetch("/api/tokens");
+                if (res.status === 401 || res.status === 403) {
+                    statusEl.textContent = "Token management needs the admin portal role \u2014 this identity is not mapped to admin on this instance.";
+                    listEl.innerHTML = "";
+                    return;
+                }
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+                renderApiTokens(data.tokens || []);
+                const n = (data.tokens || []).length;
+                statusEl.textContent = `${n} token${n === 1 ? "" : "s"}. Secrets are never shown again after creation; revoke instead of sharing.`;
+            } catch (err) {
+                statusEl.textContent = `Couldn't load tokens: ${err.message}`;
+            }
+        }
+
+        let apiTokensById = {};
+
+        function renderApiTokens(tokens) {
+            const listEl = document.getElementById("api-token-list");
+            apiTokensById = {};
+            tokens.forEach((t) => { apiTokensById[t.id] = t; });
+            if (!tokens.length) {
+                listEl.innerHTML = '<p class="text-xs text-slate-500">No tokens yet. Mint one above.</p>';
+                return;
+            }
+            listEl.innerHTML = tokens.map((t) => {
+                const roleBadge = t.role === "operator"
+                    ? "bg-indigo-600/20 text-indigo-300 border-indigo-500/40"
+                    : "bg-slate-800 text-slate-300 border-slate-700";
+                const revokedBadge = t.revoked
+                    ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase border bg-rose-950/60 text-rose-300 border-rose-800/60">revoked</span>'
+                    : "";
+                const revokeBtn = t.revoked ? "" : `<button type="button" data-revoke-token="${escapeHtml(t.id)}" class="px-2.5 py-1 rounded-lg border border-rose-800/60 bg-rose-950/40 text-rose-300 hover:text-white hover:border-rose-600 text-[11px] font-semibold transition">Revoke</button>`;
+                return `<div class="flex items-center gap-3 bg-slate-950/60 border border-slate-800/80 rounded-lg px-3 py-2">
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="text-xs font-bold text-slate-200">${escapeHtml(t.name)}</span>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase border ${roleBadge}">${escapeHtml(t.role)}</span>
+                            ${revokedBadge}
+                        </div>
+                        <div class="text-[10px] text-slate-500 font-mono mt-1 truncate">${escapeHtml(t.secret_prefix)}\u2026 \u00b7 created ${escapeHtml(formatTokenDate(t.created_at))} \u00b7 last used ${escapeHtml(formatTokenDate(t.last_used_at))}${t.expires_at ? ` \u00b7 expires ${escapeHtml(formatTokenDate(t.expires_at))}` : ""}</div>
+                    </div>
+                    ${revokeBtn}
+                </div>`;
+            }).join("");
+        }
+
+        async function mintApiToken() {
+            const nameEl = document.getElementById("api-token-name");
+            const roleEl = document.getElementById("api-token-role");
+            const name = (nameEl.value || "").trim();
+            if (!name) { showToast("Give the token a name first.", true); return; }
+            try {
+                const res = await fetch("/api/tokens", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ name, role: roleEl.value })
+                });
+                if (res.status === 401 || res.status === 403) {
+                    throw new Error("admin portal role required");
+                }
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+                const once = document.getElementById("api-token-once");
+                document.getElementById("api-token-once-value").textContent = data.token;
+                once.classList.remove("hidden");
+                nameEl.value = "";
+                showToast("Token minted \u2014 copy it now, it won't be shown again.");
+                await loadApiTokens();
+            } catch (err) {
+                showToast(`Mint failed: ${err.message}`, true);
+            }
+        }
+
+        async function revokeApiToken(id) {
+            const known = apiTokensById[id];
+            const label = known ? known.name : id;
+            if (!confirm(`Revoke token "${label}"? This cannot be undone.`)) return;
+            try {
+                const res = await fetch(`/api/tokens/${encodeURIComponent(id)}`, { method: "DELETE" });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                showToast(`Token "${label}" revoked.`);
+                await loadApiTokens();
+            } catch (err) {
+                showToast(`Revoke failed: ${err.message}`, true);
+            }
+        }
+
+        document.addEventListener("click", (event) => {
+            const btn = event.target && event.target.closest
+                ? event.target.closest("[data-revoke-token]")
+                : null;
+            if (btn && btn.dataset && btn.dataset.revokeToken) {
+                revokeApiToken(btn.dataset.revokeToken);
+            }
+        });
+
+        function copyApiTokenOnce() {
+            const value = document.getElementById("api-token-once-value").textContent;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(value).then(
+                    () => showToast("Token copied to clipboard."),
+                    () => showToast("Copy failed \u2014 select the text manually.", true)
+                );
+            } else {
+                showToast("Clipboard unavailable \u2014 select the text manually.", true);
+            }
+        }
+
+        function dismissApiTokenOnce() {
+            document.getElementById("api-token-once").classList.add("hidden");
+            document.getElementById("api-token-once-value").textContent = "";
         }
 
         // Toasts
@@ -1727,6 +1994,110 @@
             const cronId = pendingCronDeleteId;
             closeCronDeleteModal();
             await nativeCronAction(cronId, 'delete');
+        }
+
+        // Schedule Observatory — read-only unified view of GET /schedules.
+        // Mutation stays in the existing per-system actions; this renders only.
+        async function loadSchedules() {
+            const table = document.getElementById("schedules-table");
+            if (!table) return;
+            table.innerHTML = '<tr><td colspan="8" class="p-4 text-slate-500">Loading schedule observatory…</td></tr>';
+            try {
+                const res = await fetch('/schedules');
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const payload = await res.json();
+                loadedSchedules = Array.isArray(payload) ? payload : [];
+                renderSchedules();
+            } catch (err) {
+                table.innerHTML = `<tr><td colspan="8" class="p-4 text-rose-300">Failed to load schedules: ${escapeHtml(err.message)}</td></tr>`;
+            }
+        }
+
+        function scheduleOwnerBadge(owner) {
+            const v = String(owner || "unknown");
+            const classes = {
+                prismatic: "bg-indigo-500/10 text-indigo-300 border-indigo-500/20",
+                agy: "bg-cyan-500/10 text-cyan-300 border-cyan-500/20",
+                jules: "bg-violet-500/10 text-violet-300 border-violet-500/20",
+                "task-manager": "bg-amber-500/10 text-amber-300 border-amber-500/20"
+            };
+            return `<span class="px-2 py-0.5 rounded text-[10px] uppercase font-bold border ${classes[v] || "bg-slate-800 text-slate-400 border-slate-700"}">${escapeHtml(v)}</span>`;
+        }
+
+        function scheduleTypeBadge(scheduleType) {
+            const v = String(scheduleType || "unknown");
+            const classes = {
+                "cron": "bg-emerald-500/10 text-emerald-300 border-emerald-500/20",
+                "systemd-timer": "bg-sky-500/10 text-sky-300 border-sky-500/20",
+                "one-shot": "bg-amber-500/10 text-amber-300 border-amber-500/20",
+                "interval": "bg-teal-500/10 text-teal-300 border-teal-500/20",
+                "remote-managed": "bg-violet-500/10 text-violet-300 border-violet-500/20"
+            };
+            return `<span class="px-2 py-0.5 rounded text-[10px] uppercase font-bold border ${classes[v] || "bg-slate-800 text-slate-400 border-slate-700"}">${escapeHtml(v.replace(/[_-]/g, " "))}</span>`;
+        }
+
+        function scheduleSourceBadge(metadata) {
+            const adapter = (metadata || {}).adapter;
+            if (adapter === "live") {
+                return `<span class="px-2 py-0.5 rounded text-[10px] uppercase font-bold border bg-emerald-500/10 text-emerald-300 border-emerald-500/20">live</span>`;
+            }
+            if (adapter === "fallback-mock") {
+                return `<span class="px-2 py-0.5 rounded text-[10px] uppercase font-bold border bg-amber-500/10 text-amber-300 border-amber-500/20">mock</span>`;
+            }
+            return `<span class="text-slate-600">—</span>`;
+        }
+
+        function renderSchedules() {
+            const table = document.getElementById("schedules-table");
+            const summary = document.getElementById("schedules-summary");
+            if (!table || !summary) return;
+            const byOwner = loadedSchedules.reduce((acc, s) => {
+                const k = s.owner || "unknown";
+                acc[k] = (acc[k] || 0) + 1;
+                return acc;
+            }, {});
+            const enabledCount = loadedSchedules.filter(s => s.enabled).length;
+            const mockCount = loadedSchedules.filter(s => (s.metadata || {}).adapter === "fallback-mock").length;
+            const ownerList = Object.keys(byOwner).sort().map(k => `${k} ×${byOwner[k]}`).join(" · ") || "—";
+            summary.innerHTML = [
+                ["schedules", String(loadedSchedules.length)],
+                ["enabled", String(enabledCount)],
+                ["owners", escapeHtml(ownerList)],
+                ["mock sources", String(mockCount)],
+            ].map(([label, value]) => `
+                <div class="rounded-lg border border-slate-800 bg-slate-950/50 p-3">
+                    <div class="text-slate-500 uppercase tracking-wider font-bold">${label}</div>
+                    <div class="text-xl font-bold text-slate-200 mt-1 truncate" title="${value}">${value}</div>
+                </div>
+            `).join("");
+            if (!loadedSchedules.length) {
+                table.innerHTML = '<tr><td colspan="8" class="p-4 text-slate-500">No schedules returned by GET /schedules.</td></tr>';
+                return;
+            }
+            table.innerHTML = loadedSchedules.map(s => {
+                const md = s.metadata || {};
+                const lastRun = s.last_run
+                    ? `${formatDate(s.last_run.fired_at)}<br><span class="text-slate-500">${escapeHtml(s.last_run.status || "unknown")}</span>`
+                    : '<span class="text-slate-500">Never</span>';
+                const enabled = s.enabled
+                    ? '<span class="px-2 py-0.5 rounded text-[10px] uppercase font-bold border bg-emerald-500/10 text-emerald-300 border-emerald-500/20">on</span>'
+                    : '<span class="px-2 py-0.5 rounded text-[10px] uppercase font-bold border bg-slate-800 text-slate-400 border-slate-700">off</span>';
+                const link = s.deep_link
+                    ? `<a href="${escapeHtml(s.deep_link)}" target="_blank" rel="noopener" class="text-cyan-300 hover:text-cyan-200 text-[10px] font-bold uppercase">open ↗</a>`
+                    : "";
+                return `
+                    <tr class="hover:bg-slate-900/40">
+                        <td class="p-3 align-top"><div class="font-bold text-slate-200">${escapeHtml(s.name || "unnamed")}</div><div class="text-slate-600 font-mono mt-1">${escapeHtml(s.id || "")}</div><div class="mt-1">${link}</div></td>
+                        <td class="p-3 align-top">${scheduleOwnerBadge(s.owner)}</td>
+                        <td class="p-3 align-top">${scheduleTypeBadge(s.schedule_type)}</td>
+                        <td class="p-3 align-top font-mono text-slate-300">${escapeHtml(s.schedule_expr || "—")}</td>
+                        <td class="p-3 align-top">${enabled}</td>
+                        <td class="p-3 align-top text-slate-400">${s.next_run_at ? formatDate(s.next_run_at) : '<span class="text-slate-600">—</span>'}</td>
+                        <td class="p-3 align-top text-slate-400">${lastRun}</td>
+                        <td class="p-3 align-top">${scheduleSourceBadge(md)}</td>
+                    </tr>
+                `;
+            }).join("");
         }
 
         // Control Hooks
@@ -5512,6 +5883,14 @@
                         isFleetPaused = !!event.payload.fleet_paused;
                         updateFleetPauseUI();
                     }
+                    // WI-4: native cron registry changed (dashboard action /
+                    // CLI / scheduled run) — refresh the crons tab live when
+                    // it is the active tab.
+                    if (event.type === "cron.mutated" || event.type === "cron.run_recorded") {
+                        if (activeTab === "crons") {
+                            loadNativeCrons();
+                        }
+                    }
                 } catch (err) {}
             };
 
@@ -6274,6 +6653,15 @@
             pollingInterval = setInterval(() => {
                 fetchData();
                 loadCanonicalAgyActivity();
+                // WI-4: crons tab joins the 30s background safety refresh
+                // (the manual Refresh button stays for on-demand reloads).
+                if (activeTab === "crons") {
+                    loadNativeCrons();
+                    loadSchedules();
+                }
+                if (activeTab === "truth") {
+                    loadTruthPanels();
+                }
             }, 30000);
             
             // Close modal on click outside

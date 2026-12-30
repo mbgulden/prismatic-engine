@@ -16,7 +16,7 @@ import os
 import sys
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Optional
+from typing import Any, Optional
 
 from prismatic.core.merge_factory import MergeFactoryStore, Principal
 from prismatic.integrate import (
@@ -38,6 +38,129 @@ from prismatic.verification.receipt_store import VerificationReceiptStore
 logger = logging.getLogger(__name__)
 
 
+def _record_learn_loop_rollback_outcome(job_id: str) -> None:
+    """Record a rolled-back merge outcome for the learn loop (wiring-only).
+
+    Fail-open: a learn-loop failure must never break the hot path. While
+    the learn-loop policy is disabled this emits one refused audit row per
+    call (the invocation evidence) and records no outcome.
+    """
+    try:
+        from prismatic.review_factory.learn_loop import LearnLoop
+
+        LearnLoop().record_outcome(job_id, "rolled_back")
+    except Exception:
+        logger.warning("learn loop record_outcome failed", exc_info=True)
+
+
+# ── change-class classification (evidence-based, fail-closed) ──────────
+# The class is COMPUTED from the job's changed paths, never trusted from a
+# caller-supplied ``change_class`` attribute: self-attestation would let any
+# producer claim "docs" and walk through the T1 auto-merge gate. Anything
+# unrecognized, mixed, sensitive, or empty classifies as "sensitive" (or
+# "production"), which sit in no auto-merge tier.
+
+# Substrings forcing the "sensitive" class (auth/security/secrets/payment).
+_SENSITIVE_PATH_HINTS = (
+    "auth",
+    "security",
+    "secret",
+    "credential",
+    "token",
+    "private",
+    "wallet",
+    "payment",
+    "billing",
+)
+# Substrings forcing the "production" class (deploy/release machinery).
+_PRODUCTION_PATH_HINTS = ("deploy", "production", "release")
+_SENSITIVE_SUFFIXES = (".pem", ".key", ".p12", ".pfx")
+_SENSITIVE_BASENAMES = frozenset(
+    {".env", "credentials.json", "secrets.yaml", "secrets.yml"}
+)
+
+_DOCS_DIR_PREFIXES = ("docs/", "journals/")
+_DOCS_SUFFIXES = (".md", ".mdx", ".rst")
+
+# Basenames that are dependency lockfiles (dep_bump class). Manifests that
+# can change build behavior (package.json, pyproject.toml) are deliberately
+# excluded: they fail closed to "sensitive".
+_DEP_BUMP_BASENAMES = frozenset(
+    {
+        "requirements.txt",
+        "requirements-dev.txt",
+        "requirements-test.txt",
+        "poetry.lock",
+        "Pipfile.lock",
+        "package-lock.json",
+        "yarn.lock",
+        "pnpm-lock.yaml",
+        "Gemfile.lock",
+        "go.sum",
+        "Cargo.lock",
+    }
+)
+
+
+def _changed_paths_list(job: Any) -> list[str]:
+    """Changed paths for a job: ``changed_paths`` list, else parsed JSON."""
+    paths = getattr(job, "changed_paths", None)
+    if isinstance(paths, (list, tuple)):
+        return [str(p) for p in paths]
+    raw = getattr(job, "changed_paths_json", None)
+    if isinstance(raw, str) and raw.strip():
+        try:
+            decoded = json.loads(raw)
+        except ValueError:
+            return []
+        if isinstance(decoded, list):
+            return [str(p) for p in decoded]
+    return []
+
+
+def classify_change_class(job: Any) -> str:
+    """Derive the change class from the job's changed paths.
+
+    Fail-closed: "sensitive"/"production" sit in no auto-merge tier, so
+    unknown, mixed, empty, or sensitive work can never auto-merge under
+    the phase-2 rules.
+    """
+    paths = _changed_paths_list(job)
+    if not paths:
+        return "sensitive"
+    lowered = [p.lower() for p in paths]
+
+    # Sensitive / production paths win over everything (exclusion predicates
+    # from the autonomy spec: auth_security_paths, production_deploys).
+    for p in lowered:
+        base = p.rsplit("/", 1)[-1]
+        if (
+            p.endswith(_SENSITIVE_SUFFIXES)
+            or base in _SENSITIVE_BASENAMES
+            or any(hint in p for hint in _SENSITIVE_PATH_HINTS)
+        ):
+            return "sensitive"
+        if any(hint in p for hint in _PRODUCTION_PATH_HINTS):
+            return "production"
+
+    def _is_docs(p: str) -> bool:
+        return p.startswith(_DOCS_DIR_PREFIXES) or p.endswith(_DOCS_SUFFIXES)
+
+    def _is_dep_bump(p: str) -> bool:
+        return p.rsplit("/", 1)[-1] in _DEP_BUMP_BASENAMES
+
+    def _is_chore(p: str) -> bool:
+        return p.startswith(".github/")
+
+    if all(_is_docs(p) for p in lowered):
+        return "docs"
+    if all(_is_dep_bump(p) for p in lowered):
+        return "dep_bump"
+    if all(_is_chore(p) for p in lowered):
+        return "chore"
+    return "sensitive"
+
+
 @dataclass
 class MergeResult:
     """Outcome of a merge execution."""
@@ -48,6 +171,22 @@ class MergeResult:
     error: str = ""
     integration_manifest: Optional[IntegrationManifest] = None
     final_manifest_state: str = ""
+    # Signed merge receipt emitted for this merge ("" when emission failed
+    # or was skipped). Evidence for the earned-autonomy ``receipt_emitted``
+    # condition.
+    merge_receipt_id: str = ""
+
+
+class MergeReceiptMissingError(RuntimeError):
+    """A merge commit landed but no signed receipt could be emitted.
+
+    Raised by ``_execute_merge`` as a fail-closed postcondition: a T1
+    merge cannot finish successfully without receipt evidence. The
+    surrounding handler CAS-rolls the merge back when the target head is
+    exactly the merge commit; when rollback is refused the commit stays
+    live and a ``merge_receipt_missing`` trust-ledger event records the
+    attempt (it never counts as a clean merge).
+    """
 
 
 class MergeExecutor:
@@ -60,12 +199,21 @@ class MergeExecutor:
         repo_path: Optional[Path] = None,
         mf_store: Optional[MergeFactoryStore] = None,
         verification_receipt_store: Optional[VerificationReceiptStore] = None,
+        trust_ledger: Optional[Any] = None,
+        merge_receipts_path: Optional[Path] = None,
     ):
         self.queue = queue or ReviewQueue()
         self.dry_run = dry_run
         self.repo_path = repo_path
         self.mf_store = mf_store or MergeFactoryStore()
         self.verification_receipt_store = verification_receipt_store
+        # Earned-autonomy trust ledger (phase 1). Optional injection for
+        # tests; when None the phase-1 TrustLedger is built lazily at
+        # record time and skipped silently while phase 1 is unmerged.
+        self.trust_ledger = trust_ledger
+        # Merge-receipt log path (injectable for tests; default resolves
+        # via $PRISMATIC_MERGE_RECEIPTS / $PRISMATIC_STATE_DIR / ~/.prismatic).
+        self.merge_receipts_path = merge_receipts_path
 
     def execute(
         self,
@@ -179,7 +327,122 @@ class MergeExecutor:
             logger.error("Merge failed for %s: %s", job_id, exc)
             return MergeResult(job_id=job_id, success=False, error=str(exc))
 
+        # _execute_merge succeeded (the dry-run path returned above): best-effort
+        # record successful real merges in the earned-autonomy trust ledger.
+        # Guarded on success + a real merge SHA; this block must never change
+        # the result — the merge already happened, and failing the result
+        # would misreport a completed merge.
+        if result.success and result.merge_sha:
+            self._record_trust_merge_outcome(job, result.merge_sha)
+
         return result
+
+    def _record_trust_merge_outcome(self, job: ReviewJob, merge_sha: str) -> None:
+        """Best-effort trust-ledger outcome recording (lazy phase-1 boundary).
+
+        Activates once phase 1 merges; until then the trust module is
+        absent and this is a silent no-op. Never raises: the merge already
+        happened, and a recording failure must not rewrite the result.
+        """
+        try:
+            from prismatic.review_factory import trust
+        except Exception:
+            logger.debug("trust ledger unavailable; skipping outcome recording")
+            return
+        try:
+            ledger = self.trust_ledger or trust.TrustLedger()
+            ledger.record_merge_outcome(
+                artifact_id=job.review_job_id,
+                change_class=classify_change_class(job),
+                merged_by="auto",
+                deterministic_verdict="CLEAN",
+                notes=f"merge_sha={merge_sha}",
+            )
+        except Exception:
+            logger.debug("trust ledger record_merge_outcome failed", exc_info=True)
+
+    def _record_trust_rollback(self, job: ReviewJob) -> None:
+        """Best-effort trust-ledger rollback recording (lazy phase-1 boundary).
+
+        Same contract as _record_trust_merge_outcome: silent no-op while
+        phase 1 is unmerged, never raises.
+        """
+        try:
+            from prismatic.review_factory import trust
+        except Exception:
+            logger.debug("trust ledger unavailable; skipping rollback recording")
+            return
+        try:
+            ledger = self.trust_ledger or trust.TrustLedger()
+            ledger.record_rollback(
+                artifact_id=job.review_job_id,
+                change_class=classify_change_class(job),
+                auto_merged=True,
+                notes="executor rollback",
+            )
+        except Exception:
+            logger.debug("trust ledger record_rollback failed", exc_info=True)
+
+    def _emit_merge_receipt(
+        self,
+        job: ReviewJob,
+        auth: Any,
+        manifest: MergeCandidateManifest,
+        merge_sha: str,
+        validated_checks: tuple,
+    ) -> str:
+        """Emit the signed merge receipt for a completed merge.
+
+        Never raises; returns the receipt_id, or "" when the receipt could
+        not be emitted. The caller (``_execute_merge``) treats "" as a
+        fatal postcondition failure: a merge without a signed receipt is
+        not a successful merge.
+        """
+        try:
+            from prismatic.verification.merge_receipt import (
+                build_merge_receipt,
+                persist_merge_receipt,
+                sign_merge_receipt,
+            )
+        except Exception:
+            logger.debug("merge receipt module unavailable; skipping emission")
+            return ""
+        try:
+            refs = []
+            for check in validated_checks or ():
+                receipt_id = getattr(check, "provider_receipt_id", "")
+                if receipt_id:
+                    refs.append(
+                        {
+                            "receipt_id": str(receipt_id),
+                            "receipt_sha256": str(
+                                getattr(check, "provider_receipt_sha256", "")
+                            ),
+                        }
+                    )
+            receipt = build_merge_receipt(
+                repository=job.repository,
+                candidate_sha=job.candidate_commit,
+                candidate_tree=job.candidate_tree or job.candidate_commit,
+                base_sha=job.base_commit,
+                merge_sha=merge_sha,
+                actor=getattr(auth, "actor", ""),
+                authorization_id=getattr(auth, "authorization_id", ""),
+                job_id=job.review_job_id,
+                task_id=job.task_id or "",
+                manifest_digest=manifest.digest(),
+                policy_version=job.policy_version or "",
+                change_class=classify_change_class(job),
+                verified_receipt_refs=refs,
+            )
+            sign_merge_receipt(receipt)
+            persisted_id = persist_merge_receipt(
+                receipt, log_path=self.merge_receipts_path
+            )
+            return persisted_id or ""
+        except Exception:
+            logger.warning("merge receipt emission failed", exc_info=True)
+            return ""
 
     def _git_rev_parse(self, ref: str) -> str:
         import subprocess
@@ -427,6 +690,23 @@ class MergeExecutor:
                     f"{expected_merge_tree}; refusing merge"
                 )
 
+            # Merge-time receipt emission BEFORE any merged-manifest
+            # persistence or the terminal MERGED state transition: proof on
+            # every merge, enforced as a fail-closed postcondition. An
+            # empty receipt id raises MergeReceiptMissingError and the
+            # handler below CAS-rolls the merge back; the receipt_id is the
+            # evidence behind the earned-autonomy ``receipt_emitted``
+            # condition.
+            merge_receipt_id = self._emit_merge_receipt(
+                job, auth, manifest, merge_sha, ci_checks
+            )
+            if not merge_receipt_id:
+                raise MergeReceiptMissingError(
+                    f"merge {merge_sha} for job {job.review_job_id} completed "
+                    "but no signed merge receipt was emitted; refusing to "
+                    "finalize without receipt evidence"
+                )
+
             # Step 8: Atomically persist the merged manifest when this job is
             # file-backed, then require durable MERGING -> MERGED finalization.
             pre_merge_manifest = manifest
@@ -466,6 +746,7 @@ class MergeExecutor:
                 merge_sha=merge_sha,
                 integration_manifest=integration_manifest,
                 final_manifest_state=manifest.state.value,
+                merge_receipt_id=merge_receipt_id,
             )
         except Exception as exc:
             logger.error("Integration merge execution failed: %s", exc)
@@ -513,6 +794,14 @@ class MergeExecutor:
                                 "watchdog feed record_rollback failed",
                                 exc_info=True,
                             )
+                        # Learn-loop outcome record (review-factory wiring):
+                        # the auto-merge was rolled back. Same fail-open
+                        # guard as the metrics feed above — a learn-loop
+                        # failure must never break the hot path.
+                        _record_learn_loop_rollback_outcome(job.review_job_id)
+                        # Earned-autonomy trust-ledger rollback record
+                        # (lazy phase-1 boundary; best-effort, never raises).
+                        self._record_trust_rollback(job)
                 except Exception as rollback_exc:
                     rollback_error = rollback_exc
                     logger.error(
@@ -526,6 +815,15 @@ class MergeExecutor:
                     job.review_job_id,
                 )
             if rollback_error is not None:
+                if isinstance(exc, MergeReceiptMissingError):
+                    # The merge commit is live on the target but carries no
+                    # signed receipt and the CAS rollback was refused or
+                    # failed. Record the attempt in the trust ledger so the
+                    # gap is visible; it must NOT count as a clean merge
+                    # (no merge_completed event is recorded).
+                    self._record_trust_receipt_missing(
+                        job, merge_sha_created or "", str(rollback_error)
+                    )
                 raise RuntimeError(
                     f"Merge failed and rollback was refused or failed: {rollback_error}"
                 ) from exc
@@ -539,6 +837,32 @@ class MergeExecutor:
                     principal=principal,
                     acquisition_token=lock_token,
                 )
+
+    def _record_trust_receipt_missing(
+        self, job: ReviewJob, merge_sha: str, reason: str
+    ) -> None:
+        """Best-effort trust-ledger record for a live merge without receipt.
+
+        Same contract as _record_trust_merge_outcome: silent no-op while
+        phase 1 is unmerged, never raises.
+        """
+        try:
+            from prismatic.review_factory import trust
+        except Exception:
+            logger.debug("trust ledger unavailable; skipping receipt-missing record")
+            return
+        try:
+            ledger = self.trust_ledger or trust.TrustLedger()
+            ledger.record_merge_receipt_missing(
+                artifact_id=job.review_job_id,
+                change_class=classify_change_class(job),
+                merge_sha=merge_sha,
+                notes=reason,
+            )
+        except Exception:
+            logger.debug(
+                "trust ledger record_merge_receipt_missing failed", exc_info=True
+            )
 
     def _load_manifest(self, job: ReviewJob) -> MergeCandidateManifest:
         if job.result_packet_path and Path(job.result_packet_path).exists():

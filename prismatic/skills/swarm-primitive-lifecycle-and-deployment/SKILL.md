@@ -75,21 +75,21 @@ To propagate updates to the production server (e.g. Proxmox VM 800 or gateway ho
 #### Single-Primitive Update:
 ```bash
 # SwarmLock
-ssh ubuntu@100.83.32.92 "bash /home/ubuntu/.prismatic/update-swarmlock.sh"
+ssh ubuntu@<tailnet-ip> "bash /home/ubuntu/.prismatic/update-swarmlock.sh"
 
 # SwarmCron
-ssh ubuntu@100.83.32.92 "bash /home/ubuntu/.prismatic/update-swarmcron.sh"
+ssh ubuntu@<tailnet-ip> "bash /home/ubuntu/.prismatic/update-swarmcron.sh"
 
 # SwarmRouter
-ssh ubuntu@100.83.32.92 "bash /home/ubuntu/.prismatic/update-swarmrouter.sh"
+ssh ubuntu@<tailnet-ip> "bash /home/ubuntu/.prismatic/update-swarmrouter.sh"
 
 # SwarmProof
-ssh ubuntu@100.83.32.92 "bash /home/ubuntu/.prismatic/update-swarmproof.sh"
+ssh ubuntu@<tailnet-ip> "bash /home/ubuntu/.prismatic/update-swarmproof.sh"
 ```
 
 #### All-Primitives Update (One Command):
 ```bash
-ssh ubuntu@100.83.32.92 "bash /home/ubuntu/.prismatic/update-all-primitives.sh"
+ssh ubuntu@<tailnet-ip> "bash /home/ubuntu/.prismatic/update-all-primitives.sh"
 ```
 
 ---

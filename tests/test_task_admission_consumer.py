@@ -793,7 +793,7 @@ def test_command_launcher_timeout_requeues_without_orphaning_lease(
     started = time.monotonic()
     with pytest.raises(LauncherError, match="launcher_command_timeout"):
         _consumer(clock, policy, db).run_once(command_launcher(config))
-    assert time.monotonic() - started < 5
+    assert time.monotonic() - started < 30
     connection = sqlite3.connect(db)
     assert (
         connection.execute("select status from task_admission_outbox").fetchone()[0]

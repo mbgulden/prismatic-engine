@@ -11,13 +11,13 @@
 
 🟡 **PVE6 is reachable and authenticated API monitoring works, but the Proxmox cluster is in a degraded single-online-node posture.**
 
-- ✅ PVE6 (`100.90.63.4`) is reachable over Tailscale: ping 0% packet loss; TCP 8006 and 22 open.
+- ✅ PVE6 (`<tailnet-ip>`) is reachable over Tailscale: ping 0% packet loss; TCP 8006 and 22 open.
 - ✅ Proxmox API credentials are available in the orchestrator profile env and successfully authenticated.
 - 🟡 Cluster inventory reports **6 Proxmox nodes total; only `pve6` online; `pve1`–`pve5` offline**.
 - 🟡 Cluster resource inventory reports **22 VM/LXC resources; 3 running, 1 stopped, 18 unknown** because their owning nodes are offline.
-- 🟡 `webtop-hermes` VM is running but memory pressure is high: **~96.5% of 128 GiB allocated memory in use**.
+- 🟡 `<fleet-host>` VM is running but memory pressure is high: **~96.5% of 128 GiB allocated memory in use**.
 - 🟡 Remote NAS storage is mounted and active, but the shared Synology NFS pool is **~81.7–82% used**, close to the 85% warning threshold.
-- 🔴 GPU/Tailscale peer `100.78.237.7` did not respond to ping during this audit: **100% packet loss**. That aligns with offline VM/node telemetry for GPU-adjacent fleet members.
+- 🔴 GPU/Tailscale peer `<tailnet-ip>` did not respond to ping during this audit: **100% packet loss**. That aligns with offline VM/node telemetry for GPU-adjacent fleet members.
 
 ## Evidence collected
 
@@ -28,7 +28,7 @@ Command evidence collected from the cron host:
 ```text
 UTC 2026-07-05T20:09:45Z
 PVE6 ping: 0% packet loss
-GPU/pve-ish node 100.78.237.7 ping: 100% packet loss
+GPU/pve-ish node <tailnet-ip> ping: 100% packet loss
 PVE6 8006 TCP: open
 PVE6 SSH TCP: open
 PVE6 API /version: 401 bytes=0
@@ -100,7 +100,7 @@ PVE6 VM inventory from `/nodes/pve6/qemu`:
 |---:|---|---:|---:|---:|---|
 | 235 | `k3s-node-235` | running | 16 | ~5.6 GiB / 64 GiB (8.2% by node API; 4.3% in cluster summary) | Healthy low load |
 | 243 | `hb-master-3` | running | 8 | ~6.8 GiB / 32 GiB (19.9% by node API; 17.6% in cluster summary) | Healthy low load |
-| 800 | `webtop-hermes` | running | 24 | ~136.9 GiB / 128 GiB apparent allocation pressure (~99.6% node API; 96.5% cluster summary) | Watch closely |
+| 800 | `<fleet-host>` | running | 24 | ~136.9 GiB / 128 GiB apparent allocation pressure (~99.6% node API; 96.5% cluster summary) | Watch closely |
 | 9906 | `sriov-flasher-6` | stopped | 1 | 0 | Expected if maintenance-only |
 
 Cluster-level VM/LXC resources on offline nodes show `unknown`, including several k3s nodes and historical VM IDs (`230`, `231`, `232`, `233`, `234`, `236`, etc.). Because the owning Proxmox nodes are offline, their VM state cannot be trusted from the cluster API beyond “unknown/offline owner.”
@@ -109,7 +109,7 @@ Assessment:
 
 - VM state checks are operational for online `pve6` VMs.
 - The monitoring gap is not the query path; it is cluster availability. Most VM state is unknown because five of six Proxmox nodes are offline.
-- `webtop-hermes` memory should be a dedicated alert candidate. It is the only running PVE6 VM with high memory pressure in this sample.
+- `<fleet-host>` memory should be a dedicated alert candidate. It is the only running PVE6 VM with high memory pressure in this sample.
 
 ### 4. Remote NAS storage checkups
 
@@ -117,8 +117,8 @@ Cron-host NFS mounts:
 
 ```text
 Filesystem                             Size  Used Avail Use% Mounted on
-192.168.1.40:/volume1/photo             27T   22T  4.8T  82% /home/ubuntu/mounts/synology-photo
-192.168.1.40:/volume1/agentic-context   27T   22T  4.8T  82% /mnt/synology-agentic-context
+<lan-ip>:/volume1/photo             27T   22T  4.8T  82% /home/ubuntu/mounts/synology-photo
+<lan-ip>:/volume1/agentic-context   27T   22T  4.8T  82% /mnt/synology-agentic-context
 ```
 
 Mount content probes:
@@ -193,7 +193,7 @@ For a durable PVE/Proxmox VM health watchdog, use these checks:
 
 3. **VM state checks**
    - For online nodes, query `/nodes/<node>/qemu` and `/nodes/<node>/lxc`.
-   - Track critical VMs by name/VMID: `webtop-hermes`, `k3s-node-*`, `hb-master-*`.
+   - Track critical VMs by name/VMID: `<fleet-host>`, `k3s-node-*`, `hb-master-*`.
    - Alert when a critical VM transitions running → stopped/unknown, not simply because an offline node repeats the same unknown state.
 
 4. **Resource thresholds**
@@ -212,9 +212,9 @@ For a durable PVE/Proxmox VM health watchdog, use these checks:
 | Severity | Finding | Impact | Recommended fix |
 |---|---|---|---|
 | 🟡 Warning | Proxmox cluster is 1/6 online (`pve6` only). | Most VM states are `unknown`; cluster redundancy is effectively absent from the API view. | Treat as a single cluster-degraded alert; investigate physical/lab power/network state for pve1–pve5. |
-| 🟡 Warning | `webtop-hermes` memory pressure ~96.5–99.6% of allocated memory. | Risk of guest swapping/OOM and degraded Hermes/desktop workflows. | Inspect guest memory consumers; consider VM memory adjustment or process cleanup. |
+| 🟡 Warning | `<fleet-host>` memory pressure ~96.5–99.6% of allocated memory. | Risk of guest swapping/OOM and degraded Hermes/desktop workflows. | Inspect guest memory consumers; consider VM memory adjustment or process cleanup. |
 | 🟡 Warning | Synology NAS storage ~81.7–82% used. | Close to 85% warning threshold; backup/ISO growth could push it into alert range. | Add capacity trend; prune old backups/ISOs before 85%. |
-| 🔴 Down | `100.78.237.7` ping 100% packet loss. | GPU/local-model node unreachable from this cron host during audit. | Continue treating GPU node as down until Tailscale/LAN/power check clears it. |
+| 🔴 Down | `<tailnet-ip>` ping 100% packet loss. | GPU/local-model node unreachable from this cron host during audit. | Continue treating GPU node as down until Tailscale/LAN/power check clears it. |
 | ✅ Healthy | PVE6 API auth and telemetry collection path. | Node/VM/storage telemetry is obtainable without SSH. | Prefer API-based watchdog over SSH scraping. |
 
 ## Definition of Done mapping

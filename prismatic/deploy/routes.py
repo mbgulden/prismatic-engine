@@ -10,7 +10,6 @@ from typing import Any
 
 try:
     from fastapi import APIRouter, HTTPException, Query
-    from fastapi.responses import JSONResponse
     _HAS_FASTAPI = True
 except ImportError:
     _HAS_FASTAPI = False
@@ -23,12 +22,14 @@ _REPO_ROOT = str(Path(__file__).resolve().parent.parent.parent)
 if _REPO_ROOT not in sys.path:
     sys.path.insert(0, _REPO_ROOT)
 
-try:
-    from prismatic.deploy.manifest import DeployManifestStore
-    from prismatic.deploy.receiver import DeployReceiverPipeline
-except ImportError:
-    from pe.deploy.manifest import DeployManifestStore  # type: ignore
-    from pe.deploy.receiver import DeployReceiverPipeline  # type: ignore
+# Canonical deploy pipeline lives in pe.deploy (WS1 registry-aware). The
+# legacy prismatic.deploy.* modules are stale copies and must not serve the
+# API -- the manual trigger has to route through the same registry as the
+# signed webhook intake.
+# noqa: E402 -- repo-root sys.path bootstrap above must run first.
+from pe.deploy.config import default_repo_full_name  # noqa: E402
+from pe.deploy.manifest import DeployManifestStore  # noqa: E402
+from pe.deploy.receiver import DeployReceiverPipeline  # noqa: E402
 
 
 def create_deploy_router() -> Any:
@@ -37,8 +38,17 @@ def create_deploy_router() -> Any:
         return None
 
     store = DeployManifestStore()
-    pipeline = DeployReceiverPipeline()
     router = APIRouter(prefix="/deploy", tags=["deploy"])
+
+    def _pipeline() -> "DeployReceiverPipeline":
+        """Build a deploy pipeline on demand.
+
+        Deferred because constructing one requires PRISMATIC_DEPLOY_SOURCE_REPO
+        (#528 fail-fast), which the gateway does not set. Only the manual
+        /trigger endpoint needs a pipeline; read-only endpoints work without
+        it. Fail-fast fires here, at request time, never at import.
+        """
+        return DeployReceiverPipeline()
 
     @router.get("/recent")
     async def get_recent_deploys(
@@ -62,14 +72,17 @@ def create_deploy_router() -> Any:
 
     @router.get("/status")
     async def get_deploy_status() -> dict[str, Any]:
-        """Get deployment system status and latest summary."""
-        latest = store.get_latest()
-        return {
-            "status": "active",
-            "has_deploys": bool(latest),
-            "latest_deploy_id": latest.deploy_id if latest else "",
-            "timestamp": time.time(),
-        }
+        """Real deploy status (Portal Phase 1, P0 #4).
+
+        Read-only assembly of receiver health (port 9460 probe), active
+        release per repo (release symlinks), and last deploy per repo
+        (alerts.log). Response schema v1 is documented in
+        prismatic/gateway/deploy_status.py and is consumed by the Phase 2
+        Deploys UI.
+        """
+        from prismatic.gateway.deploy_status import build_deploy_status
+
+        return build_deploy_status()
 
     @router.get("/{deploy_id}")
     async def get_deploy_detail(deploy_id: str) -> dict[str, Any]:
@@ -87,12 +100,16 @@ def create_deploy_router() -> Any:
         dry_run: bool = Query(True, description="Dry-run mode (default True per §16.8)"),
     ) -> dict[str, Any]:
         """Trigger a manual deploy (supports dry-run mode)."""
+        # WS1: route through the same repo registry as the HTTP receiver --
+        # the manual trigger always targets the default repo.
         payload = {
             "pr_sha": pr_sha,
             "pr_title": pr_title,
             "deployer": "manual:user",
             "dry_run": dry_run,
+            "repository": default_repo_full_name(),
         }
+        pipeline = _pipeline()
         pipeline.deploy_runner.dry_run = dry_run
         record = pipeline.process_deploy(payload)
         return {"status": "success" if record.success else "failed", "record": record.to_dict()}

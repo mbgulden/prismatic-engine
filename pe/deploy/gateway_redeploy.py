@@ -30,6 +30,18 @@ flipped back to the previous release, the service is restarted, and recovery
 is verified. The deploy is recorded as FAILED loudly. The gateway is never
 left down or half-flipped.
 
+Crash window (deploy hardening): the two live symlinks are flipped
+sequentially (``venv_current`` first, then ``current``); each flip is atomic
+but the pair is not one transaction. A process death between the flips
+(SIGKILL, power loss) leaves a mixed generation -- new venv + old code --
+that the in-process rollback cannot see (it only runs on exceptions). The
+proportionate fix is not a structural redesign (one symlink for both would
+touch the venv layout, the service ``ExecStart``, and the WS1 per-repo link
+scheme): every redeploy starts with ``_reconcile_links()``, which restores a
+mismatched ``venv_current`` to the generation named by ``current`` (the code
+link is authoritative) and alert-logs the repair. A re-run therefore heals
+the pair even when the crash itself went unrecorded.
+
 Stdlib only -- no prismatic imports -- so this module stays importable in
 minimal environments and unit-testable with fakes.
 """
@@ -53,6 +65,15 @@ from pathlib import Path
 from typing import Any
 
 from pe.deploy.deploy_alerts import emit_deploy_alert
+from pe.deploy.deploy_events import emit_deploy_event
+from pe.deploy.process_manager import ProcessManager, ProcessManagerError
+from pe.deploy.process_manager_systemd import SystemdProcessManager
+from pe.deploy.config import (
+    DEFAULT_HEALTH_ENDPOINTS,
+    DEFAULT_RELEASE_PREFIX,
+    DEFAULT_SMOKE_IMPORT,
+    DeployRepoConfig,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -124,11 +145,26 @@ class GatewayRedeployer:
         port: int | None = None,
         extras: str | None = None,
         systemctl_bin: str = "/usr/bin/systemctl",
+        manager: ProcessManager | None = None,
+        health_endpoints: tuple[tuple[str, str], ...] | None = None,
+        release_prefix: str | None = None,
+        smoke_import: str | None = None,
     ):
         home_p = Path(home).expanduser() if home else Path.home()
         self.prismatic = home_p / ".prismatic"
-        self.current_link = self.prismatic / "current"
-        self.venv_link = self.prismatic / "venv_current"
+        # Per-repo live links (second-repo support). The default repo keeps
+        # the exact pre-existing link names, so gateway behavior is unchanged;
+        # any other repo gets suffixed links so its deploys can never flip
+        # the production gateway's symlinks.
+        self.release_prefix = release_prefix or DEFAULT_RELEASE_PREFIX
+        if self.release_prefix == DEFAULT_RELEASE_PREFIX:
+            self.current_link = self.prismatic / "current"
+            self.venv_link = self.prismatic / "venv_current"
+            self.state_name = STATE_NAME
+        else:
+            self.current_link = self.prismatic / f"current-{self.release_prefix}"
+            self.venv_link = self.prismatic / f"venv_current-{self.release_prefix}"
+            self.state_name = f"last-deploy-{self.release_prefix}.json"
         self.releases_dir = self.prismatic / "releases"
         self.venvs_dir = self.prismatic / "venvs"
         self.wheel_cache = self.prismatic / "wheel_cache"
@@ -140,11 +176,24 @@ class GatewayRedeployer:
         self.service = service or os.environ.get(
             "PRISMATIC_GATEWAY_SERVICE", DEFAULT_GATEWAY_SERVICE
         )
-        self.port = port or int(os.environ.get("PRISMATIC_PORT", str(DEFAULT_GATEWAY_PORT)))
-        self.extras = extras or os.environ.get(
-            "PRISMATIC_GATEWAY_EXTRAS", DEFAULT_EXTRAS
+        self.port = port if port is not None else int(
+            os.environ.get("PRISMATIC_PORT", str(DEFAULT_GATEWAY_PORT))
         )
+        # None = not provided (env/default); "" = explicitly no extras.
+        self.extras = (
+            extras
+            if extras is not None
+            else os.environ.get("PRISMATIC_GATEWAY_EXTRAS", DEFAULT_EXTRAS)
+        )
+        self.smoke_import = smoke_import or DEFAULT_SMOKE_IMPORT
+        # WS1: per-repo HTTP health endpoints; default == pre-WS1 behavior.
+        self.health_endpoints = health_endpoints or DEFAULT_HEALTH_ENDPOINTS
         self.systemctl_bin = systemctl_bin
+        self._process_manager = (
+            manager
+            if manager is not None
+            else SystemdProcessManager(systemctl_bin=systemctl_bin, run=self._run)
+        )
 
     # ------------------------------------------------------------------
     # low-level helpers
@@ -234,9 +283,18 @@ class GatewayRedeployer:
     # ------------------------------------------------------------------
 
     def redeploy(
-        self, pr_sha: str, repo: Path | str, dry_run: bool = False
+        self,
+        pr_sha: str,
+        repo: Path | str,
+        dry_run: bool = False,
+        repo_config: DeployRepoConfig | None = None,
     ) -> GatewayDeployResult:
-        """Run the full atomic redeploy. Never raises; result carries all."""
+        """Run the full atomic redeploy. Never raises; result carries all.
+
+        ``repo_config`` (WS1) supplies the release-naming prefix and the
+        health endpoints for the routed repo; unset means the default repo's
+        values, i.e. exactly today's behavior.
+        """
         started = time.time()
         res = GatewayDeployResult(pr_sha=str(pr_sha or ""))
         if dry_run:
@@ -245,9 +303,15 @@ class GatewayRedeployer:
             res.reason = "dry-run: gateway redeploy skipped"
             res.duration_ms = int((time.time() - started) * 1000)
             return res
+        release_prefix = repo_config.release_prefix if repo_config else DEFAULT_RELEASE_PREFIX
         try:
             with self._locked():
-                res = self._redeploy_locked(str(pr_sha or ""), Path(repo), started)
+                res = self._redeploy_locked(
+                    str(pr_sha or ""),
+                    Path(repo),
+                    started,
+                    release_prefix=release_prefix,
+                )
         except DeployBusy as exc:
             res.success = False
             res.skipped = True
@@ -260,7 +324,11 @@ class GatewayRedeployer:
     # ------------------------------------------------------------------
 
     def _redeploy_locked(
-        self, pr_sha: str, repo: Path, started: float
+        self,
+        pr_sha: str,
+        repo: Path,
+        started: float,
+        release_prefix: str = DEFAULT_RELEASE_PREFIX,
     ) -> GatewayDeployResult:
         res = GatewayDeployResult(pr_sha=pr_sha)
         tmp = Path(tempfile.mkdtemp(prefix="gw-deploy-"))
@@ -268,6 +336,12 @@ class GatewayRedeployer:
         flipped_venv = False
         flipped_current = False
         try:
+            # 0. reconcile a mixed current/venv_current pair left behind by
+            #    a crashed deploy (SIGKILL between the two flips). The code
+            #    link is authoritative; the venv link is restored to the
+            #    matching generation (or rebuilt below when it is gone).
+            self._reconcile_links()
+
             # 1-2. verify the SHA is a real commit on origin/main
             full_sha, main_sha = self._verify_sha(repo, pr_sha)
             res.pr_sha = full_sha
@@ -301,11 +375,11 @@ class GatewayRedeployer:
             wheel = self._build_wheel(worktree, dist)
 
             # 6. fresh venv + install
-            venv_dir = self.venvs_dir / f"prismatic-engine-{full_sha}"
+            venv_dir = self.venvs_dir / f"{release_prefix}-{full_sha}"
             self._create_venv(venv_dir, wheel)
 
             # 7. stage immutable release dir
-            version_dir = self.releases_dir / f"prismatic-engine-{full_sha}"
+            version_dir = self.releases_dir / f"{release_prefix}-{full_sha}"
             self._stage_release(worktree, version_dir)
 
             # record previous targets for rollback + audit
@@ -367,14 +441,30 @@ class GatewayRedeployer:
                 f"pr_sha={res.pr_sha} attempted_release={res.version_dir} "
                 f"reason={str(exc)[:300]}",
             )
+            # Portal Phase 1 (P0 #3): push the gateway-step failure to the
+            # event bus (mirrors GatewayDeployFailed). The pipeline-level
+            # deploy.failed follows at the terminal state; the rollback
+            # phases are emitted from _rollback below.
+            emit_deploy_event(
+                "deploy.failed",
+                {
+                    "pr_sha": res.pr_sha,
+                    "release_prefix": self.release_prefix,
+                    "step": "gateway-redeploy",
+                    "failure_reason": str(exc)[:300],
+                    "attempted_release": (
+                        Path(res.version_dir).name if res.version_dir else ""
+                    ),
+                },
+            )
             res.rolled_back = self._rollback(
                 res, flipped_venv=flipped_venv, flipped_current=flipped_current
             )
             if not res.rolled_back:
                 res.reason += (
-                    " | ROLLBACK FAILED -- gateway may be down. Manual recovery: "
-                    "sudo /usr/bin/systemctl restart prismatic-gateway.service ; "
-                    "verify ~/.prismatic/current and ~/.prismatic/venv_current symlinks"
+                    " | ROLLBACK FAILED -- service may be down. Manual recovery: "
+                    f"sudo /usr/bin/systemctl restart {self.service} ; "
+                    f"verify {self.current_link} and {self.venv_link} symlinks"
                 )
             return res
         finally:
@@ -389,6 +479,70 @@ class GatewayRedeployer:
     # ------------------------------------------------------------------
     # individual steps (overridable for tests)
     # ------------------------------------------------------------------
+
+    def _reconcile_links(self) -> None:
+        """Reconcile a mixed ``current``/``venv_current`` pair (deploy hardening).
+
+        The two live symlinks flip sequentially (venv first, then current);
+        a process death between the flips leaves a mixed generation (new
+        venv + old code) that nothing detects -- the in-process rollback
+        only runs on exceptions, not on SIGKILL or power loss. A re-run
+        heals the pair (both links flip again), so the fix is
+        detect-and-reconcile here, at the start of every redeploy, rather
+        than a structural redesign.
+
+        Semantics: the CODE link (``current``) is authoritative. When
+        ``venv_current`` names a different generation and the matching venv
+        dir exists on disk, ``venv_current`` is atomically restored to it
+        and a ``GatewayLinkMismatchReconciled`` critical alert is logged.
+        When the matching venv dir is gone, a critical alert is logged and
+        the deploy proceeds -- it builds a fresh venv and flips both links,
+        healing the pair. ``current`` missing means a first deploy: no-op.
+        Never raises: reconcile is best-effort repair, never a deploy
+        blocker.
+        """
+        try:
+            current_target = self._readlink(self.current_link)
+            if current_target is None:
+                return  # first deploy: no live generation yet
+            expected_venv = self.venvs_dir / current_target.name
+            venv_target = self._readlink(self.venv_link)
+            if venv_target is not None and venv_target.name == expected_venv.name:
+                return  # consistent pair
+            detail = (
+                f"current={current_target.name} "
+                f"venv_current={venv_target.name if venv_target else '<missing>'} "
+                f"expected_venv={expected_venv.name}"
+            )
+            if expected_venv.is_dir():
+                self._atomic_symlink_swap(expected_venv, self.venv_link)
+                logger.warning(
+                    "gateway redeploy: reconciled mixed link pair: %s", detail
+                )
+                emit_deploy_alert(
+                    "GatewayLinkMismatchReconciled",
+                    "critical",
+                    "mixed gateway link pair reconciled: venv_current restored "
+                    f"to {expected_venv.name}",
+                    detail,
+                )
+            else:
+                logger.warning(
+                    "gateway redeploy: mixed link pair but the expected venv "
+                    "dir is missing; proceeding (this deploy rebuilds it): %s",
+                    detail,
+                )
+                emit_deploy_alert(
+                    "GatewayLinkMismatchReconciled",
+                    "critical",
+                    "mixed gateway link pair: expected venv dir missing, "
+                    "proceeding to rebuild it",
+                    detail,
+                )
+        except Exception as exc:
+            # Reconcile must never block a deploy; the deploy's own flips
+            # heal the pair on the way through. Loud, but non-fatal.
+            logger.warning("gateway redeploy: link reconcile failed: %s", exc)
 
     def _verify_sha(self, repo: Path, pr_sha: str) -> tuple[str, str]:
         """Fetch origin/main and prove pr_sha is a commit on it."""
@@ -418,12 +572,18 @@ class GatewayRedeployer:
         return getattr(cp, "returncode", 1) == 0
 
     def _live_sha(self) -> str | None:
+        """Return the short SHA of the currently-live release, if any.
+
+        Reads this deployer's own live link, so per-repo links give per-repo
+        answers. The default repo keeps the exact pre-existing behavior.
+        """
         target = self._readlink(self.current_link)
         if not target:
             return None
         name = target.name
-        if name.startswith("prismatic-engine-"):
-            sha = name[len("prismatic-engine-"):]
+        prefix = f"{self.release_prefix}-"
+        if name.startswith(prefix):
+            sha = name[len(prefix):]
             if SHA_RE.match(sha):
                 return sha
         return None
@@ -434,9 +594,11 @@ class GatewayRedeployer:
              "--wheel-dir", str(dist_dir), str(worktree)],
             timeout=900,
         )
-        wheels = sorted(dist_dir.glob("prismatic_engine-*.whl"))
+        # WS1: accept whatever wheel the repo's source tree builds. The
+        # default repo still produces prismatic_engine-*.whl, as before.
+        wheels = sorted(dist_dir.glob("*.whl"))
         if not wheels:
-            raise DeployFailed("wheel build produced no prismatic_engine wheel")
+            raise DeployFailed("wheel build produced no wheel")
         logger.info("built wheel %s", wheels[-1].name)
         return wheels[-1]
 
@@ -445,9 +607,11 @@ class GatewayRedeployer:
             shutil.rmtree(venv_dir)
         self._run_checked([sys.executable, "-m", "venv", str(venv_dir)], timeout=600)
         pip = venv_dir / "bin" / "pip"
+        # An explicitly empty extras means "install the bare wheel" (repos
+        # without extras would fail on wheel[]).
+        target = f"{wheel}[{self.extras}]" if self.extras else str(wheel)
         self._run_checked(
-            [str(pip), "install", "--find-links", str(self.wheel_cache),
-             f"{wheel}[{self.extras}]"],
+            [str(pip), "install", "--find-links", str(self.wheel_cache), target],
             timeout=1800,
         )
         logger.info("venv ready at %s", venv_dir)
@@ -491,28 +655,26 @@ class GatewayRedeployer:
             "new_version_dir": str(version_dir),
             "new_venv_dir": str(venv_dir),
         }
-        (self.run_dir / STATE_NAME).write_text(json.dumps(state, indent=2))
+        (self.run_dir / self.state_name).write_text(json.dumps(state, indent=2))
 
     def _systemctl(self, action: str, timeout: int | None = 120) -> None:
-        # argv must match the NOPASSWD sudoers entry exactly
-        self._run_checked(
-            ["sudo", "-n", self.systemctl_bin, action, self.service], timeout=timeout
-        )
+        # The only action the deploy loop ever issues is "restart"; the
+        # real work is delegated to the process manager (whose argv must
+        # match the NOPASSWD sudoers entry exactly). This wrapper keeps
+        # the override point and the DeployFailed surface that callers
+        # and tests rely on.
+        if action != "restart":
+            raise DeployFailed(f"unsupported systemctl action: {action!r}")
+        try:
+            self._process_manager.restart(self.service, timeout=timeout)
+        except ProcessManagerError as exc:
+            raise DeployFailed(str(exc)) from exc
 
     def _service_active(self, timeout_s: int = 60) -> bool:
-        deadline = time.monotonic() + timeout_s
-        while time.monotonic() < deadline:
-            try:
-                out = self._run_out(
-                    ["sudo", "-n", self.systemctl_bin, "is-active", self.service],
-                    timeout=15,
-                )
-                if out == "active":
-                    return True
-            except DeployFailed:
-                pass
-            time.sleep(3)
-        return False
+        try:
+            return self._process_manager.is_active(self.service, timeout_s=timeout_s)
+        except ProcessManagerError as exc:
+            raise DeployFailed(str(exc)) from exc
 
     def _poll_http(self, path: str, timeout_s: int = 90) -> tuple[bool, str]:
         url = f"http://localhost:{self.port}{path}"
@@ -541,7 +703,7 @@ class GatewayRedeployer:
         try:
             self._run_checked(
                 [str(venv_dir / "bin" / "python"), "-c",
-                 "import prismatic.gateway.server"],
+                 f"import {self.smoke_import}"],
                 timeout=120,
             )
             checks["smoke_import"] = True
@@ -549,8 +711,7 @@ class GatewayRedeployer:
             checks["smoke_import"] = False
             details["smoke_import_error"] = str(exc)[:300]
 
-        for path, name in (("/health", "gateway_health"),
-                           ("/api/review-factory/jobs", "review_jobs")):
+        for path, name in self.health_endpoints:
             ok, detail = self._poll_http(path, timeout_s=90)
             checks[f"http_{name}"] = ok
             details[f"http_{name}_detail"] = detail
@@ -577,6 +738,18 @@ class GatewayRedeployer:
             f"pr_sha={res.pr_sha} failed_release={failed_release} "
             f"previous_release={prev_release}",
         )
+        # Portal Phase 1 (P0 #3): push the rollback-started phase.
+        emit_deploy_event(
+            "deploy.rolled_back",
+            {
+                "pr_sha": res.pr_sha,
+                "release_prefix": self.release_prefix,
+                "step": "gateway-redeploy",
+                "phase": "started",
+                "failed_release": failed_release,
+                "previous_release": prev_release,
+            },
+        )
         try:
             if flipped_venv and res.previous_venv_dir:
                 self._atomic_symlink_swap(Path(res.previous_venv_dir), self.venv_link)
@@ -591,6 +764,18 @@ class GatewayRedeployer:
                 f"gateway rollback failed for {res.pr_sha[:12]}: symlink restore",
                 f"pr_sha={res.pr_sha} failure_point=symlink_restore reason={exc}",
             )
+            # Portal Phase 1 (P0 #3): push the failed rollback phase.
+            emit_deploy_event(
+                "deploy.rolled_back",
+                {
+                    "pr_sha": res.pr_sha,
+                    "release_prefix": self.release_prefix,
+                    "step": "gateway-redeploy",
+                    "phase": "failed",
+                    "failure_point": "symlink_restore",
+                    "failure_reason": str(exc)[:300],
+                },
+            )
             return False
         try:
             self._systemctl("restart", timeout=180)
@@ -602,6 +787,18 @@ class GatewayRedeployer:
                 f"gateway rollback failed for {res.pr_sha[:12]}: service restart",
                 f"pr_sha={res.pr_sha} failure_point=service_restart reason={exc}",
             )
+            # Portal Phase 1 (P0 #3): push the failed rollback phase.
+            emit_deploy_event(
+                "deploy.rolled_back",
+                {
+                    "pr_sha": res.pr_sha,
+                    "release_prefix": self.release_prefix,
+                    "step": "gateway-redeploy",
+                    "phase": "failed",
+                    "failure_point": "service_restart",
+                    "failure_reason": str(exc)[:300],
+                },
+            )
             return False
         if not self._service_active(timeout_s=90):
             logger.error("rollback: service did not recover to active state")
@@ -611,6 +808,18 @@ class GatewayRedeployer:
                 f"gateway rollback failed for {res.pr_sha[:12]}: service not active",
                 f"pr_sha={res.pr_sha} failure_point=service_active "
                 "reason=recovery verification timed out",
+            )
+            # Portal Phase 1 (P0 #3): push the failed rollback phase.
+            emit_deploy_event(
+                "deploy.rolled_back",
+                {
+                    "pr_sha": res.pr_sha,
+                    "release_prefix": self.release_prefix,
+                    "step": "gateway-redeploy",
+                    "phase": "failed",
+                    "failure_point": "service_active",
+                    "failure_reason": "recovery verification timed out",
+                },
             )
             return False
         logger.warning(
@@ -626,5 +835,16 @@ class GatewayRedeployer:
             f"{prev_release[-12:] or 'previous release'}",
             f"pr_sha={res.pr_sha} restored_release={prev_release} "
             "service_active=true",
+        )
+        # Portal Phase 1 (P0 #3): push the rollback-completed phase.
+        emit_deploy_event(
+            "deploy.rolled_back",
+            {
+                "pr_sha": res.pr_sha,
+                "release_prefix": self.release_prefix,
+                "step": "gateway-redeploy",
+                "phase": "completed",
+                "restored_release": prev_release,
+            },
         )
         return True

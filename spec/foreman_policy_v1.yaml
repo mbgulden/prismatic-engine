@@ -1,0 +1,42 @@
+# Bounded-foreman decision gate policy, version 1.
+#
+# Versioned: never edit in place to change behavior. Ship changes as
+# spec/foreman_policy_v2.yaml and point the loader at the new file.
+#
+# Status: INERT. enabled: false and advisory: false means the gate
+# refuses every proposal with gate_disabled and changes no runtime
+# behavior. Advisory mode (advisory: true) decides and signs with
+# binding: false, for adapter-one report-only evidence. Binding mode
+# (enabled: true, advisory: false) needs the owner's explicit decision
+# on that evidence; it is not part of Chunk 7.
+#
+# The hard-limit classes below cannot be removed by policy: the loader
+# rejects a policy that drops one or tries to allow one. Money,
+# external communication, deletion, credentials, and autonomy-tier
+# changes refuse regardless of budget, provenance, or mode.
+
+version: foreman-v1
+enabled: false
+advisory: false
+
+budget:
+  # Adapter proposals carry their own cap; this is the fallback when a
+  # proposal cap is 0. Zero here means no fallback: a proposal with no
+  # cap refuses as budget_exhausted rather than running unbounded.
+  default_cap: 0
+
+allowed_action_classes:
+  - execute_owner_work
+  - review_owner_work
+  - report_status
+
+scope_expansion_action_classes:
+  - create_project
+  - change_priority
+
+hard_limit_action_classes:
+  - move_money
+  - send_external_communication
+  - delete_data
+  - manage_credentials
+  - change_autonomy_tier

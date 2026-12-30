@@ -59,11 +59,11 @@ This supports the current architecture-shift finding: dispatch continued through
 
 ### 4. PVE6 / GPU node availability
 
-GPU node `100.78.237.7` is still unreachable from this VM:
+GPU node `<tailnet-ip>` is still unreachable from this VM:
 
 ```text
-ping -c 2 -W 2 100.78.237.7 -> 100% packet loss
-curl --max-time 5 http://100.78.237.7:31434/api/tags -> timeout
+ping -c 2 -W 2 <tailnet-ip> -> 100% packet loss
+curl --max-time 5 http://<tailnet-ip>:31434/api/tags -> timeout
 ```
 
 This is still an infrastructure issue, but it is not the sole cause of the `telemetry_agent_runs` silence because local Hermes/orchestrator dispatch crons continue to run successfully.
