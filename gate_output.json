@@ -1,0 +1,1 @@
+{"verdict": "PASS", "rc": 0, "reason": "pass", "detail": "exact-copy section equals comment verbatim (+short trailer)", "task_dir": ".", "deliverable": "./report.md", "comment": "./exact-copy-comment.txt"}

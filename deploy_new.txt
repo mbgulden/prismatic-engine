@@ -1,0 +1,6 @@
+Uploading... (12/12)
+✨ Success! Uploaded 7 files (5 already uploaded) (1.14 sec)
+
+🌎 Deploying...
+✨ Deployment complete! Take a peek over at https://6cfb253f.prismatic-engine.pages.dev
+✨ Deployment alias URL: https://ned-pool-prismatic-635-outco.prismatic-engine.pages.dev

@@ -1,0 +1,1 @@
+{"verdict": "PASS", "rc": 0, "reason": "pass", "detail": "checked byte-identical comment+queue; gate pass", "mode": "check", "task_dir": ".", "comment": "./exact-copy-comment.txt", "queue": "./exact-copy-approval-queue.json", "sha256": "f2a5952b93db6a0ee1c00446747a137a0050655169166d539fba69524c3700ea"}
