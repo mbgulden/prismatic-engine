@@ -905,4 +905,4 @@ document.addEventListener('DOMContentLoaded', () => {
 (function(){var t=document.querySelector('.nav-toggle'),l=document.getElementById('nav-links');if(!t||!l)return;function set(o){l.classList.toggle('open',o);t.setAttribute('aria-expanded',o?'true':'false');t.setAttribute('aria-label',o?'Close menu':'Open menu');}t.addEventListener('click',function(){set(!l.classList.contains('open'));});l.addEventListener('click',function(e){if(e.target.closest('a'))set(false);});document.addEventListener('keydown',function(e){if(e.key==='Escape'&&l.classList.contains('open')){set(false);t.focus();}});document.addEventListener('click',function(e){if(l.classList.contains('open')&&!e.target.closest('nav'))set(false);});})();
 </script>
 </body>
-</html>
+</html><!-- POOL-PRISMATIC-672 finish t_33bdf30b 2026-12-30T22:06Z -->
