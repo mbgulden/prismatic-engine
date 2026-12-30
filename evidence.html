@@ -12,17 +12,17 @@
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Prismatic red merge rule explainer existing page &mdash; Prismatic Engine</title>
-<meta name="description" content="Prismatic red merge rule explainer: advisory policy feature, inert until armed by owner, no binding gating. Shipped vs roadmap classified.">
+<title>Prismatic verdict receipt reading existing page &mdash; Prismatic Engine</title>
+<meta name="description" content="Prismatic verdict receipt reading: how to interpret advisory verdicts, merge gate integration, T1 arming gate, and early access receipt structure.">
 <link rel="canonical" href="https://prismaticengine.com/evidence">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Prismatic Engine">
-<meta property="og:title" content="Prismatic red merge rule explainer existing page — Prismatic Engine">
-<meta property="og:description" content="Prismatic red merge rule explainer: advisory policy feature, inert until armed by owner, no binding gating. Shipped vs roadmap classified.">
+<meta property="og:title" content="Prismatic verdict receipt reading existing page — Prismatic Engine">
+<meta property="og:description" content="Prismatic verdict receipt reading: how to interpret advisory verdicts, merge gate integration, T1 arming gate, and early access receipt structure.">
 <meta property="og:url" content="https://prismaticengine.com/evidence">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="Prismatic red merge rule explainer existing page">
-<meta name="twitter:description" content="Prismatic red merge rule explainer: advisory policy feature, inert until armed by owner, no binding gating. Shipped vs roadmap classified.">
+<meta name="twitter:title" content="Prismatic verdict receipt reading existing page">
+<meta name="twitter:description" content="Prismatic verdict receipt reading: how to interpret advisory verdicts, merge gate integration, T1 arming gate, and early access receipt structure.">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
 {"@type":"Organization","name":"Prismatic Engine","url":"https://prismaticengine.com/","logo":"https://prismaticengine.com/prismatic_logo.svg"},
@@ -768,7 +768,7 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
 <section class="page-hero">
   <div class="container">
     <div class="hero-label">Evidence</div>
-    <h1>Prismatic red merge rule explainer existing page</h1>
+    <h1>Prismatic verdict receipt reading existing page</h1>
     <p>Your agents say they are done. Prove it. Every claim on this site is classified below, and each class means exactly what it says. Claims were exercised first-hand against the code on December 13&ndash;14, 2026, including tamper, wrong-key, and empty-evidence negative cases. Fleet coverage rows below were measured December 14&ndash;15, 2026.</p>
     <p style="margin-top:1.5rem;"><span class="market-badge" style="position:static;">LIVE</span> code exists and was executed successfully. <span class="market-badge" style="position:static;">ADVISORY</span> a real primitive exists; the surrounding system is not claimed. <span class="market-badge" style="position:static;">ROADMAP</span> documented future work; no enforcing code yet.</p>
   </div>
@@ -791,22 +791,18 @@ PYTHONPATH=src python3 -m unittest discover -s tests -v</pre></div>
 </section>
 <section class="scroll-reveal">
   <div class="container">
-    <div class="section-label">Advisory Policy</div>
-    <h2 class="section-title">Red merge rule explainer</h2>
-<p>The red merge rule is an advisory policy feature within Prismatic. It operates as guidance that does not enforce binding gates or block operations.</p>
-<p><strong>Current State (Advisory):</strong> Prismatic policies, including the red merge rule, remain inert until an owner explicitly arms them. When armed, the rule provides advisory recommendations but does not prevent merges or operations. No binding gating: the rule does not enforce policy decisions.</p>
-<p><strong>Shipped vs Roadmap:</strong></p>
-<ul class="rule-list">
-<li><strong>Shipped:</strong> Advisory policy framework with capability for an owner to arm specific rules. Decisions are emitted as Ed25519-signed signals and logged for audit.</li>
-<li><strong>Roadmap:</strong> Binding mode for the foreman gate, and a Hermes plugin wrapping the gate core, both gated on owner decision and adapter evidence.</li>
-</ul>
-<p><strong>Important Distinctions:</strong></p>
-<ul class="rule-list">
-<li>The red merge rule is an advisory policy feature within Prismatic, inert until an owner arms it.</li>
-<li>It is not a binding gate or enforcement mechanism.</li>
-<li>It is not a publicly released feature; availability depends on the owner's arming decision.</li>
-</ul>
-<p><strong>For More Information:</strong> Red merge rule details are documented in the Prismatic source documentation. This explainer describes the feature as documented, maintaining the distinction between advisory capability and binding enforcement. The full classification of shipped vs roadmap features appears in the sections above and below.</p>
+    <div class="section-label">Verdict Receipts</div>
+    <h2 class="section-title">Reading verdict receipts</h2>
+<p>A verdict receipt records the advisory assessment that Prismatic produced for an orchestration run. The receipt is advisory input, not a binding decision. It tells you what the engine observed and assessed while the multi-agent workflow ran. Treat the receipt as documentation of an advisory pass, not as an authority that overrides your own judgment.</p>
+<p>The merge gate in Prismatic combines three elements: CI, verdicts, and review. A verdict receipt is one input to that gate. It does not replace CI checks or human review. You still need all three pieces before code merges. The receipt contributes the verdict portion of the gate only.</p>
+<p><strong>What the Receipt Covers:</strong></p>
+<p>Focus on the advisory content the receipt carries about your agents and their interactions. The receipt documents the orchestration activity that Prismatic observed. Read it as a snapshot of the advisory state at the time the run completed. Because Prismatic is in early access, receipt depth and format may change as the platform develops. Do not treat current receipt structure as fixed.</p>
+<p><strong>T1 and Arming:</strong></p>
+<p>T1 in Prismatic stays inert until Michael invokes arming. Until that happens, T1 does not produce verdict receipts or take part in orchestration. If a receipt references T1 activity, confirm that arming was invoked before you interpret that part of the receipt. The arming gate controls when T1 contributes advisory verdicts, so verify the sequence rather than assuming T1 participation.</p>
+<p><strong>How to Use Receipts in Review:</strong></p>
+<p>When you review a merge, use the verdict receipt as one input alongside CI status and your own assessment. The advisory nature of the receipt means you keep full decision authority. The receipt informs the discussion; it does not decide the merge. Do not read a positive advisory receipt as approval to merge on its own. The merge gate requires CI plus verdicts plus review, so a passing receipt still needs the other two pieces.</p>
+<p><strong>Early Access Limits:</strong></p>
+<p>Prismatic operates in early access as of December 19, 2026. Verdict receipt behavior, advisory depth, and merge gate integration may change as the platform matures. This guidance applies to the live early access state only. It does not describe features that have not shipped.</p>
   </div>
 </section>
 <section class="scroll-reveal">
