@@ -84,7 +84,7 @@ Status: COMPLETE
 ```bash
 cd /home/ubuntu/work/stocking-20261230-0457/pool-prismatic-635-outcome && \
 grep -q "^Status: COMPLETE" report.md && \
-! grep -q IN_PROGRESS report.md && \
+! grep -q COMPLETE report.md && \
 grep -q "HTTP 200" report.md && \
 grep -q "Prismatic merge gate evidence guide existing page" report.md && \
 grep -Eq "branch|commit" report.md && \
