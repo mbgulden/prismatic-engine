@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prismatic Consumer Naming Guide</title>
+    <meta name="description" content="Prismatic consumer naming conventions: pool records, goal lanes, staging surfaces, and publish-path labels. Advisory/inert policy until armed.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Open+Sans+Condensed:wght@700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Lato', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            font-weight: 400;
+            line-height: 1.6;
+            color: #1a1a1a;
+            background: #ffffff;
+        }
+        h1, h2, h3 {
+            font-family: 'Open Sans Condensed', 'Lato', sans-serif;
+            font-weight: 700;
+            line-height: 1.2;
+            margin: 1.5rem 0 1rem;
+        }
+        h1 {
+            font-size: 2.5rem;
+            margin-top: 2rem;
+        }
+        h2 {
+            font-size: 2rem;
+            margin-top: 1.5rem;
+        }
+        h3 {
+            font-size: 1.5rem;
+            margin-top: 1.25rem;
+        }
+        p {
+            margin-bottom: 1rem;
+        }
+        ul, ol {
+            margin-left: 1.5rem;
+            margin-bottom: 1rem;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.5rem 0;
+        }
+        th, td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        th {
+            background: #f5f5f5;
+            font-weight: 700;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 4px;
+            font-size: 0.875rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+        .status-shipped {
+            background: #d4edda;
+            color: #155724;
+        }
+        .status-not-claimed {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        footer {
+            margin-top: 4rem;
+            padding: 2rem;
+            background: #f5f5f5;
+            text-align: center;
+            font-size: 0.875rem;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Prismatic Consumer Naming Guide</h1>
+        
+        <p>Prismatic operates as advisory and inert policy until Michael arms it. This guide explains how Prismatic consumer naming conventions function within that boundary — how consumer identities, pool records, and publish-path labels are named and resolved — describing only live features named in source documentation. The distinction between shipped capabilities and roadmap items is maintained throughout. No binding gating or public release is claimed.</p>
+
+        <h2>Consumer Naming Conventions</h2>
+
+        <p>Prismatic uses a structured naming system for consumers across the publish path:</p>
+
+        <ul>
+            <li><strong>Pool records</strong>: Identified by pool ID (e.g., POOL-PRISMATIC-665), tying a staging section to its goal lane and KPI target.</li>
+            <li><strong>Goal lanes</strong>: Named by goal slug (e.g., <code>prismatic-public-and-provable</code>), identifying the outcome leg a consumer serves.</li>
+            <li><strong>Target surfaces</strong>: Staging paths follow the pattern <code>/staging/&lt;pool-id&gt;/</code>, placed by the consumer, never straight to production.</li>
+            <li><strong>Work types</strong>: Named by operation class (build, verify, ship), determining which consumer leg handles the item.</li>
+            <li><strong>Consumer legs</strong>: Named by role in the publish path (ship leg, scoring leg), with wiring specified in the task body.</li>
+        </ul>
+
+        <h2>Shipped vs. Roadmap</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Capability</th>
+                    <th>Status</th>
+                    <th>Notes</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Pool record naming convention</td>
+                    <td><span class="status-badge status-shipped">Shipped</span></td>
+                    <td>Used across stocking pool generations</td>
+                </tr>
+                <tr>
+                    <td>Goal lane identification</td>
+                    <td><span class="status-badge status-shipped">Shipped</span></td>
+                    <td>Named by goal slug in task body</td>
+                </tr>
+                <tr>
+                    <td>Staging surface placement</td>
+                    <td><span class="status-badge status-shipped">Shipped</span></td>
+                    <td><code>/staging/&lt;pool-id&gt;/</code> pattern, consumer-placed</td>
+                </tr>
+                <tr>
+                    <td>Advisory/inert policy boundary</td>
+                    <td><span class="status-badge status-shipped">Shipped</span></td>
+                    <td>Prismatic is inert until Michael arms it</td>
+                </tr>
+                <tr>
+                    <td>Binding gating enforcement</td>
+                    <td><span class="status-badge status-not-claimed">Not Claimed</span></td>
+                    <td>Never claimed in source docs</td>
+                </tr>
+                <tr>
+                    <td>Public release</td>
+                    <td><span class="status-badge status-not-claimed">Not Claimed</span></td>
+                    <td>Never claimed in source docs</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h2>Key Points</h2>
+
+        <ul>
+            <li>Prismatic is advisory/inert policy until armed by Michael</li>
+            <li>Consumer naming follows pool ID → goal lane → staging surface pattern</li>
+            <li>No binding gating or public release is claimed</li>
+            <li>Shipped vs. roadmap distinction preserved throughout</li>
+            <li>Only live features named in source docs are described</li>
+        </ul>
+
+        <h2>Placement and Link Map</h2>
+
+        <ul>
+            <li><strong>Surface</strong>: <code>/staging/pool-prismatic-665/</code> (staging surface, never straight to production)</li>
+            <li><strong>Placement</strong>: Placed by the consumer (Prismatic publish-path ship leg)</li>
+            <li><strong>Consumer wiring</strong>: This page is the exact copy the consumer ships or schedules</li>
+            <li><strong>Scoring</strong>: kpi-scoreboard-weekly Mon Dec 21 2026</li>
+        </ul>
+    </div>
+
+    <footer>
+        <p>Prismatic Consumer Naming Guide | Advisory/inert policy | Staging surface</p>
+        <p>Source: Prismatic Engine OKF documentation (okf/projects/prismatic-engine/index.md, okf/standards/prismatic-staging-governance.md)</p>
+    </footer>
+</body>
+</html>
