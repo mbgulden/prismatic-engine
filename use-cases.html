@@ -12,8 +12,8 @@
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Use Cases &mdash; Prismatic Engine</title>
-<meta name="description" content="Why Prismatic Engine matters in practice: seven agent-work scenarios, what goes wrong without verification, and the evidence behind each claim.">
+<title>Prismatic advisory consult existing page &mdash; Prismatic Engine</title>
+<meta name="description" content="Prismatic advisory consult: how verdicts inform without blocking, the advisory layer in the review factory, and the consult contract that keeps verification honest.">
 <link rel="canonical" href="https://prismaticengine.com/use-cases">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Prismatic Engine">
@@ -768,7 +768,7 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
 <section class="page-hero">
   <div class="container">
     <div class="hero-label">Use Cases</div>
-    <h1>Why verification matters</h1>
+    <h1>Prismatic advisory consult existing page</h1>
     <p>Agent work fails in ordinary ways: a confident summary, a dead provider, an edited record, a file nobody can attribute. Each scenario below maps one failure to what Prismatic Engine does about it, and labels the claim exactly as far as the evidence goes.</p>
     <p style="margin-top:1.5rem;"><span class="market-badge" style="position:static;">LIVE</span> code exists and was executed. <span class="market-badge" style="position:static;">ADVISORY</span> a real primitive exists; the surrounding system is not claimed. <span class="market-badge" style="position:static;">ROADMAP</span> documented future work. Full classification on the <a style="color:var(--text-primary);text-decoration:underline;" href="/evidence">Evidence</a> page.</p>
   </div>
@@ -854,6 +854,19 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
       <li><strong>Without Prismatic.</strong> Autonomy is a vibe: one global setting, tightened after an incident, loosened when work piles up. Nobody can show the record behind the setting.</li>
       <li><strong>With Prismatic.</strong> Trust tiers start as a report-only metric computed from verdict and receipt history: who passed, who needed repair, who got rejected. Promotion to earned autonomy comes only after the metric proves itself, and that promotion is roadmap. No tier gates work today.</li>
       <li><strong>Evidence.</strong> Current status, including what is not built, is classified on the <a style="color:var(--text-primary);text-decoration:underline;" href="/evidence">Evidence</a> page and <a style="color:var(--text-primary);text-decoration:underline;" href="/autonomy-tiers">Autonomy Tiers</a>.</li>
+    </ul>
+  </div>
+</section>
+<section class="scroll-reveal">
+  <div class="container">
+    <div class="section-label">Use case 8 &middot; <span class="market-badge" style="position:static;">LIVE</span></div>
+    <h2 class="section-title">Advisory consult: verdicts that inform without blocking</h2>
+    <ul class="rule-list">
+      <li><strong>The problem.</strong> Not every verdict gates the path forward. Some verdicts are advisory: they contribute signal, they are recorded, and they stay visible — but they do not block a merge on their own.</li>
+      <li><strong>Without Prismatic.</strong> Evidence is binary: pass or fail. Every check becomes a hard stop. Teams either ignore the warnings or block everything, losing velocity.</li>
+      <li><strong>With Prismatic.</strong> The advisory layer sits above deterministic verdicts. In shadow merge policy v3 (enabled 2026-09-22), a tier-A check that completed with a failure conclusion maps to an ADVISORY verdict: recorded in <code>advisory_flags</code> on the decision record, visible in every decision, but not blocking. The mergeable verdict set is CLEAN and ADVISORY: advisory is mergeable-but-flagged.</li>
+      <li><strong>The consult contract.</strong> Advisory verdicts are recorded, not hidden. Advisory never downgrades: a deterministic REPAIR or REJECT is final; advisory advice cannot clear it. Advisory can escalate: a deterministic CLEAN may be escalated by the advisory layer. Fail-closed stays fail-closed: anything that is not an explicit completed failure keeps its REJECT mapping.</li>
+      <li><strong>Evidence.</strong> Source: <code>prismatic/review_factory/spec/shadow_merge_policy_v3.yaml</code> (shadow-v3, enabled) and <code>prismatic/jev/gates.py</code> (advice-combination logic). Cross-checked against <code>prismatic/review_factory/spec/review_decisions_v1.md</code> (frozen v1). See the <a style="color:var(--text-primary);text-decoration:underline;" href="/evidence">Evidence</a> page for the full LIVE claim list.</li>
     </ul>
   </div>
 </section>
