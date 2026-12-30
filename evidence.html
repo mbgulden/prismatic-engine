@@ -835,6 +835,21 @@ PYTHONPATH=src python3 -m unittest discover -s tests -v</pre></div>
 <p class="section-subtitle" style="margin-top:1.5rem;">If a claim anywhere on this site is not backed by the LIVE list above, treat it as roadmap. That distinction is the product.</p>
   </div>
 </section>
+<section class="scroll-reveal">
+  <div class="container">
+    <div class="section-label">Checklist</div>
+    <h2 class="section-title">Prismatic receipt reading checklist</h2>
+<p>When you receive a Prismatic receipt, verify these elements:</p>
+<ul class="rule-list">
+<li><strong>Verdict derived from checks:</strong> The receipt verdict (CLEAN, REPAIR, REJECT, ESCALATE, BLOCKED) must be derived from the embedded check results, not asserted by the agent. A mismatch between claimed and derived verdict is named but never decides the outcome.</li>
+<li><strong>Empty evidence is BLOCKED:</strong> Zero checks, skipped required checks, or advisory-only evidence all derive BLOCKED. Only CLEAN passes.</li>
+<li><strong>Signed fields verify:</strong> Run and merge receipts are Ed25519-signed over canonical JSON. Verify against the public key; tampering with any signed field fails verification.</li>
+<li><strong>Receipts cannot contradict checks:</strong> Signing re-derives the verdict from embedded checks; signing CLEAN over a failing check is refused at sign time.</li>
+<li><strong>Merge receipts carry repo context:</strong> Repository, base/head/merge SHAs, named checks, and the derived verdict are all in the signed envelope.</li>
+<li>See <a href="/how-it-works">how it works</a> for the full verification loop.</li>
+</ul>
+  </div>
+</section>
 </main>
 <footer>
   <div class="container">
