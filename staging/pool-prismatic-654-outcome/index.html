@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-N55QJBGG0S"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-N55QJBGG0S');
+</script>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prismatic task splitting guide existing page &mdash; Prismatic Engine</title>
+<meta name="description" content="How to split Prismatic tasks into coherent, single-leg work units: when to decompose, piece definition, and placement rules.">
+<link rel="canonical" href="https://prismaticengine.com/use-cases">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Prismatic Engine">
+<meta property="og:title" content="Prismatic task splitting guide existing page — Prismatic Engine">
+<meta property="og:description" content="How to split Prismatic tasks into coherent, single-leg work units: when to decompose, piece definition, and placement rules.">
+<meta property="og:url" content="https://prismaticengine.com/use-cases">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Prismatic task splitting guide existing page — Prismatic Engine">
+<meta name="twitter:description" content="How to split Prismatic tasks into coherent, single-leg work units: when to decompose, piece definition, and placement rules.">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"Organization","name":"Prismatic Engine","url":"https://prismaticengine.com/","logo":"https://prismaticengine.com/prismatic_logo.svg"},
+{"@type":"SoftwareApplication","name":"Prismatic Engine","url":"https://prismaticengine.com/use-cases","applicationCategory":"DeveloperApplication","operatingSystem":"Python 3.10+","description":"Auditable control plane for AI agents: verdicts derived from check evidence, Ed25519-signed run and merge receipts verifiable offline.","license":"https://www.gnu.org/licenses/agpl-3.0.html","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}
+</script>
+<meta name="theme-color" content="#080809">
+<script>document.documentElement.classList.add('js');</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;700&family=Geist:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="prismatic_logo_icon.png?v=2">
+<style>
+:root {
+  --bg-obsidian: #080809;
+  --bg-chassis: #121217;
+  --bg-charcoal: #0e0e12;
+  --border-steel: #222226;
+  --border-active: #3A3A42;
+  --text-primary: #F5F5F7;
+  --text-muted: #8E8E93;
+  --white-beam: #FFFFFF;
+  --color-agy: #ff4545;
+  --color-jules: #ff9f1c;
+  --color-bolt: #ffcc00;
+  --color-hermes: #00e676;
+  --color-codex: #00b0ff;
+  --color-research: #d500f9;
+  --font-sans: 'Geist', 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: 'Geist Mono', 'JetBrains Mono', monospace;
+  --gradient-spectrum: linear-gradient(90deg, #E74C3C 0%, #F39C12 20%, #F1C40F 40%, #2ECC71 60%, #3498DB 80%, #9B59B6 100%);
+  --glass-bg: rgba(18, 18, 20, 0.65);
+  --glass-border: rgba(255, 255, 255, 0.05);
+  --glass-shadow: rgba(0, 0, 0, 0.4);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background-color: var(--bg-obsidian);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: 
+    linear-gradient(var(--border-steel) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border-steel) 1px, transparent 1px);
+  background-size: 40px 40px;
+  opacity: 0.12;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.container { max-width: 1200px; margin: 0 auto; padding: 0 2rem; position: relative; z-index: 1; }
+
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: var(--bg-obsidian); }
+::-webkit-scrollbar-thumb { background: var(--border-steel); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--border-active); }
+
+nav {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(10,10,11,0.85);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border-steel);
+  padding: 1rem 0;
+}
+nav .container { display: flex; align-items: center; justify-content: space-between; }
+.nav-brand { color: var(--text-primary); text-decoration: none; font-family: var(--font-mono); font-weight: 700; font-size: 0.95rem; letter-spacing: 0.05em; }
+.nav-links { display: flex; gap: 2rem; align-items: center; }
+.nav-links a { color: var(--text-muted); text-decoration: none; font-size: 0.875rem; transition: color 0.2s; }
+.nav-links a:hover { color: var(--text-primary); }
+
+.hero { padding: 6rem 0 4rem; text-align: center; position: relative; }
+.hero h1 {
+  font-family: var(--font-sans); font-weight: 800; font-size: clamp(2.5rem, 6vw, 4rem);
+  line-height: 1.1; margin-bottom: 1.5rem;
+  background: linear-gradient(180deg, #FFFFFF 0%, #A0A0A8 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.hero-subtitle {
+  font-size: 1.15rem; color: var(--text-muted); max-width: 800px; margin: 0 auto;
+  line-height: 1.7;
+}
+
+.content-section {
+  padding: 5rem 0;
+  border-bottom: 1px solid var(--border-steel);
+}
+.section-title {
+  font-family: var(--font-sans); font-weight: 700; font-size: 2.25rem;
+  line-height: 1.3; margin-bottom: 1.5rem;
+  color: var(--text-primary);
+}
+.section-body {
+  font-size: 1rem; line-height: 1.8; color: var(--text-muted);
+  max-width: 800px;
+}
+.section-body strong { color: var(--text-primary); }
+
+.rule-list {
+  list-style: none;
+  margin: 1.5rem 0;
+}
+.rule-list li {
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--border-steel);
+  color: var(--text-muted);
+}
+.rule-list li:last-child { border-bottom: none; }
+.rule-list li strong { color: var(--text-primary); }
+
+.split-card {
+  background: var(--glass-bg);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--glass-border);
+  border-radius: 10px;
+  padding: 1.5rem;
+  margin: 1rem 0;
+  box-shadow: 0 4px 20px var(--glass-shadow);
+}
+.split-card h3 {
+  font-family: var(--font-sans); font-weight: 600; font-size: 1.25rem;
+  margin-bottom: 0.75rem;
+  color: var(--color-jules);
+}
+.split-card p {
+  color: var(--text-muted);
+  line-height: 1.7;
+}
+
+.piece-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.5rem;
+  margin: 2rem 0;
+}
+.piece-item {
+  background: var(--bg-charcoal);
+  border: 1px solid var(--border-steel);
+  border-radius: 8px;
+  padding: 1.5rem;
+}
+.piece-item h4 {
+  font-family: var(--font-sans); font-weight: 600; font-size: 1.1rem;
+  margin-bottom: 0.5rem;
+  color: var(--text-primary);
+}
+.piece-item p {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+.cta-section {
+  padding: 5rem 0;
+  text-align: center;
+  background: var(--bg-chassis);
+}
+.cta-button {
+  display: inline-block;
+  padding: 1rem 2rem;
+  background: var(--color-hermes);
+  color: var(--bg-obsidian);
+  text-decoration: none;
+  font-weight: 600;
+  border-radius: 6px;
+  transition: transform 0.2s;
+}
+.cta-button:hover { transform: translateY(-2px); }
+
+footer {
+  background: var(--bg-obsidian);
+  border-top: 1px solid var(--border-steel);
+  padding: 2.5rem 0;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+@media (max-width: 768px) {
+  .hero h1 { font-size: 2rem; }
+  .nav-links { display: none; }
+  .hero { padding: 4rem 0 3rem; }
+  .content-section { padding: 3rem 0; }
+  .piece-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<header>
+  <nav class="container">
+    <a href="/" class="nav-brand">Prismatic Engine</a>
+    <div class="nav-links">
+      <a href="/">Home</a>
+      <a href="/how-it-works">How it works</a>
+      <a href="/evidence">Evidence</a>
+      <a href="/use-cases">Use cases</a>
+      <a href="/changelog">Changelog</a>
+    </div>
+  </nav>
+</header>
+
+<main id="main-content">
+  <section class="hero">
+    <div class="container">
+      <h1>Prismatic task splitting guide existing page</h1>
+      <p class="hero-subtitle">How to split Prismatic tasks into coherent, single-leg work units: when to decompose, piece definition, and placement rules.</p>
+    </div>
+  </section>
+
+  <section class="content-section">
+    <div class="container">
+      <h2 class="section-title">When to split vs keep whole</h2>
+      <div class="section-body">
+        <p><strong>A task is undecomposable when:</strong></p>
+        <ul class="rule-list">
+          <li><strong>Copy and placement together form one ship-ready artifact.</strong> Splitting breaks the deliverable contract.</li>
+          <li><strong>Example:</strong> "One staging section with placement, link map, and verifier evidence is a single coherent build leg."</li>
+        </ul>
+        <p style="margin-top: 1.5rem;"><strong>Split into pieces when:</strong></p>
+        <ul class="rule-list">
+          <li><strong>Multiple independent surfaces need content.</strong> Each surface has its own consumer and measurement.</li>
+          <li><strong>Research and implementation phases can ship separately.</strong> Research produces findings; implementation builds the artifact.</li>
+          <li><strong>Each piece has its own consumer and KPI measurement.</strong> The scoreboard can score each piece independently.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="content-section">
+    <div class="container">
+      <h2 class="section-title">Piece definition</h2>
+      <p class="section-body" style="margin-bottom: 2rem;">Each piece must include these elements:</p>
+      <div class="piece-grid">
+        <div class="piece-item">
+          <h4>Consumer</h4>
+          <p>Named ship leg or scoring process. Example: "Prismatic publish-path ship leg + kpi-scoreboard-weekly Mon scoring."</p>
+        </div>
+        <div class="piece-item">
+          <h4>KPI</h4>
+          <p>Live-feature claim verified (or equivalent measurable outcome). Example: "+10% organic sessions to target surface within 60 days."</p>
+        </div>
+        <div class="piece-item">
+          <h4>Target Surface</h4>
+          <p>Staging path where content lives. Rule: staging-first where a site is involved, never straight to production.</p>
+        </div>
+        <div class="piece-item">
+          <h4>Embedded Facts</h4>
+          <p>Complete constraints from task body: source doc references, advisory vs binding policy status, shipped vs roadmap boundaries.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="content-section">
+    <div class="container">
+      <h2 class="section-title">Placement rules</h2>
+      <div class="section-body">
+        <ul class="rule-list">
+          <li><strong>Staging surface only.</strong> All content ships to <code>/staging/&lt;pool-id&gt;/</code> before production review.</li>
+          <li><strong>Consumer-placed.</strong> The ship leg consumer determines final placement, not the author.</li>
+          <li><strong>Never straight to production.</strong> Muse final-draft review required before any ship or send.</li>
+          <li><strong>No live-site changes.</strong> Staging section builds do not modify production sites.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="content-section">
+    <div class="container">
+      <h2 class="section-title">Advisory-only policy</h2>
+      <div class="section-body">
+        <p>Prismatic is advisory/inert policy until Michael arms it. This guide describes only live features named in source docs and keeps shipped vs roadmap distinct.</p>
+        <p style="margin-top: 1rem;"><strong>Never claim binding gating or public release in task documentation.</strong> Advisory checks surface metrics without blocking execution. Blocking mode requires Michael's explicit approval to enable.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-section">
+    <div class="container">
+      <h2 class="section-title">See the evidence</h2>
+      <p style="margin-bottom: 1.5rem; color: var(--text-muted);">Every claim classified LIVE, ADVISORY, or ROADMAP, with reproduction commands.</p>
+      <a href="/evidence" class="cta-button" onclick="gtag('event', 'click', {'event_category': 'engagement', 'event_label': 'view_evidence'});">View Evidence</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="container">
+    <p>&copy; 2026 Prismatic Engine. Proof layer for agent fleets.</p>
+  </div>
+</footer>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const revealElements = document.querySelectorAll('.scroll-reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('revealed');
+      }
+    });
+  }, { threshold: 0.1 });
+  revealElements.forEach(el => observer.observe(el));
+});
+</script>
+</body>
+</html>
