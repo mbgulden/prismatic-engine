@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-N55QJBGG0S"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-N55QJBGG0S');
+</script>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prismatic reviewer disagreement resolution guide existing page &mdash; Prismatic Engine</title>
+<meta name="description" content="Structured path for resolving reviewer disagreements: state the claim precisely, check against source facts, agree the resolution, record the outcome, and re-review before ship.">
+<link rel="canonical" href="https://prismaticengine.com/how-it-works">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Prismatic Engine">
+<meta property="og:title" content="Prismatic reviewer disagreement resolution guide existing page — Prismatic Engine">
+<meta property="og:description" content="Structured path for resolving reviewer disagreements: state the claim precisely, check against source facts, agree the resolution, record the outcome, and re-review before ship.">
+<meta property="og:url" content="https://prismaticengine.com/how-it-works">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Prismatic reviewer disagreement resolution guide existing page — Prismatic Engine">
+<meta name="twitter:description" content="Structured path for resolving reviewer disagreements: state the claim precisely, check against source facts, agree the resolution, record the outcome, and re-review before ship.">
+<meta name="theme-color" content="#080809">
+<script>document.documentElement.classList.add('js');</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;700&family=Geist:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="prismatic_logo_icon.png?v=2">
+<style>
+:root {
+  --bg-obsidian: #080809;
+  --bg-chassis: #121217;
+  --bg-charcoal: #0e0e12;
+  --border-steel: #222226;
+  --border-active: #3A3A42;
+  --text-primary: #F5F5F7;
+  --text-muted: #8E8E93;
+  --white-beam: #FFFFFF;
+  --color-agy: #ff4545;
+  --color-jules: #ff9f1c;
+  --color-bolt: #ffcc00;
+  --color-hermes: #00e676;
+  --color-ned: #5ac8fa;
+  --color-kai: #af52de;
+  --color-muse: #ff2d55;
+  --color-prism: #64d2ff;
+  --color-prism-dim: #3a8fbf;
+  --color-dispersion-pink: #ff3366;
+  --color-dispersion-orange: #ff9f0a;
+  --font-heading: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-body: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'Geist Mono', 'JetBrains Mono', monospace;
+  --container-max: 1100px;
+  --spacing-unit: 8px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --shadow-glow: 0 0 40px rgba(100, 210, 255, 0.15);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: var(--font-body);
+  font-weight: 400;
+  line-height: 1.6;
+  color: var(--text-primary);
+  background: var(--bg-obsidian);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.container {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 0 calc(var(--spacing-unit) * 3);
+}
+
+header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(8, 8, 9, 0.95);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border-steel);
+}
+
+nav.container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(var(--spacing-unit) * 2) calc(var(--spacing-unit) * 3);
+}
+
+.nav-brand {
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: 1.25rem;
+  color: var(--white-beam);
+  text-decoration: none;
+  letter-spacing: -0.02em;
+}
+
+.nav-links {
+  display: flex;
+  gap: calc(var(--spacing-unit) * 3);
+}
+
+.nav-links a {
+  color: var(--text-muted);
+  text-decoration: none;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  transition: color 0.2s;
+}
+
+.nav-links a:hover {
+  color: var(--text-primary);
+}
+
+.hero {
+  padding: calc(var(--spacing-unit) * 10) 0 calc(var(--spacing-unit) * 8);
+  text-align: center;
+  border-bottom: 1px solid var(--border-steel);
+}
+
+.hero h1 {
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: 3rem;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  margin-bottom: calc(var(--spacing-unit) * 2);
+  background: linear-gradient(135deg, var(--color-prism) 0%, var(--color-prism-dim) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.hero-subtitle {
+  font-size: 1.25rem;
+  color: var(--text-muted);
+  max-width: 800px;
+  margin: 0 auto;
+  line-height: 1.5;
+}
+
+.content-section {
+  padding: calc(var(--spacing-unit) * 8) 0;
+  border-bottom: 1px solid var(--border-steel);
+}
+
+.section-title {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 2rem;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  margin-bottom: calc(var(--spacing-unit) * 3);
+  color: var(--white-beam);
+}
+
+.section-body {
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  color: var(--text-primary);
+}
+
+.section-body p {
+  margin-bottom: calc(var(--spacing-unit) * 2);
+}
+
+.resolution-step {
+  background: var(--bg-chassis);
+  border: 1px solid var(--border-steel);
+  border-radius: var(--radius-md);
+  padding: calc(var(--spacing-unit) * 3);
+  margin-bottom: calc(var(--spacing-unit) * 3);
+  transition: border-color 0.2s;
+}
+
+.resolution-step:hover {
+  border-color: var(--border-active);
+}
+
+.resolution-step h3 {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 1.25rem;
+  color: var(--color-prism);
+  margin-bottom: calc(var(--spacing-unit) * 1.5);
+}
+
+.resolution-step p {
+  color: var(--text-primary);
+  line-height: 1.6;
+}
+
+.role-card {
+  background: var(--bg-chassis);
+  border: 1px solid var(--border-steel);
+  border-radius: var(--radius-md);
+  padding: calc(var(--spacing-unit) * 3);
+  margin-bottom: calc(var(--spacing-unit) * 2);
+}
+
+.role-card h3 {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 1.125rem;
+  color: var(--white-beam);
+  margin-bottom: calc(var(--spacing-unit) * 1);
+}
+
+.role-card p {
+  color: var(--text-muted);
+  line-height: 1.6;
+}
+
+.guardrails-section {
+  background: var(--bg-charcoal);
+  border: 1px solid var(--border-steel);
+  border-radius: var(--radius-lg);
+  padding: calc(var(--spacing-unit) * 4);
+  margin-top: calc(var(--spacing-unit) * 4);
+}
+
+.guardrails-section h2 {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 1.5rem;
+  color: var(--white-beam);
+  margin-bottom: calc(var(--spacing-unit) * 2);
+}
+
+.guardrails-list {
+  list-style: none;
+}
+
+.guardrails-list li {
+  padding-left: calc(var(--spacing-unit) * 3);
+  position: relative;
+  margin-bottom: calc(var(--spacing-unit) * 1.5);
+  color: var(--text-primary);
+  line-height: 1.6;
+}
+
+.guardrails-list li::before {
+  content: "→";
+  position: absolute;
+  left: 0;
+  color: var(--color-prism);
+  font-weight: 700;
+}
+
+footer {
+  padding: calc(var(--spacing-unit) * 6) 0;
+  border-top: 1px solid var(--border-steel);
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+@media (max-width: 768px) {
+  .nav-links {
+    display: none;
+  }
+  
+  .hero h1 {
+    font-size: 2rem;
+  }
+  
+  .hero-subtitle {
+    font-size: 1rem;
+  }
+  
+  .section-title {
+    font-size: 1.5rem;
+  }
+}
+</style>
+</head>
+<body>
+<header>
+  <nav class="container">
+    <a href="/" class="nav-brand">Prismatic Engine</a>
+    <div class="nav-links">
+      <a href="/">Home</a>
+      <a href="/how-it-works">How it works</a>
+      <a href="/evidence">Evidence</a>
+      <a href="/use-cases">Use cases</a>
+      <a href="/changelog">Changelog</a>
+    </div>
+  </nav>
+</header>
+
+<main id="main-content">
+  <section class="hero">
+    <div class="container">
+      <h1>Prismatic reviewer disagreement resolution guide existing page</h1>
+      <p class="hero-subtitle">When reviewers differ on what a draft says or whether it meets acceptance criteria, disagreements are resolved before the section is placed, not after. This guide shows the structured path: state the claim, check the source, agree the resolution, record the outcome, and re-review before ship.</p>
+    </div>
+  </section>
+
+  <section class="content-section">
+    <div class="container">
+      <h2 class="section-title">When a disagreement arises</h2>
+      <div class="section-body">
+        <p>A disagreement arises when reviewers, or a reviewer and the author or consumer, differ on what a draft says, whether it meets its acceptance criteria, or where it should be placed. Disagreements are a normal part of review; they are resolved before the section is placed, not after.</p>
+        <p>The resolution path is minimal and traceable: each side names the claim and the source fact or acceptance criterion it relies on. A claim without its basis is not a disagreement to resolve — it is an unsupported statement to correct.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="content-section">
+    <div class="container">
+      <h2 class="section-title">The five resolution steps</h2>
+      
+      <div class="resolution-step">
+        <h3>1. State the disagreement precisely</h3>
+        <p>Each side names the claim, the source fact or acceptance criterion it relies on, and the change requested. A claim without its basis is not a disagreement to resolve — it is an unsupported statement to correct.</p>
+      </div>
+      
+      <div class="resolution-step">
+        <h3>2. Check against the source</h3>
+        <p>Compare the claim with the Source facts and the acceptance criteria. If the source supports the claim, keep it; if it contradicts the claim, correct or remove the claim; if the source is silent, record the point as an open item instead of asserting it.</p>
+      </div>
+      
+      <div class="resolution-step">
+        <h3>3. Agree the resolution</h3>
+        <p>Choose one outcome: accept the requested change, reject it with a stated reason, or escalate. The resolution must be minimal and traceable to the step that produced it.</p>
+      </div>
+      
+      <div class="resolution-step">
+        <h3>4. Record the outcome</h3>
+        <p>Log the disagreement, the decision, the rationale, and any edit made to the draft. The recorded outcome is the copy the consumer ships.</p>
+      </div>
+      
+      <div class="resolution-step">
+        <h3>5. Re-review before ship</h3>
+        <p>The updated draft receives final-draft review. Only then is it placed on staging.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="content-section">
+    <div class="container">
+      <h2 class="section-title">Roles in the resolution path</h2>
+      
+      <div class="role-card">
+        <h3>Reviewer</h3>
+        <p>Raises the disagreement and the basis for it. States the claim, the source fact or acceptance criterion, and the change requested.</p>
+      </div>
+      
+      <div class="role-card">
+        <h3>Author/owner</h3>
+        <p>Responds with the source-grounded answer or the edit. Compares the claim with the Source facts and makes the correction or confirms the claim.</p>
+      </div>
+      
+      <div class="role-card">
+        <h3>Prismatic publish-path ship leg (consumer)</h3>
+        <p>Places the approved copy on staging; never straight to production. The consumer is the gate that ships the resolved content after review.</p>
+      </div>
+      
+      <div class="role-card">
+        <h3>kpi-scoreboard-weekly</h3>
+        <p>Scores after the scoring date; it does not arbitrate disputes. The scoreboard measures outcomes, not disagreement resolution.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="content-section">
+    <div class="container">
+      <div class="guardrails-section">
+        <h2>Guardrails for the resolution path</h2>
+        <ul class="guardrails-list">
+          <li><strong>Staging-first.</strong> Content appears on staging before production. No section ships straight to production.</li>
+          <li><strong>No sends, no live-site changes, no customer PII</strong> in any file from this task.</li>
+          <li><strong>Muse final-draft review</strong> before any ship or send. The reviewer gate is advisory, not binding.</li>
+          <li><strong>If the source cannot resolve the disagreement</strong>, escalate to the consumer/owner rather than guessing. Silence is not agreement.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="content-section">
+    <div class="container">
+      <h2 class="section-title">Where this fits in the review factory</h2>
+      <div class="section-body">
+        <p>This disagreement resolution path runs inside the Prismatic review factory — the deterministic verifier and receipt judge that check every evidence bundle before merge. Work arrives as kanban tasks carrying acceptance criteria; disagreements are raised during that review loop and resolved before the section is placed.</p>
+        <p>The factory labels what it sees. Deterministic labels record facts. Judgment labels (JEV) call out risk, scope creep, intent drift, and thin tests. A judgment label is metadata, never authorization: it *** close, merge, revert, or retry anything.</p>
+        <p>Read more about the review factory on the <a href="/how-it-works" style="color: var(--color-prism);">How it works</a> page, or see the <a href="/evidence" style="color: var(--color-prism);">Evidence</a> page for the verification contract and signed receipts.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="container">
+    <p>&copy; 2026 Prismatic Engine. Don't trust. Verify.</p>
+  </div>
+</footer>
+
+<script>
+function initScrollReveal() {
+  const revealElements = document.querySelectorAll('.scroll-reveal');
+  if (revealElements.length === 0) return;
+  
+  const observer = new IntersectionObserver((entries, obs) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('revealed');
+        obs.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+  
+  revealElements.forEach(el => observer.observe(el));
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  initScrollReveal();
+});
+</script>
+
+<script>
+(function(){var t=document.querySelector('.nav-toggle'),l=document.getElementById('nav-links');if(!t||!l)return;function set(o){l.classList.toggle('open',o);t.setAttribute('aria-expanded',o?'true':'false');t.setAttribute('aria-label',o?'Close menu':'Open menu');}t.addEventListener('click',function(){set(!l.classList.contains('open'));});l.addEventListener('click',function(e){if(e.target.closest('a'))set(false);});document.addEventListener('keydown',function(e){if(e.key==='Escape'&&l.classList.contains('open')){set(false);t.focus();}});document.addEventListener('click',function(e){if(l.classList.contains('open')&&!e.target.closest('nav'))set(false);});})();
+</script>
+</body>
+</html>
