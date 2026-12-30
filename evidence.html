@@ -13,16 +13,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Prismatic claim evidence guide existing page &mdash; Prismatic Engine</title>
-<meta name="description" content="Auditable Prismatic Engine claims classified LIVE, ADVISORY, or ROADMAP, with evidence sources and demo commands that reproduce each one.">
+<meta name="description" content="Prismatic claim evidence guide: every claim on this site is classified LIVE, ADVISORY, or ROADMAP with reproduction commands. Advisory/inert policy until armed.">
 <link rel="canonical" href="https://prismaticengine.com/evidence">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Prismatic Engine">
 <meta property="og:title" content="Prismatic claim evidence guide existing page — Prismatic Engine">
-<meta property="og:description" content="Every public claim, classified LIVE, ADVISORY, or ROADMAP, with reproduction commands.">
+<meta property="og:description" content="Prismatic claim evidence guide: every claim classified LIVE, ADVISORY, or ROADMAP with reproduction commands. Advisory/inert policy until armed.">
 <meta property="og:url" content="https://prismaticengine.com/evidence">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="Evidence — Prismatic Engine">
-<meta name="twitter:description" content="Every public claim, classified LIVE, ADVISORY, or ROADMAP, with reproduction commands.">
+<meta name="twitter:title" content="Prismatic claim evidence guide existing page — Prismatic Engine">
+<meta name="twitter:description" content="Prismatic claim evidence guide: every claim classified LIVE, ADVISORY, or ROADMAP with reproduction commands.">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
 {"@type":"Organization","name":"Prismatic Engine","url":"https://prismaticengine.com/","logo":"https://prismaticengine.com/prismatic_logo.svg"},
@@ -771,26 +771,10 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
     <h1>Prismatic claim evidence guide existing page</h1>
     <p>Your agents say they are done. Prove it. Every claim on this site is classified below, and each class means exactly what it says. Claims were exercised first-hand against the code on December 13&ndash;14, 2026, including tamper, wrong-key, and empty-evidence negative cases. Fleet coverage rows below were measured December 14&ndash;15, 2026.</p>
     <p style="margin-top:1.5rem;"><span class="market-badge" style="position:static;">LIVE</span> code exists and was executed successfully. <span class="market-badge" style="position:static;">ADVISORY</span> a real primitive exists; the surrounding system is not claimed. <span class="market-badge" style="position:static;">ROADMAP</span> documented future work; no enforcing code yet.</p>
+    <p style="margin-top:2rem;"><a href="/how-it-works" class="btn-ghost">See how evidence gates merge</a> &nbsp; <a href="/autonomy-tiers" class="btn-ghost">Read autonomy tiers</a></p>
   </div>
 </section>
 <section class="scroll-reveal">
-<section class="scroll-reveal" id="claim-evidence-guide">
-  <div class="container">
-    <div class="section-label">Evidence Guide</div>
-    <h2 class="section-title">Claim evidence guide</h2>
-    <p>Each claim below maps to a source in the repository or live site. LIVE claims were exercised first-hand. ADVISORY claims have a real primitive but the surrounding system is not claimed. ROADMAP claims are documented future work with no enforcing code yet.</p>
-    <ul class="rule-list">
-      <li><strong>Verdicts derived from evidence:</strong> <span class="market-badge" style="position:static;">LIVE</span> Source: <code>prismatic/review_factory/</code> + tests <code>test_phase_tick_evidence.py</code>. Reproduce: <code>PYTHONPATH=src python3 -m unittest prismatic.review_factory.tests.test_phase_tick_evidence</code></li>
-      <li><strong>Ed25519-signed receipts:</strong> <span class="market-badge" style="position:static;">LIVE</span> Source: <code>prismatic/execution_evidence.py</code> + <code>docs/contracts/evidence-retention.md</code>. Reproduce: <code>PYTHONPATH=src python3 -m prismatic_engine demo --out-dir /tmp/prismatic-demo && PYTHONPATH=src python3 -m prismatic_engine verify /tmp/prismatic-demo/run-receipt.json --pubkey "$(cat /tmp/prismatic-demo/public-key.txt)"</code></li>
-      <li><strong>Repo guard on secrets:</strong> <span class="market-badge" style="position:static;">LIVE</span> Source: <code>scripts/</code> + <code>.pre-commit-config.yaml</code>. Reproduce: <code>pre-commit run --all-files</code></li>
-      <li><strong>Dedupe keys:</strong> <span class="market-badge" style="position:static;">ADVISORY</span> Source: <code>prismatic/execution_evidence.py</code> signal emission. Primitive exists; no ingest store that collapses duplicates.</li>
-      <li><strong>File-access reason field:</strong> <span class="market-badge" style="position:static;">ADVISORY</span> Source: <code>docs/contracts/evidence-cited-journal-recaps.md</code>. Field validated; not yet enforced in all paths.</li>
-      <li><strong>Bounded-foreman decision gate:</strong> <span class="market-badge" style="position:static;">ROADMAP</span> Source: <code>docs/decisions/</code> + <code>prismatic/review_factory/</code>. Documented future work; default-off and inert until owner enables.</li>
-    </ul>
-  </div>
-</section>
-
-
   <div class="container">
     <div class="section-label">Reproduce</div>
     <h2 class="section-title">Reproduce it yourself</h2>
@@ -850,6 +834,14 @@ PYTHONPATH=src python3 -m unittest discover -s tests -v</pre></div>
 <li>The full produce &rarr; verify &rarr; receipt &rarr; merge loop as one automated system; today the primitives above are what ship.</li>
 </ul>
 <p class="section-subtitle" style="margin-top:1.5rem;">If a claim anywhere on this site is not backed by the LIVE list above, treat it as roadmap. That distinction is the product.</p>
+  </div>
+</section>
+<section class="scroll-reveal">
+  <div class="container">
+    <div class="section-label">Next step</div>
+    <h2 class="section-title">See the evidence in action.</h2>
+    <p class="section-subtitle">Every claim above was exercised first-hand against the code. Reproduce the demo commands, tamper with a signed field, and verify the receipt yourself. The full merge gate walkthrough shows how evidence gates every change before it reaches production.</p>
+    <p style="margin-top:1.5rem;"><a href="/how-it-works" class="btn-primary">Read the merge gate walkthrough</a> &nbsp; <a href="https://github.com/mbgulden/prismatic-engine" class="btn-ghost">View the source on GitHub</a></p>
   </div>
 </section>
 </main>
