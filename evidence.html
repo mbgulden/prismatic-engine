@@ -12,8 +12,8 @@
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Prismatic wiring proof guide existing page &mdash; Prismatic Engine</title>
-<meta name="description" content="Prismatic wiring proof guide: how documentation maps to live subsystems and governance records. Shipped vs roadmap classified, advisory only.">
+<title>Prismatic blast radius cap explainer existing page &mdash; Prismatic Engine</title>
+<meta name="description" content="Prismatic blast radius cap explainer existing page: advisory policy constraint, inert until armed by owner, no binding gating. Shipped vs roadmap classified.">
 <link rel="canonical" href="https://prismaticengine.com/evidence">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Prismatic Engine">
@@ -768,7 +768,7 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
 <section class="page-hero">
   <div class="container">
     <div class="hero-label">Evidence</div>
-    <h1>Prismatic wiring proof guide existing page</h1>
+    <h1>Prismatic blast radius cap explainer existing page</h1>
     <p>Your agents say they are done. Prove it. Every claim on this site is classified below, and each class means exactly what it says. Claims were exercised first-hand against the code on December 13&ndash;14, 2026, including tamper, wrong-key, and empty-evidence negative cases. Fleet coverage rows below were measured December 14&ndash;15, 2026.</p>
     <p style="margin-top:1.5rem;"><span class="market-badge" style="position:static;">LIVE</span> code exists and was executed successfully. <span class="market-badge" style="position:static;">ADVISORY</span> a real primitive exists; the surrounding system is not claimed. <span class="market-badge" style="position:static;">ROADMAP</span> documented future work; no enforcing code yet.</p>
   </div>
@@ -807,6 +807,29 @@ PYTHONPATH=src python3 -m unittest discover -s tests -v</pre></div>
 <li>It is not a publicly released feature; availability depends on the owner's arming decision.</li>
 </ul>
 <p><strong>For More Information:</strong> Red merge rule details are documented in the Prismatic source documentation. This explainer describes the feature as documented, maintaining the distinction between advisory capability and binding enforcement. The full classification of shipped vs roadmap features appears in the sections above and below.</p>
+  </div>
+</section>
+<section class="scroll-reveal">
+  <div class="container">
+    <div class="section-label">Advisory Policy</div>
+    <h2 class="section-title">Blast radius cap explainer</h2>
+<p>The blast radius cap is an advisory policy constraint that defines the maximum scope of changes a single operation can make. It operates as guidance that surfaces potential scope overreach early in the review process, giving operators visibility into blast radius before committing changes.</p>
+<p><strong>Current State (Advisory):</strong> The blast radius cap remains inert until an owner explicitly arms it. When armed, the cap provides advisory verdicts indicating scope breach but does not prevent operations or block merges. The cap operates as advisory policy, not hard gating; it informs but does not prevent execution. No binding gating: the cap does not enforce merge eligibility or deploy restrictions.</p>
+<p><strong>How the Cap Works (When Armed):</strong></p>
+<ul class="rule-list">
+<li><strong>Evaluate change scope</strong> — Each proposed operation is assessed against the cap threshold before execution.</li>
+<li><strong>Advisory verdict</strong> — Operations exceeding the cap receive a verdict indicating scope breach.</li>
+<li><strong>Non-blocking behavior</strong> — The cap operates as advisory policy; verdicts are recorded as audit evidence, not enforcement actions.</li>
+<li><strong>Receipt recording</strong> — Verdicts are emitted as Ed25519-signed signals and logged for audit.</li>
+</ul>
+<p><strong>Important Distinctions:</strong></p>
+<ul class="rule-list">
+<li>The blast radius cap is an advisory policy feature within Prismatic, inert until an owner arms it.</li>
+<li>It is not a binding gate or enforcement mechanism.</li>
+<li>It is not a publicly released feature; availability depends on the owner's arming decision.</li>
+<li>Arming authority remains with the owner; the cap never binds autonomously.</li>
+</ul>
+<p><strong>For More Information:</strong> Blast radius cap details are documented in the Prismatic source documentation. This explainer describes the feature as documented, maintaining the distinction between advisory capability and binding enforcement. The full classification of shipped vs roadmap features appears in the sections above and below.</p>
   </div>
 </section>
 <section class="scroll-reveal">
