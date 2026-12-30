@@ -12,17 +12,17 @@
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>How It Works &mdash; Prismatic Engine</title>
-<meta name="description" content="How Prismatic Engine verifies agent work: the Guide-Produce-Verify-Solve loop, the verification contract, and signed run and merge receipts.">
+<title>Prismatic lane pool depth reporting explainer existing page &mdash; Prismatic Engine</title>
+<meta name="description" content="Prismatic lane pool depth reporting explainer existing page: what queue depth reporting measures, what ships today, and what it does not claim.">
 <link rel="canonical" href="https://prismaticengine.com/how-it-works">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Prismatic Engine">
-<meta property="og:title" content="How It Works — Prismatic Engine">
-<meta property="og:description" content="How Prismatic Engine verifies agent work: the Guide-Produce-Verify-Solve loop, the verification contract, and signed run and merge receipts.">
+<meta property="og:title" content="Prismatic lane pool depth reporting explainer existing page — Prismatic Engine">
+<meta property="og:description" content="Prismatic lane pool depth reporting explainer existing page: what queue depth reporting measures, what ships today, and what it does not claim.">
 <meta property="og:url" content="https://prismaticengine.com/how-it-works">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="How It Works — Prismatic Engine">
-<meta name="twitter:description" content="How Prismatic Engine verifies agent work: the Guide-Produce-Verify-Solve loop, the verification contract, and signed run and merge receipts.">
+<meta name="twitter:title" content="Prismatic lane pool depth reporting explainer existing page — Prismatic Engine">
+<meta name="twitter:description" content="Prismatic lane pool depth reporting explainer existing page: what queue depth reporting measures, what ships today, and what it does not claim.">
 <meta name="theme-color" content="#080809">
 <script>document.documentElement.classList.add('js');</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -762,7 +762,7 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
 <section class="page-hero">
   <div class="container">
     <div class="hero-label">How it works</div>
-    <h1>Prismatic advisory handoff existing page</h1>
+    <h1>Prismatic lane pool depth reporting explainer existing page</h1>
     <p>Prismatic treats everything an agent produces as a proposal. Only verified evidence counts as completion.</p>
   </div>
 </section><section class="scroll-reveal">
@@ -818,7 +818,33 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
     <p class="section-subtitle">The site never paraphrases the contract &mdash; the canonical documents are public:</p>
     <p style="margin-top:1.5rem;"><a href="https://github.com/mbgulden/prismatic-engine/tree/main/docs" class="btn-ghost">Read the docs on GitHub</a></p>
   </div>
-</section>
+</section><section class="scroll-reveal">
+  <div class="container">
+    <div class="section-label">Reporting</div>
+    <h2 class="section-title">Lane pool depth reporting.</h2>
+    <p class="section-subtitle">What queue depth reporting measures, what ships today, and what it does not claim.</p>
+    <p>Lane pool depth reporting measures how full work queues are. For each lane it counts work in each state and tracks how those counts move over time, so dispatch and reporting can see where work piles up before it becomes a bottleneck.</p>
+    <div class="card-grid card-grid-2" style="margin-top:2rem;">
+      <div class="agent-card">
+        <div class="agent-card-inner">
+          <div class="agent-dot"></div>
+          <div class="agent-role">LIVE TODAY</div>
+          <div class="agent-name">Receipts and verdicts.</div>
+          <div class="agent-details">The review factory works kanban tasks that carry acceptance criteria: a deterministic verifier runs first, a receipt judge checks the evidence bundle, and verdicts land on the pull request. Merges execute under standing policy, and each merge carries a signed receipt recording the tier and approvals. Receipts are signed and verifiable with a public key.</div>
+        </div>
+      </div>
+      <div class="agent-card">
+        <div class="agent-card-inner">
+          <div class="agent-dot"></div>
+          <div class="agent-role">NOT CLAIMED</div>
+          <div class="agent-name">Lane-level depth probes.</div>
+          <div class="agent-details">No lane-pool depth probe, public dashboard, or binding gate is documented as a shipped public capability. Judgment labels are metadata, never authorization; binding gating and public dashboards stay out of the shipped set until Michael decides.</div>
+        </div>
+      </div>
+    </div>
+    <p style="margin-top:1.5rem;">Why it matters: depth counts turn a backlog into a number, which gives dispatch context and gives reporting a series to score. Where a series is not measured, the scoreboard says NOT MEASURED, never zero.</p>
+    <p style="margin-top:1.5rem;"><a href="/evidence" class="btn-ghost">Read the evidence</a> &nbsp; <a href="/changelog" class="btn-ghost">Read the notes</a></p>
+  </div>
 </main>
 <footer>
   <div class="container">
