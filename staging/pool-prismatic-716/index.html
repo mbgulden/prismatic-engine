@@ -1,0 +1,799 @@
+1|<!DOCTYPE html>
+2|<html lang="en">
+3|<head>
+4|<!-- Google tag (gtag.js) -->
+5|<script async src="https://www.googletagmanager.com/gtag/js?id=G-N55QJBGG0S"></script>
+6|<script>
+7|  window.dataLayer = window.dataLayer || [];
+8|  function gtag(){dataLayer.push(arguments);}
+9|  gtag('js', new Date());
+10|  gtag('config', 'G-N55QJBGG0S');
+11|</script>
+12|
+13|<meta charset="UTF-8">
+14|<meta name="viewport" content="width=device-width, initial-scale=1.0">
+15|<title>Prismatic timeout shape rules explainer existing page &mdash; Prismatic Engine</title>
+16|<meta name="description" content="Prismatic timeout shape rules explainer existing page: how Prismatic timeout shape rules govern agent task execution. Advisory/inert policy until armed. Shipped vs roadmap distinction.">
+17|<link rel="canonical" href="https://prismaticengine.com/evidence">
+18|<meta property="og:type" content="website">
+19|<meta property="og:site_name" content="Prismatic Engine">
+20|<meta property="og:title" content="Prismatic timeout shape rules explainer existing page — Prismatic Engine">
+21|<meta property="og:description" content="Prismatic timeout shape rules explainer existing page: how Prismatic timeout shape rules govern agent task execution. Advisory/inert policy until armed. Shipped vs roadmap distinction.">
+22|<meta property="og:url" content="https://prismaticengine.com/evidence">
+23|<meta name="twitter:card" content="summary">
+24|<meta name="twitter:title" content="Prismatic timeout shape rules explainer existing page">
+25|<meta name="twitter:description" content="Prismatic timeout shape rules explainer existing page: how Prismatic timeout shape rules govern agent task execution. Advisory/inert policy until armed. Shipped vs roadmap distinction.">
+26|<script type="application/ld+json">
+27|{"@context":"https://schema.org","@graph":[
+28|{"@type":"Organization","name":"Prismatic Engine","url":"https://prismaticengine.com/","logo":"https://prismaticengine.com/prismatic_logo.svg"},
+29|{"@type":"SoftwareApplication","name":"Prismatic Engine","url":"https://prismaticengine.com/evidence","applicationCategory":"DeveloperApplication","operatingSystem":"Python 3.10+","description":"Auditable control plane for AI agents: verdicts derived from check evidence, Ed25519-signed run and merge receipts verifiable offline.","license":"https://www.gnu.org/licenses/agpl-3.0.html","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}
+30|</script>
+31|<meta name="theme-color" content="#080809">
+32|<script>document.documentElement.classList.add('js');</script>
+33|<link rel="preconnect" href="https://fonts.googleapis.com">
+34|<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+35|<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;700&family=Geist:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+36|<link rel="icon" type="image/png" href="prismatic_logo_icon.png?v=2">
+37|<style>
+38|:root {
+39|  --bg-obsidian: #080809;
+40|  --bg-chassis: #121217;
+41|  --bg-charcoal: #0e0e12;
+42|  --border-steel: #222226;
+43|  --border-active: #3A3A42;
+44|  --text-primary: #F5F5F7;
+45|  --text-muted: #8E8E93;
+46|  --white-beam: #FFFFFF;
+47|  --color-agy: #ff4545;
+48|  --color-jules: #ff9f1c;
+49|  --color-bolt: #ffcc00;
+50|  --color-hermes: #00e676;
+51|  --color-codex: #00b0ff;
+52|  --color-research: #d500f9;
+53|  --font-sans: 'Geist', 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+54|  --font-mono: 'Geist Mono', 'JetBrains Mono', monospace;
+55|  --gradient-spectrum: linear-gradient(90deg, #E74C3C 0%, #F39C12 20%, #F1C40F 40%, #2ECC71 60%, #3498DB 80%, #9B59B6 100%);
+56|  --glass-bg: rgba(18, 18, 20, 0.65);
+57|  --glass-border: rgba(255, 255, 255, 0.05);
+58|  --glass-shadow: rgba(0, 0, 0, 0.4);
+59|}
+60|
+61|*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+62|
+63|html {
+64|  scroll-behavior: smooth;
+65|}
+66|
+67|body {
+68|  background-color: var(--bg-obsidian);
+69|  color: var(--text-primary);
+70|  font-family: var(--font-sans);
+71|  -webkit-font-smoothing: antialiased;
+72|  line-height: 1.6;
+73|  overflow-x: hidden;
+74|}
+75|
+76|/* Grid background */
+77|body::before {
+78|  content: '';
+79|  position: fixed;
+80|  inset: 0;
+81|  background-image: 
+82|    linear-gradient(var(--border-steel) 1px, transparent 1px),
+83|    linear-gradient(90deg, var(--border-steel) 1px, transparent 1px);
+84|  background-size: 40px 40px;
+85|  opacity: 0.12;
+86|  pointer-events: none;
+87|  z-index: 0;
+88|}
+89|
+90|.container { max-width: 1200px; margin: 0 auto; padding: 0 2rem; position: relative; z-index: 1; }
+91|
+92|/* Custom Scrollbar */
+93|::-webkit-scrollbar {
+94|  width: 8px;
+95|  height: 8px;
+96|}
+97|::-webkit-scrollbar-track {
+98|  background: var(--bg-obsidian);
+99|}
+100|::-webkit-scrollbar-thumb {
+101|  background: var(--border-steel);
+102|  border-radius: 4px;
+103|}
+104|::-webkit-scrollbar-thumb:hover {
+105|  background: var(--border-active);
+106|}
+107|
+108|/* NAV */
+109|nav {
+110|  position: sticky; top: 0; z-index: 100;
+111|  background: rgba(10,10,11,0.85);
+112|  backdrop-filter: blur(12px);
+113|  border-bottom: 1px solid var(--border-steel);
+114|  padding: 1rem 0;
+115|}
+116|nav .container { display: flex; align-items: center; justify-content: space-between; }
+117|.nav-logo { color: var(--text-primary); display: flex; align-items: center; gap: 0.75rem; text-decoration: none; }
+118|.nav-logo svg { width: 28px; height: 28px; }
+119|.nav-logo span { font-family: var(--font-mono); font-weight: 700; font-size: 0.95rem; color: var(--text-primary); letter-spacing: 0.05em; }
+120|.nav-links { display: flex; gap: 2rem; align-items: center; }
+121|.nav-links a { color: var(--text-muted); text-decoration: none; font-size: 0.875rem; transition: color 0.2s; }
+122|.nav-links a:hover { color: var(--text-primary); }
+123|.nav-cta {
+124|  background: transparent; border: 1px solid #6b6b73;
+125|  color: var(--text-primary); padding: 0.5rem 1.25rem; border-radius: 4px;
+126|  font-family: var(--font-sans); font-weight: 600; font-size: 0.875rem;
+127|  cursor: pointer; transition: all 0.3s ease; text-decoration: none;
+128|}
+129|.nav-links a.nav-cta { color: var(--text-primary); }
+130|.nav-cta:hover, .nav-links a.nav-cta:hover { color: var(--text-primary); border-color: var(--text-muted); box-shadow: 0 0 20px rgba(255,255,255,0.05); }
+131|
+132|/* HERO */
+133|.hero { padding: 6rem 0 4rem; text-align: center; position: relative; }
+134|.hero-label {
+135|  font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.2em;
+136|  text-transform: uppercase; color: var(--text-muted); margin-bottom: 2rem;
+137|}
+138|.hero h1 {
+139|  font-family: var(--font-sans); font-weight: 800; font-size: clamp(2.5rem, 6vw, 4rem);
+140|  line-height: 1.1; margin-bottom: 1.5rem;
+141|  background: linear-gradient(180deg, #FFFFFF 0%, #A0A0A8 100%);
+142|  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+143|  background-clip: text;
+144|}
+145|.hero p {
+146|  font-size: 1.15rem; color: var(--text-muted); max-width: 640px; margin: 0 auto 2.5rem;
+147|  line-height: 1.7;
+148|}
+149|.hero-actions { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; margin-bottom: 4rem; }
+150|
+151|.btn-primary {
+152|  background: var(--text-primary); color: var(--bg-obsidian);
+153|  padding: 0.85rem 2rem; border-radius: 6px; font-weight: 700;
+154|  font-family: var(--font-sans); font-size: 0.95rem; text-decoration: none;
+155|  transition: all 0.3s ease; border: none; cursor: pointer;
+156|}
+157|.btn-primary:hover, .btn-primary:focus-visible, .btn-primary:active, .btn-primary:visited { color: var(--bg-obsidian); background: var(--white-beam); }
+158|.btn-primary:hover { transform: translateY(-1px); box-shadow: 0 8px 30px rgba(255,255,255,0.15); }
+159|
+160|.btn-ghost {
+161|  background: transparent; color: var(--text-primary);
+162|  padding: 0.85rem 2rem; border-radius: 6px; font-weight: 600;
+163|  font-family: var(--font-sans); font-size: 0.95rem; text-decoration: none;
+164|  border: 1px solid #6b6b73; transition: all 0.3s ease; cursor: pointer;
+165|}
+166|.btn-ghost:hover, .btn-ghost:focus-visible, .btn-ghost:active, .btn-ghost:visited { color: var(--text-primary); background: rgba(255,255,255,0.06); }
+167|.btn-ghost:hover { border-color: var(--text-muted); transform: translateY(-1px); }
+168|
+169|/* Prism Visual */
+170|.prism-visual {
+171|  max-width: 800px; margin: 4rem auto 0;
+172|  position: relative;
+173|}
+174|.prism-svg {
+175|  width: 100%;
+176|  height: auto;
+177|  display: block;
+178|}
+179|.prism-glass-glow {
+180|  animation: prism-glow-pulse 4s ease-in-out infinite;
+181|}
+182|@keyframes prism-glow-pulse {
+183|  0%, 100% { opacity: 0.25; }
+184|  50% { opacity: 0.7; }
+185|}
+186|.prism-sparkle {
+187|  animation: sparkle-pulse 2s ease-in-out infinite;
+188|}
+189|@keyframes sparkle-pulse {
+190|  0%, 100% { r: 3px; opacity: 0.7; }
+191|  50% { r: 5px; opacity: 1; }
+192|}
+193|
+194|@keyframes flow-in {
+195|  0% { stroke-dashoffset: 600; }
+196|  100% { stroke-dashoffset: 0; }
+197|}
+198|@keyframes flow-out {
+199|  0% { stroke-dashoffset: 800; }
+200|  100% { stroke-dashoffset: 0; }
+201|}
+202|.beam-in {
+203|  stroke-dasharray: 150;
+204|  animation: flow-in 4s linear infinite;
+205|}
+206|.beam-out {
+207|  stroke-dasharray: 200;
+208|  animation: flow-out 5s linear infinite;
+209|}
+210|.a-beam { animation-delay: 0s; }
+211|.j-beam { animation-delay: 0.2s; }
+212|.b-beam { animation-delay: 0.4s; }
+213|.h-beam { animation-delay: 0.6s; }
+214|.c-beam { animation-delay: 0.8s; }
+215|.r-beam { animation-delay: 1.0s; }
+216|
+217|/* SECTIONS */
+218|section { padding: 5rem 0; }
+219|
+220|/* Industrial Chassis Cards */
+221|.agent-card, .market-card, .open-source, .status-dashboard, .pipeline-step {
+222|  border-radius: 4px !important;
+223|  position: relative;
+224|  box-shadow: inset 0 1px 0 rgba(255,255,255,0.03), 0 10px 30px rgba(0,0,0,0.6);
+225|}
+226|.agent-card::before, .market-card::before {
+227|  content: '';
+228|  position: absolute;
+229|  top: 8px; left: 8px;
+230|  width: 3px; height: 3px;
+231|  background: #333;
+232|  border-radius: 50%;
+233|}
+234|.agent-card::after, .market-card::after {
+235|  content: '';
+236|  position: absolute;
+237|  top: 8px; right: 8px;
+238|  width: 3px; height: 3px;
+239|  background: #333;
+240|  border-radius: 50%;
+241|}
+242|.section-label {
+243|  font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.2em;
+244|  text-transform: uppercase; color: var(--text-muted); margin-bottom: 1rem;
+245|}
+246|.section-title {
+247|  font-family: var(--font-sans); font-weight: 600; font-size: 2.25rem;
+248|  line-height: 1.3; margin-bottom: 1.5rem;
+249|}
+250|.section-subtitle {
+251|  color: var(--text-muted); font-size: 1.1rem; max-width: 600px; line-height: 1.7;
+252|}
+253|
+254|/* What It Is */
+255|.what-grid {
+256|  display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 4rem; align-items: center;
+257|  margin-top: 3rem;
+258|}
+259|.card-grid { display: grid; gap: 1.5rem; margin-top: 3rem; }
+260|.card-grid-2 { grid-template-columns: repeat(2, 1fr); }
+261|.card-grid-3 { grid-template-columns: repeat(3, 1fr); }
+262|.card-grid-4 { grid-template-columns: repeat(4, 1fr); }
+263|
+264|.what-left h2 { font-size: 2.25rem; line-height: 1.3; margin-bottom: 1.5rem; }
+265|.what-left p { color: var(--text-muted); line-height: 1.7; font-size: 1.05rem; }
+266|
+267|/* Terminal Status UI */
+268|.terminal-ui {
+269|  background: var(--glass-bg);
+270|  backdrop-filter: blur(12px);
+271|  border: 1px solid var(--glass-border);
+272|  box-shadow: 0 20px 40px var(--glass-shadow);
+273|  border-radius: 12px;
+274|  overflow: hidden;
+275|  display: flex;
+276|  flex-direction: column;
+277|  height: 320px;
+278|  text-align: left;
+279|}
+280|.terminal-header {
+281|  background: rgba(10, 10, 11, 0.5);
+282|  border-bottom: 1px solid var(--border-steel);
+283|  padding: 0.75rem 1.25rem;
+284|  display: flex;
+285|  align-items: center;
+286|  justify-content: space-between;
+287|}
+288|.terminal-dots {
+289|  display: flex;
+290|  gap: 0.5rem;
+291|}
+292|.terminal-dot {
+293|  width: 10px;
+294|  height: 10px;
+295|  border-radius: 50%;
+296|}
+297|.dot-red { background: #E74C3C; }
+298|.dot-yellow { background: #F1C40F; }
+299|.dot-green { background: #2ECC71; }
+300|.terminal-title {
+301|  font-family: var(--font-mono);
+302|  font-size: 0.75rem;
+303|  color: var(--text-muted);
+304|  letter-spacing: 0.05em;
+305|}
+306|.terminal-status {
+307|  font-family: var(--font-mono);
+308|  font-size: 0.7rem;
+309|  color: var(--color-hermes);
+310|  display: flex;
+311|  align-items: center;
+312|  gap: 0.4rem;
+313|}
+314|.pulse-indicator {
+315|  width: 6px;
+316|  height: 6px;
+317|  background: var(--color-hermes);
+318|  border-radius: 50%;
+319|  box-shadow: 0 0 6px var(--color-hermes);
+320|  animation: terminal-pulse 2s infinite;
+321|}
+322|@keyframes terminal-pulse {
+323|  0%, 100% { opacity: 0.4; }
+324|  50% { opacity: 1; }
+325|}
+326|.terminal-body {
+327|  padding: 1.25rem;
+328|  font-family: var(--font-mono);
+329|  font-size: 0.8rem;
+330|  flex-grow: 1;
+331|  display: flex;
+332|  flex-direction: column;
+333|  overflow: hidden;
+334|}
+335|.terminal-sysinfo {
+336|  display: grid;
+337|  grid-template-columns: repeat(2, 1fr);
+338|  gap: 0.5rem 1rem;
+339|  margin-bottom: 0.75rem;
+340|  color: var(--text-muted);
+341|}
+342|.sys-item {
+343|  display: flex;
+344|  justify-content: space-between;
+345|  border-bottom: 1px dashed rgba(255, 255, 255, 0.03);
+346|  padding-bottom: 0.2rem;
+347|}
+348|.sys-val {
+349|  color: var(--text-primary);
+350|}
+351|.terminal-divider {
+352|  height: 1px;
+353|  background: var(--border-steel);
+354|  margin-bottom: 0.75rem;
+355|}
+356|.terminal-logs {
+357|  flex-grow: 1;
+358|  overflow-y: auto;
+359|  display: flex;
+360|  flex-direction: column;
+361|  gap: 0.4rem;
+362|  color: var(--text-muted);
+363|  scroll-behavior: smooth;
+364|}
+365|.log-line {
+366|  line-height: 1.4;
+367|  white-space: pre-wrap;
+368|}
+369|.log-sys { color: var(--text-muted); opacity: 0.65; }
+370|.log-agy { color: var(--color-agy); }
+371|.log-jules { color: var(--color-jules); }
+372|.log-hermes { color: var(--color-hermes); }
+373|.log-codex { color: var(--color-codex); }
+374|.log-research { color: var(--color-research); }
+375|.briefing-grid {
+376|  display: grid;
+377|  grid-template-columns: repeat(4, minmax(0, 1fr));
+378|  gap: 0.5rem;
+379|  margin-bottom: 0.75rem;
+380|}
+381|.briefing-metric {
+382|  border: 1px solid var(--border-steel);
+383|  border-radius: 4px;
+384|  padding: 0.45rem;
+385|  color: var(--text-muted);
+386|  font-size: 0.65rem;
+387|  text-transform: uppercase;
+388|}
+389|.briefing-metric strong {
+390|  display: block;
+391|  color: var(--text-primary);
+392|  font-size: 1rem;
+393|  margin-top: 0.25rem;
+394|}
+395|.briefing-note {
+396|  color: var(--text-muted);
+397|  line-height: 1.5;
+398|}
+399|.briefing-note strong { color: var(--color-hermes); }
+400|.log-cursor {501|  height: 100%;
+502|  display: flex;
+503|  flex-direction: column;
+504|  justify-content: flex-start;
+505|}
+506|.pipeline-step h3 { font-family: var(--font-mono); font-size: 0.85rem; margin-bottom: 0.75rem; letter-spacing: 0.05em; }
+507|.pipeline-step p { color: var(--text-muted); font-size: 0.9rem; line-height: 1.6; }
+508|.pipeline-arrow {
+509|  font-size: 1.5rem; color: var(--border-active); padding: 0 0.5rem;
+510|  animation: arrow-bounce 2s infinite ease-in-out;
+511|}
+512|@keyframes arrow-bounce {
+513|  0%, 100% { transform: translateX(0); }
+514|  50% { transform: translateX(4px); }
+515|}
+516|
+517|.code-block-container {
+518|  background: rgba(0, 0, 0, 0.4);
+519|  border: 1px solid var(--border-steel);
+520|  border-radius: 6px;
+521|  overflow: hidden;
+522|  margin-top: 1rem;
+523|  box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+524|  text-align: left;
+525|}
+526|.code-block-header {
+527|  background: rgba(18, 18, 20, 0.6);
+528|  border-bottom: 1px solid var(--border-steel);
+529|  padding: 0.4rem 0.75rem;
+530|  display: flex;
+531|  justify-content: space-between;
+532|  align-items: center;
+533|  font-family: var(--font-mono);
+534|  font-size: 0.7rem;
+535|  color: var(--text-muted);
+536|}
+537|.code-block {
+538|  padding: 0.85rem 0.75rem;
+539|  font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted);
+540|  line-height: 1.6; overflow-x: auto;
+541|}
+542|.code-block .key { color: var(--color-codex); }
+543|.code-block .val { color: var(--color-hermes); }
+544|.code-block .comment { color: var(--border-active); }
+545|
+546|/* Bolt-on Marketplace */
+547|.market-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-top: 3rem; }
+548|.market-card {
+549|  background: var(--glass-bg); border: 1px solid var(--glass-border);
+550|  border-radius: 10px; padding: 2.5rem 1.75rem; position: relative;
+551|  display: flex; flex-direction: column; justify-content: space-between;
+552|  height: 100%; box-shadow: 0 10px 25px var(--glass-shadow);
+553|  transition: all 0.3s ease;
+554|}
+555|.market-card:hover { border-color: var(--border-active); transform: translateY(-4px); }
+556|.market-badge {
+557|  position: absolute; top: 1rem; right: 1.25rem;
+558|  font-family: var(--font-mono); font-size: 0.65rem; letter-spacing: 0.05em;
+559|  background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border-steel);
+560|  padding: 0.2rem 0.5rem; border-radius: 4px; color: var(--text-muted);
+561|}
+562|.market-card h3 { font-family: var(--font-mono); font-size: 0.95rem; margin: 0.5rem 0; letter-spacing: 0.02em; }
+563|.market-card p { color: var(--text-muted); font-size: 0.875rem; margin-bottom: 1.5rem; line-height: 1.6; }
+564|
+565|.market-cmd-wrapper {
+566|  position: relative; display: flex; align-items: center;
+567|  background: rgba(0,0,0,0.4); border: 1px solid var(--border-steel);
+568|  border-radius: 6px; overflow: hidden;
+569|}
+570|.market-cmd {
+571|  flex-grow: 1; border: none; background: transparent;
+572|  padding: 0.75rem 0.75rem; font-family: var(--font-mono); font-size: 0.75rem;
+573|  color: var(--color-bolt); user-select: all; text-align: left;
+574|}
+575|.copy-btn {
+576|  background: transparent; border: none; border-left: 1px solid var(--border-steel);
+577|  color: var(--text-muted); padding: 0.75rem; cursor: pointer;
+578|  display: flex; align-items: center; justify-content: center;
+579|  transition: all 0.2s;
+580|}
+581|.copy-btn:hover { color: var(--color-bolt); background: rgba(241,196,15,0.05); }
+582|.copy-btn.copied { color: var(--color-hermes); background: rgba(46,204,113,0.05); }
+583|.hidden { display: none !important; }
+584|
+585|/* Open Source */
+586|.open-source {
+587|  background: var(--glass-bg); border: 1px solid var(--glass-border);
+588|  box-shadow: 0 15px 35px var(--glass-shadow);
+589|  backdrop-filter: blur(12px);
+590|  border-radius: 12px; padding: 4.5rem 3rem; text-align: center;
+591|}
+592|.open-source h2 { font-size: 2.25rem; margin-bottom: 1rem; }
+593|.open-source p { color: var(--text-muted); max-width: 600px; margin: 0 auto 2.5rem; line-height: 1.7; font-size: 1.05rem; }
+594|.os-buttons { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+595|
+596|/* Early Access Form */
+597|.form-success {
+598|  text-align: center; padding: 2.5rem 1.5rem;
+599|  border: 1px dashed var(--color-hermes); border-radius: 8px;
+600|  background: rgba(46, 204, 113, 0.02);
+601|}
+602|.success-icon {
+603|  width: 48px; height: 48px; background: var(--color-hermes);
+604|  color: var(--bg-obsidian); border-radius: 50%;
+605|  display: flex; align-items: center; justify-content: center;
+606|  font-size: 1.5rem; font-weight: 700; margin: 0 auto 1.25rem;
+607|box-shadow: 0 0 30px rgba(213,0,249,0.2)
+608|}
+609|.form-success h3 { font-size: 1.25rem; margin-bottom: 0.5rem; }
+610|.form-success p { font-size: 0.9rem; color: var(--text-muted); line-height: 1.6; }
+611|.spinner { animation: spin 1s linear infinite; }
+612|@keyframes spin { to { transform: rotate(360deg); } }
+613|.fade-in { animation: fade-in-anim 0.5s ease forwards; }
+614|@keyframes fade-in-anim {
+615|  from { opacity: 0; transform: translateY(10px); }
+616|  to { opacity: 1; transform: translateY(0); }
+617|}
+618|
+619|/* Scroll Reveal */
+620|/* Scroll Reveal: visible by default; animated only when JS is available */
+621|.scroll-reveal {
+622|  opacity: 1;
+623|  transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+624|}
+625|html.js .scroll-reveal {
+626|  opacity: 0;
+627|  transform: translateY(20px);
+628|}
+629|html.js .scroll-reveal.revealed {
+630|  opacity: 1;
+631|  transform: translateY(0);
+632|}
+633|@media (prefers-reduced-motion: reduce) {
+634|  html.js .scroll-reveal { opacity: 1; transform: none; }
+635|  .scroll-reveal { transition: none; }
+636|}
+637|
+638|
+639|/* Accessibility: skip link + focus */
+640|.skip-link {
+641|  position: absolute; left: -9999px; top: 0; z-index: 9999;
+642|  background: #E8E8ED; color: #080809; font-weight: 700;
+643|  padding: 0.75rem 1.25rem; border-radius: 0 0 6px 0;
+644|  font-size: 0.9rem; text-decoration: none;
+645|}
+646|.skip-link:focus { left: 0; }
+647|:focus-visible { outline: 2px solid #E8E8ED; outline-offset: 3px; }
+648|button:disabled, .btn-primary[aria-disabled="true"], .btn-ghost[aria-disabled="true"], .nav-cta[aria-disabled="true"] { color: var(--text-muted); background: var(--bg-chassis); border: 1px solid var(--border-steel); cursor: not-allowed; box-shadow: none; transform: none; }
+649|.copy-btn:focus-visible, .copy-btn:active { color: var(--color-bolt); background: rgba(241,196,15,0.08); }
+650|
+651|/* Footer */
+652|footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; background: rgba(10,10,11,0.5); }
+653|.footer-grid { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 2rem; }
+654|.footer-brand { display: flex; align-items: center; gap: 0.75rem; }
+655|.footer-brand span { font-family: var(--font-mono); font-weight: 700; font-size: 0.9rem; }
+656|.footer-links { display: flex; gap: 2.5rem; flex-wrap: wrap; }
+657|.footer-links a { color: var(--text-muted); text-decoration: none; font-size: 0.85rem; transition: color 0.2s; }
+658|.footer-links a:hover { color: var(--text-primary); }
+659|.footer-bottom { margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--border-steel); color: var(--text-muted); font-size: 0.8rem; }
+660|
+661|/* RESPONSIVE */
+662|@media (max-width: 1023px) {
+663|  .spectrum-grid { grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+664|  .what-grid { grid-template-columns: 1fr; gap: 3rem; }
+665|  .card-grid-2, .card-grid-3, .card-grid-4 { grid-template-columns: 1fr; }
+666|  .how-pipeline { grid-template-columns: 1fr; gap: 1rem; }
+667|  .pipeline-arrow { transform: rotate(90deg); padding: 0.5rem 0; text-align: center; animation: arrow-bounce-v 2s infinite ease-in-out; }
+668|}
+669|@keyframes arrow-bounce-v {
+670|  0%, 100% { transform: translateY(0) rotate(90deg); }
+671|  50% { transform: translateY(4px) rotate(90deg); }
+672|}
+673|
+674|@media (max-width: 767px) {
+675|  .container { padding: 0 1.5rem; }
+676|  .hero { padding: 5rem 0 3rem; }
+677|  .spectrum-grid { grid-template-columns: repeat(2, 1fr); }
+678|  .market-grid { grid-template-columns: 1fr; gap: 2rem; }
+679|  .open-source { padding: 3rem 1.5rem; }
+680|  .hero-actions { flex-direction: column; align-items: center; gap: 0.75rem; }
+681|  .hero-actions .btn-primary, .hero-actions .btn-ghost { width: 100%; max-width: 320px; }
+682|  .prism-visual { margin-top: 2rem; }
+683|}
+684|
+685|/* MOBILE NAV TOGGLE */
+686|.nav-toggle { color: var(--text-primary); display: none; background: transparent; border: 1px solid #6b6b73; border-radius: 4px; width: 44px; height: 44px; padding: 0; cursor: pointer; align-items: center; justify-content: center; flex-direction: column; gap: 5px; }
+687|.nav-toggle span { display: block; width: 20px; height: 2px; background: var(--text-primary); border-radius: 2px; transition: transform 0.2s, opacity 0.2s; }
+688|.nav-toggle:hover { border-color: var(--text-muted); }
+689|.nav-toggle:focus-visible, .nav-links a:focus-visible { outline: 2px solid #00b0ff; outline-offset: 2px; }
+690|.nav-toggle[aria-expanded="true"] span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+691|.nav-toggle[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
+692|.nav-toggle[aria-expanded="true"] span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+693|@media (max-width: 1023px) {
+694|  .nav-toggle { display: inline-flex; }
+695|  .nav-links { display: none; position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; align-items: stretch; gap: 0; padding: 0.5rem 1.5rem 1rem; background: #0a0a0b; backdrop-filter: blur(12px); border-bottom: 1px solid var(--border-steel); }
+696|  .nav-links.open { display: flex; }
+697|  .nav-links a { padding: 0.85rem 0.25rem; font-size: 1rem; border-bottom: 1px solid var(--border-steel); }
+698|  .nav-links a:last-child { border-bottom: none; }
+699|  .nav-links .nav-cta { text-align: center; margin-top: 0.75rem; }
+700|}
+701|@media (prefers-reduced-motion: reduce) { .nav-toggle span { transition: none; } }
+702|</style>
+703|<style>
+704|.audience-line { color: var(--text-muted); font-size: 1.05rem; margin: 0 0 1rem; font-weight: 600; }
+705|.badge-row { display: flex; gap: 0.6rem; justify-content: center; flex-wrap: wrap; margin-bottom: 3rem; }
+706|.page-hero { padding: 9rem 0 4rem; text-align: center; }
+707|.page-hero h1 { font-size: 3rem; font-weight: 800; line-height: 1.15; margin-bottom: 1.25rem; }
+708|.page-hero p { color: var(--text-muted); font-size: 1.15rem; max-width: 640px; margin: 0 auto; line-height: 1.7; }
+709|.rule-list { list-style: none; margin-top: 1.5rem; }
+710|.rule-list li { padding: 0.9rem 1.2rem; border: 1px solid var(--border-steel); border-radius: 6px; margin-bottom: 0.6rem; background: var(--bg-chassis); font-family: var(--font-mono); font-size: 0.95rem; }
+711|.flow-line { font-family: var(--font-mono); font-size: 0.9rem; color: var(--text-muted); line-height: 2; margin-top: 1.5rem; }
+712|.flow-line strong { color: var(--text-primary); }
+713|.note-box { border-left: 3px solid var(--border-active); padding: 1rem 1.25rem; margin-top: 1.5rem; color: var(--text-muted); background: var(--bg-charcoal); border-radius: 0 6px 6px 0; }
+714|</style>
+715|
+716|</head>
+717|<body>
+718|<a class="skip-link" href="#main-content">Skip to main content</a>
+719|<nav>
+720|  <div class="container">
+721|    <a href="/" class="nav-logo">
+722|      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="28" height="28" style="display:block;" aria-hidden="true">
+723|        <defs>
+724|          <linearGradient id="logo-prism-fill" x1="38" y1="18" x2="76" y2="62" gradientUnits="userSpaceOnUse">
+725|            <stop offset="0%" stop-color="rgba(255, 255, 255, 0.12)" />
+726|            <stop offset="100%" stop-color="rgba(255, 255, 255, 0.02)" />
+727|          </linearGradient>
+728|          <linearGradient id="logo-prism-stroke" x1="38" y1="18" x2="76" y2="62" gradientUnits="userSpaceOnUse">
+729|            <stop offset="0%" stop-color="rgba(255, 255, 255, 0.6)" />
+730|            <stop offset="40%" stop-color="rgba(100, 210, 255, 0.5)" />
+731|            <stop offset="100%" stop-color="rgba(255, 55, 95, 0.4)" />
+732|          </linearGradient>
+733|          <linearGradient id="logo-dispersion" x1="38" y1="35" x2="57" y2="51" gradientUnits="userSpaceOnUse">
+734|            <stop offset="0%" stop-color="#ffffff" />
+735|            <stop offset="30%" stop-color="#ffffff" />
+736|            <stop offset="70%" stop-color="#ff3366" />
+737|            <stop offset="100%" stop-color="#ff9f0a" />
+738|          </linearGradient>
+739|          <linearGradient id="logo-output-beam" x1="57" y1="51" x2="85" y2="79" gradientUnits="userSpaceOnUse">
+740|            <stop offset="0%" stop-color="#ff9f0a" />
+741|            <stop offset="30%" stop-color="#ff3366" />
+742|            <stop offset="70%" stop-color="#64d2ff" />
+743|            <stop offset="100%" stop-color="#5e5ce6" />
+744|          </linearGradient>
+745|        </defs>
+746|        <line x1="28" y1="16" x2="28" y2="84" stroke="#ffffff" stroke-width="8" stroke-linecap="round" />
+747|        <line x1="12" y1="35" x2="38" y2="35" stroke="#ffffff" stroke-width="6" stroke-linecap="round" />
+748|        <line x1="38" y1="35" x2="57" y2="51" stroke="url(#logo-dispersion)" stroke-width="3.5" stroke-linecap="round" />
+749|        <polygon points="38,18 76,40 38,62" fill="url(#logo-prism-fill)" stroke="url(#logo-prism-stroke)" stroke-width="4.5" stroke-linejoin="round" />
+750|        <line x1="57" y1="51" x2="85" y2="79" stroke="url(#logo-output-beam)" stroke-width="7" stroke-linecap="round" />
+751|      </svg>
+752|      <span>PRISMATIC ENGINE</span>
+753|    </a>
+754|        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Open menu"><span></span><span></span><span></span></button>
+755|    <div class="nav-links" id="nav-links">
+756|      <a href="/how-it-works">How It Works</a>
+757|      <a href="/changelog">Notes</a>
+758|      <a href="/use-cases">Use Cases</a>
+759|      <a href="/compare">Compare</a>
+760|      <a href="/evidence">Evidence</a>
+761|      <a href="/autonomy-tiers">Autonomy Tiers</a>
+762|      <a href="/plugins-harnesses">Plugins &amp; Harnesses</a>
+763|      <a href="https://github.com/mbgulden/prismatic-engine" class="nav-cta">GitHub</a>
+764|    </div>
+765|  </div>
+766|</nav>
+767|<main id="main-content">
+768|<section class="page-hero">
+769|  <div class="container">
+770|    <div class="hero-label">Evidence</div>
+771|    <h1>Prismatic timeout shape rules explainer existing page</h1>
+772|    <p>Your agents say they are done. Prove it. Every claim on this site is classified below, and each class means exactly what it says. Claims were exercised first-hand against the code on December 13&ndash;14, 2026, including tamper, wrong-key, and empty-evidence negative cases. Fleet coverage rows below were measured December 14&ndash;15, 2026.</p>
+773|    <p style="margin-top:1.5rem;"><span class="market-badge" style="position:static;">LIVE</span> code exists and was executed successfully. <span class="market-badge" style="position:static;">ADVISORY</span> a real primitive exists; the surrounding system is not claimed. <span class="market-badge" style="position:static;">ROADMAP</span> documented future work; no enforcing code yet.</p>
+774|  </div>
+775|</section>
+776|<section class="scroll-reveal">
+777|  <div class="container">
+778|    <div class="section-label">Reproduce</div>
+779|    <h2 class="section-title">Reproduce it yourself</h2>
+780|
+781|<p>From a clone of the repository, with no dependencies beyond Python 3.10+:</p>
+782|<div class="code-block-container"><div class="code-block-header"><span>terminal</span></div><pre class="code-block">PYTHONPATH=src python3 -m prismatic_engine demo --out-dir /tmp/prismatic-demo
+783|PYTHONPATH=src python3 -m prismatic_engine verify /tmp/prismatic-demo/run-receipt.json \
+784|  --pubkey "$(cat /tmp/prismatic-demo/public-key.txt)"
+785|PYTHONPATH=src python3 -m prismatic_engine verify /tmp/prismatic-demo/merge-receipt.json \
+786|  --pubkey "$(cat /tmp/prismatic-demo/public-key.txt)"
+787|PYTHONPATH=src python3 -m prismatic_engine validate /tmp/prismatic-demo/signal.json
+788|PYTHONPATH=src python3 -m unittest discover -s tests -v</pre></div>
+789|<p>Then tamper with any signed field in the receipt and verify again: verification fails with exit code 1. Verifying without <code>--pubkey</code> proves internal consistency only, and the CLI says so.</p>
+790|  </div>
+791|</section>
+792|<section class="scroll-reveal">
+793|  <div class="container">
+794|    <div class="section-label">Live</div>
+795|    <h2 class="section-title">Verified working</h2>
+796|<ul class="rule-list">
+797|<li><strong>Verdicts derived from evidence, never from the claim.</strong> CLEAN / REPAIR / REJECT / ESCALATE / BLOCKED are derived from check results; the agent's claimed verdict is recorded and a mismatch is named, but it never decides the outcome.</li>
+798|<li><strong>Empty or incomplete evidence is BLOCKED, never a pass.</strong> Zero checks, a skipped required check, or advisory-only evidence all derive BLOCKED. CLEAN is the only passing verdict.</li>
+799|<li><strong>Fail-closed precedence:</strong> REJECT &gt; BLOCKED &gt; ESCALATE &gt; REPAIR &gt; CLEAN. Advisory check failures are named in the reasons and never move the verdict.</li>
+800|<li><strong>Ed25519-signed run and merge receipts</strong> over canonical JSON (sorted keys, no whitespace, UTF-8, floats rejected), verifiable offline against a public key (the operational key is not yet published; see Roadmap). Tampering with any signed field, or verifying against the wrong key, fails verification.</li>
+801|<li><strong>Receipts cannot assert a contradicted verdict.</strong> Signing and verification both re-derive the verdict from the checks embedded in the receipt; signing CLEAN over a failing check is refused at sign time. A BLOCKED run signs and verifies as BLOCKED.</li>
+802|<li><strong>Merge receipts</strong> carry repository, base/head/merge SHAs, named checks, and the derived verdict in the same signed envelope.</li>
+803|<li><strong>Attributed events.</strong> Every signal and file-access event must name its task, run, and profile; placeholder attribution (<code>unknown</code>, empty, whitespace variants) is rejected. File-access events require a stated reason and carry pre/post SHA-256 content hashes.</li>
+804|<li><strong>Bounded-foreman decision gate (December 14, 2026).</strong> A pure <code>decide()</code> function with closed-enum reasons and fail-closed behavior, covered by 16 tests including 7 adversarial cases. The shipped policy is default-off and inert: it refuses with <code>gate_disabled</code> until an owner enables it. Decisions are emitted as Ed25519-signed signals; tampering fails verification.</li>
+805|<li><strong>CLI:</strong> <code>demo</code>, <code>verify</code>, <code>validate</code>, <code>keygen-test</code> (test keys only, refuses to overwrite). Zero required dependencies: bare Python stdlib with a pure-Python Ed25519 fallback.</li>
+806|<li><strong>Repo guard</strong> fails on planted secrets, personal paths, and business leakage, and passes on a clean tree.</li>
+807|</ul>
+808|  </div>
+809|</section>
+810|<section class="scroll-reveal">
+811|  <div class="container">
+812|    <div class="section-label">Advisory</div>
+813|    <h2 class="section-title">Real primitive, system not claimed</h2>
+814|<ul class="rule-list">
+815|<li><strong>Dedupe keys</strong> are derived and stable on re-emission; there is no ingest store that collapses duplicates.</li>
+816|<li><strong>File-access reason+hash per edit: 5/8 routes wired (62.5%), measured December 14, 2026, up from 0/8.</strong> The Hermes file-tools plugin is installed on the fleet box and canary-verified (pre/post SHA-256 hashes matched); muse, cron, and standalone-script routes have callable emitters. PR #691 merged December 15, 2026; the wiring is on main, and this stays ADVISORY because callable routes are not automatic. Named gaps: shell writes, muse exec writes, and GitHub API writes are detected, not emitted.</li>
+817|<li><strong>Receipt on every fleet completion: 100% eligible, measured December 15, 2026 &mdash; 2001/2001 over 7 days and 4458/4458 over 30 days after backfill</strong> (strict coverage was 90.90% over 7 days before backfill). Fleet receipts are unsigned: a content-addressed hash plus a verdict row, not Ed25519; the signed claim above is for public-core and merge receipts. PR #692 merged December 15, 2026; this stays ADVISORY until the backstop reconciliation cron is live.</li>
+818|<li><strong>Trust ledger:</strong> a report-only metric is live on the internal dashboard (per-profile final-verdict pass rate, receipt coverage, and first-to-final verdict agreement over trailing 30 days, re-measured on page load). It gates nothing; earned-autonomy tiers remain a human decision.</li>
+819|<li><strong>Foreman adapter one</strong> reports advisory decisions from the decision gate and logs agreement per run; decisions bind nothing until an owner arms binding mode.</li>
+820|<li><strong>BLOCKED semantics</strong> are live; no provider integration exists yet to report a provider outage as BLOCKED.</li>
+821|</ul>
+822|  </div>
+823|</section>
+824|<section class="scroll-reveal">
+825|  <div class="container">
+826|    <div class="section-label">Roadmap</div>
+827|    <h2 class="section-title">Not built yet</h2>
+828|<ul class="rule-list">
+829|<li>Provider adapters (including GitHub/local-git) and harness adapters behind a JSON envelope.</li>
+830|<li>Binding mode for the foreman gate, and a Hermes plugin wrapping the gate core, both gated on owner decision and adapter evidence.</li>
+831|<li>Plugin governance enforcement and earned-autonomy tiers beyond report-only, including trust-ledger promotion.</li>
+832|<li><strong>pip install / published key / Sigstore:</strong> the publish packet is prepared (dry-run commands, placeholder public-key page, Sigstore workflow prepared but not triggered). Name and publish path approved December 15, 2026; the core repo is prepared private. Remaining owner gates before any publish: PyPI and TestPyPI accounts with trusted-publisher setup, public repo flip, operational key ceremony, placeholder page deploy, and release approval. Nothing is published yet.</li>
+833|<li>The full produce &rarr; verify &rarr; receipt &rarr; merge loop as one automated system; today the primitives above are what ship.</li>
+834|</ul>
+835|<p class="section-subtitle" style="margin-top:1.5rem;">If a claim anywhere on this site is not backed by the LIVE list above, treat it as roadmap. That distinction is the product.</p>
+836|  </div>
+837|</section>
+838|</main>
+839|<footer>
+840|  <div class="container">
+841|    <div class="footer-grid">
+842|      <div class="footer-brand">
+843|        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="24" height="24" style="display:block;opacity:0.6;" aria-hidden="true"> style="display:block;">
+844|        <defs>
+845|          <linearGradient id="logo-prism-fill" x1="38" y1="18" x2="76" y2="62" gradientUnits="userSpaceOnUse">
+846|            <stop offset="0%" stop-color="rgba(255, 255, 255, 0.12)" />
+847|            <stop offset="100%" stop-color="rgba(255, 255, 255, 0.02)" />
+848|          </linearGradient>
+849|          <linearGradient id="logo-prism-stroke" x1="38" y1="18" x2="76" y2="62" gradientUnits="userSpaceOnUse">
+850|            <stop offset="0%" stop-color="rgba(255, 255, 255, 0.6)" />
+851|            <stop offset="40%" stop-color="rgba(100, 210, 255, 0.5)" />
+852|            <stop offset="100%" stop-color="rgba(255, 55, 95, 0.4)" />
+853|          </linearGradient>
+854|          <linearGradient id="logo-dispersion" x1="38" y1="35" x2="57" y2="51" gradientUnits="userSpaceOnUse">
+855|            <stop offset="0%" stop-color="#ffffff" />
+856|            <stop offset="30%" stop-color="#ffffff" />
+857|            <stop offset="70%" stop-color="#ff3366" />
+858|            <stop offset="100%" stop-color="#ff9f0a" />
+859|          </linearGradient>
+860|          <linearGradient id="logo-output-beam" x1="57" y1="51" x2="85" y2="79" gradientUnits="userSpaceOnUse">
+861|            <stop offset="0%" stop-color="#ff9f0a" />
+862|            <stop offset="30%" stop-color="#ff3366" />
+863|            <stop offset="70%" stop-color="#64d2ff" />
+864|            <stop offset="100%" stop-color="#5e5ce6" />
+865|          </linearGradient>
+866|        </defs>
+867|        <line x1="28" y1="16" x2="28" y2="84" stroke="#ffffff" stroke-width="8" stroke-linecap="round" />
+868|        <line x1="12" y1="35" x2="38" y2="35" stroke="#ffffff" stroke-width="6" stroke-linecap="round" />
+869|        <line x1="38" y1="35" x2="57" y2="51" stroke="url(#logo-dispersion)" stroke-width="3.5" stroke-linecap="round" />
+870|        <polygon points="38,18 76,40 38,62" fill="url(#logo-prism-fill)" stroke="url(#logo-prism-stroke)" stroke-width="4.5" stroke-linejoin="round" />
+871|        <line x1="57" y1="51" x2="85" y2="79" stroke="url(#logo-output-beam)" stroke-width="7" stroke-linecap="round" />
+872|      </svg>
+873|        <span>Prismatic Engine</span>
+874|      </div>
+875|      <div class="footer-links">
+876|        <a href="/compare">Compare</a>
+877|        <a href="/use-cases">Use Cases</a>
+878|        <a href="/evidence">Evidence</a>
+879|        <a href="https://github.com/mbgulden/prismatic-engine">GitHub</a>
+880|        <a href="https://www.gnu.org/licenses/agpl-3.0.en.html">License</a>
+881|        <!--email_off--><a href="mailto:michael@prismaticengine.com">Contact</a><!--/email_off-->
+882|      </div>
+883|    </div>
+884|    <div class="footer-bottom">&copy; 2026 Prismatic Engine. Don&rsquo;t trust. Verify.</div>
+885|  </div>
+886|</footer>
+887|<script>
+888|function initCopyCommands() {
+889|  const copyButtons = document.querySelectorAll('.copy-btn');
+890|  copyButtons.forEach(btn => {
+891|    btn.addEventListener('click', () => {
+892|      const cmd = btn.getAttribute('data-cmd');
+893|      if (cmd) {
+894|        navigator.clipboard.writeText(cmd).then(() => {
+895|          const copyIcon = btn.querySelector('.copy-icon');
+896|          const checkIcon = btn.querySelector('.check-icon');
+897|          copyIcon.classList.add('hidden');
+898|          checkIcon.classList.remove('hidden');
+899|          btn.classList.add('copied');
+900|          setTimeout(() => {
