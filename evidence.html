@@ -768,7 +768,7 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
 <section class="page-hero">
   <div class="container">
     <div class="hero-label">Evidence</div>
-    <h1>Evidence</h1>
+    <h1>Prismatic evidence bundle existing page</h1>
     <p>Your agents say they are done. Prove it. Every claim on this site is classified below, and each class means exactly what it says. Claims were exercised first-hand against the code on December 13&ndash;14, 2026, including tamper, wrong-key, and empty-evidence negative cases. Fleet coverage rows below were measured December 14&ndash;15, 2026.</p>
     <p style="margin-top:1.5rem;"><span class="market-badge" style="position:static;">LIVE</span> code exists and was executed successfully. <span class="market-badge" style="position:static;">ADVISORY</span> a real primitive exists; the surrounding system is not claimed. <span class="market-badge" style="position:static;">ROADMAP</span> documented future work; no enforcing code yet.</p>
   </div>
@@ -833,6 +833,25 @@ PYTHONPATH=src python3 -m unittest discover -s tests -v</pre></div>
 <li>The full produce &rarr; verify &rarr; receipt &rarr; merge loop as one automated system; today the primitives above are what ship.</li>
 </ul>
 <p class="section-subtitle" style="margin-top:1.5rem;">If a claim anywhere on this site is not backed by the LIVE list above, treat it as roadmap. That distinction is the product.</p>
+  </div>
+</section>
+
+</section><section class="scroll-reveal">
+  <div class="container">
+    <div class="section-label">Evidence bundle</div>
+    <h2 class="section-title">Every result carries an evidence bundle: the structured record that makes &ldquo;done&rdquo; mean something verifiable, not just claimed.</h2>
+    <p class="section-subtitle">The execution evidence contract defines what an evidence bundle holds and how the done gate reads it.</p>
+    <p style="margin-top:1.5rem;"><strong>Identity:</strong> <code>task_id</code> and <code>run_id</code> &mdash; which task, which run.</p>
+    <p style="margin-top:1rem;"><strong>Verdict:</strong> <code>status</code> &mdash; one of <code>verified</code>, <code>partially_verified</code>, <code>blocked</code>, <code>failed</code>, or <code>self_reported</code>. Self-reported is never accepted as Done evidence.</p>
+    <p style="margin-top:1rem;"><strong>Scope:</strong> <code>scope</code> &mdash; <code>ad_hoc_targeted</code>, <code>canonical_full_suite</code>, <code>live_integration</code>, or <code>not_run</code>. Passing one layer does not imply another.</p>
+    <p style="margin-top:1rem;"><strong>Commands:</strong> each command with its <code>exit_code</code>, <code>scope</code>, and <code>output_excerpt</code> &mdash; what ran, what it returned.</p>
+    <p style="margin-top:1rem;"><strong>Artifacts:</strong> file paths produced by the run. <strong>Files changed:</strong> the exact paths modified.</p>
+    <p style="margin-top:1rem;"><strong>External side effects:</strong> any writes outside the worktree (API calls, deployments, messages). <strong>Cleanup status:</strong> whether cleanup ran and succeeded.</p>
+    <p style="margin-top:1rem;"><strong>Failure category:</strong> standard taxonomy &mdash; <code>timeout</code>, <code>blocked_external_api</code>, <code>blocked_missing_context</code>, <code>verification_failed</code>, <code>conflict</code>, <code>hallucinated_claim</code>, <code>tooling_error</code>, or <code>none</code>.</p>
+    <p style="margin-top:1.5rem;">The gate rule: <code>done_gate(&quot;Done&quot;, evidence)</code> returns <code>done</code> only when evidence validates and <code>status == verified</code>. It returns <code>not_done</code> for missing evidence, self-report, partial, blocked, or failed evidence. This prevents ad hoc smoke checks from being confused with canonical/full-suite green.</p>
+    <p style="margin-top:1.5rem;">Evidence must be revision-bound, value-safe, recoverable, and sufficient to replay the acceptance decision. A mutable path without a digest is not durable evidence.</p>
+    <p style="margin-top:1.5rem;">Every status report, dashboard row, or digest displays: <code>verification_status</code>, <code>verification_scope</code>, <code>failure_category</code>, <code>cleanup_status</code>, and <code>done_gate_result</code> &mdash; giving the operator the distinction between ad hoc targeted verification and canonical suite green.</p>
+    <p style="margin-top:1.5rem;"><a href="https://github.com/mbgulden/prismatic-engine/blob/main/docs/execution-evidence-contract.md" class="btn-ghost">Read the execution evidence contract</a></p>
   </div>
 </section>
 </main>
