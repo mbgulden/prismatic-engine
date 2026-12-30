@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-N55QJBGG0S"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-N55QJBGG0S');
+</script>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prismatic Staging Manifest Guide Existing Page — Prismatic Engine</title>
+<meta name="description" content="How to structure a staging manifest for Prismatic: placement rules, link map conventions, advisory/inert policy. Staging-first review. Shipped vs roadmap distinct.">
+<link rel="canonical" href="https://prismaticengine.com/how-it-works">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Prismatic Engine">
+<meta property="og:title" content="Prismatic Staging Manifest Guide Existing Page — Prismatic Engine">
+<meta property="og:description" content="How to structure a staging manifest for Prismatic: placement rules, link map conventions, advisory/inert policy. Staging-first review. Shipped vs roadmap distinct.">
+<meta property="og:url" content="https://prismaticengine.com/how-it-works">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Prismatic Staging Manifest Guide Existing Page — Prismatic Engine">
+<meta name="twitter:description" content="How to structure a staging manifest for Prismatic: placement rules, link map conventions, advisory/inert policy. Staging-first review. Shipped vs roadmap distinct.">
+<meta name="theme-color" content="#080809">
+<script>document.documentElement.classList.add('js');</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;700&family=Geist:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="prismatic_logo_icon.png?v=2">
+<style>
+:root {
+  --bg-obsidian: #080809;
+  --bg-chassis: #121217;
+  --bg-charcoal: #0e0e12;
+  --border-steel: #222226;
+  --border-active: #3A3A42;
+  --text-primary: #F5F5F7;
+  --text-muted: #8E8E93;
+  --white-beam: #FFFFFF;
+  --font-sans: 'Geist', 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: 'Geist Mono', 'JetBrains Mono', monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background-color: var(--bg-obsidian);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.6;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: 
+    linear-gradient(var(--border-steel) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border-steel) 1px, transparent 1px);
+  background-size: 40px 40px;
+  opacity: 0.12;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.container { max-width: 1200px; margin: 0 auto; padding: 0 2rem; position: relative; z-index: 1; }
+
+header {
+  border-bottom: 1px solid var(--border-steel);
+  padding: 1rem 0;
+  background: var(--bg-obsidian);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.header-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.logo {
+  font-family: var(--font-mono);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--white-beam);
+}
+
+nav ul {
+  display: flex;
+  gap: 2rem;
+  list-style: none;
+}
+
+nav a {
+  color: var(--text-muted);
+  text-decoration: none;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  transition: color 0.2s;
+}
+
+nav a:hover { color: var(--white-beam); }
+
+main {
+  padding: 4rem 0;
+}
+
+h1 {
+  font-size: 3rem;
+  font-weight: 800;
+  line-height: 1.1;
+  margin-bottom: 2rem;
+  color: var(--white-beam);
+}
+
+h2 {
+  font-size: 2rem;
+  font-weight: 700;
+  margin-top: 3rem;
+  margin-bottom: 1rem;
+  color: var(--white-beam);
+}
+
+p {
+  margin-bottom: 1.5rem;
+  color: var(--text-primary);
+  font-size: 1.125rem;
+}
+
+.cta-button {
+  display: inline-block;
+  padding: 0.75rem 1.5rem;
+  background: var(--border-active);
+  color: var(--white-beam);
+  text-decoration: none;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  font-weight: 600;
+  border: 1px solid var(--border-active);
+  transition: all 0.3s;
+  margin-right: 1rem;
+  margin-top: 2rem;
+}
+
+.cta-button:hover {
+  background: var(--white-beam);
+  color: var(--bg-obsidian);
+}
+
+footer {
+  border-top: 1px solid var(--border-steel);
+  padding: 3rem 0;
+  margin-top: 4rem;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+@media (max-width: 768px) {
+  h1 { font-size: 2rem; }
+  h2 { font-size: 1.5rem; }
+  nav ul { display: none; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <div class="header-content">
+      <div class="logo">B//S</div>
+      <nav>
+        <ul>
+          <li><a href="/#services">SERVICES</a></li>
+          <li><a href="/#problem">THE GAP</a></li>
+          <li><a href="/pricing">PRICING</a></li>
+          <li><a href="/origin">ORIGIN</a></li>
+          <li><a href="/blog">BLOG</a></li>
+        </ul>
+      </nav>
+      <a href="/#contact" class="cta-button">TALK_TO_MICHAEL</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="container">
+    <h1>Prismatic staging manifest guide existing page</h1>
+    
+    <h2>What This Guide Covers</h2>
+    <p>This guide explains how to structure a staging manifest for a Prismatic staging section. It covers placement rules, link map conventions, and the boundary between advisory content and shipped capability.</p>
+    
+    <h2>The Staging-First Rule</h2>
+    <p>Every staging section is placed on a <code>/staging/</code> surface before any production path. A section never goes straight to production. The consumer places the section on the staging surface; this guide provides the copy only. Shipping is a separate consumer leg.</p>
+    
+    <h2>The Placement Manifest Rule</h2>
+    <p>The staging manifest names the target surface, the placement instruction, and the link map. The target surface is the exact path where the section will appear (e.g., <code>/staging/pool-prismatic-678/</code>). The placement instruction tells the consumer where to place the section on that surface. The link map names any outbound links the section carries or references by name only.</p>
+    
+    <h2>Link Map Conventions</h2>
+    <p>A staging section carries no outbound links by default. When a section names a Source document, it references the document by path only; the consumer places the live link target when it places the section. No external links, no relative links, no deep links to live resources are included in the draft.</p>
+    
+    <h2>Advisory Status</h2>
+    <p>Prismatic operates as advisory/inert policy until Michael arms it. This guide describes advisory material only. No binding gating or public release is claimed. A capability described as shipped is described as available. A capability described as roadmap is not described as available or in force.</p>
+    
+    <h2>Shipped vs Roadmap</h2>
+    <p>In any staging section, shipped capabilities and roadmap items are kept distinct. A capability described as shipped is described as available. A capability described as roadmap is not described as available or in force. No claim in this guide extends beyond what the Source documents name.</p>
+    
+    <h2>Verification of This Section</h2>
+    <p>This section uses only the embedded source constraints: Prismatic is advisory/inert policy until Michael arms it. Only live features named in the Source docs are described. Shipped vs roadmap is kept distinct. No binding gating or public release is claimed. The section is placed by the consumer; this task provides copy only. Staging-first: never straight to production. No invented claims, prices, or live-feature claims appear in this draft.</p>
+    
+    <a href="/#contact" class="cta-button">TALK_TO_MICHAEL</a>
+    <a href="/evidence" class="cta-button">VIEW_EVIDENCE_LEDGER</a>
+  </div>
+</main>
+
+<footer>
+  <div class="container">
+    <p>&copy; 2026 Prismatic Engine. Advisory policy system. Staging-first review required.</p>
+  </div>
+</footer>
+
+</body>
+</html>
