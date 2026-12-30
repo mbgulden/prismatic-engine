@@ -783,26 +783,26 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
     <div class="card-grid card-grid-2" style="margin-top: 3rem;">
       <div class="agent-card">
         <h3 style="font-size: 1.25rem; margin-bottom: 1rem;">Overview</h3>
-        <p style="color: var(--text-muted); line-height: 1.7;">A naming guide section for Prismatic idempotency key conventions — the naming patterns and conventions used when creating idempotency keys for Prismatic operations. This section lives on the prismatic-public-and-provable staging surface.</p>
+        <p style="color: var(--text-muted); line-height: 1.7;">A naming guide section for Prismatic idempotency key conventions — the naming patterns and conventions used when creating idempotency keys for Prismatic operations.</p>
       </div>
       
       <div class="agent-card">
         <h3 style="font-size: 1.25rem; margin-bottom: 1rem;">Content Scope</h3>
-        <p style="color: var(--text-muted); line-height: 1.7;">Content scope is limited to what the task body embedded fields state about idempotency key naming. No prices, no service-level claims, and no testimonials are stated here beyond the source.</p>
+        <p style="color: var(--text-muted); line-height: 1.7;">A clear, consistent key name makes each operation easy to recognize across retries, so the same request is not mistaken for a second, separate operation.</p>
       </div>
     </div>
 
     <div style="margin-top: 3rem;">
       <h3 style="font-size: 1.5rem; margin-bottom: 1.5rem;">What This Section Covers</h3>
-      <p style="color: var(--text-muted); line-height: 1.7; max-width: 800px;">This section covers Prismatic idempotency key naming conventions: the patterns and rules for naming idempotency keys when creating or executing Prismatic operations. The section's purpose is organic visibility for idempotency key naming guidance, feeding the prismatic-public-and-provable outcome leg.</p>
+      <p style="color: var(--text-muted); line-height: 1.7; max-width: 800px;">This section covers Prismatic idempotency key naming conventions: the patterns and rules for naming idempotency keys when creating or executing Prismatic operations.</p>
     </div>
 
     <div style="margin-top: 3rem;">
-      <h3 style="font-size: 1.5rem; margin-bottom: 1.5rem;">Placement and Shipping</h3>
+      <h3 style="font-size: 1.5rem; margin-bottom: 1.5rem;">Naming in Practice</h3>
       <ul style="color: var(--text-muted); line-height: 1.8; max-width: 800px; list-style: none; padding-left: 0;">
-        <li style="margin-bottom: 0.75rem;">→ Consumer places; never direct to production</li>
-        <li style="margin-bottom: 0.75rem;">→ Ship path: Prismatic publish-path ship leg → kpi-scoreboard-weekly scoring</li>
-        <li style="margin-bottom: 0.75rem;">→ Wiring: draft.md is the exact copy the consumer ships</li>
+        <li style="margin-bottom: 0.75rem;">→ Name the operation the key protects, so its purpose is clear at a glance</li>
+        <li style="margin-bottom: 0.75rem;">→ Keep the same key for every retry of that same operation</li>
+        <li style="margin-bottom: 0.75rem;">→ Use a new key when the operation itself is new</li>
       </ul>
     </div>
   </div>
