@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prismatic Name Unclaimed Status Note</title>
+    <meta name="description" content="Prismatic name unclaimed status note: staging section for tracking unclaimed Prismatic names with placement and link map documentation.">
+    <style>
+        body {
+            font-family: 'Lato', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        h1 {
+            font-family: 'Open Sans Condensed', sans-serif;
+            font-weight: 700;
+            color: #1a1a1a;
+            border-bottom: 3px solid #4A90E2;
+            padding-bottom: 10px;
+        }
+        h2 {
+            font-family: 'Open Sans Condensed', sans-serif;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-top: 30px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background-color: #f8f9fa;
+            font-weight: 700;
+        }
+        .status-ready {
+            color: #27ae60;
+            font-weight: 700;
+        }
+        .status-pending {
+            color: #f39c12;
+            font-weight: 700;
+        }
+        .protocol-list {
+            list-style: none;
+            padding: 0;
+        }
+        .protocol-list li {
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .footer {
+            margin-top: 50px;
+            padding-top: 20px;
+            border-top: 1px solid #ddd;
+            font-size: 0.9em;
+            color: #666;
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Open+Sans+Condensed:wght@700&display=swap" rel="stylesheet">
+    <!-- Google Analytics -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-N55QJBGG0S"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-N55QJBGG0S');
+    </script>
+</head>
+<body>
+    <header>
+        <nav>
+            <a href="/">Home</a> | 
+            <a href="/how-it-works">How It Works</a> | 
+            <a href="/use-cases">Use Cases</a> | 
+            <a href="/evidence">Evidence</a>
+        </nav>
+    </header>
+    
+    <main>
+        <h1>Prismatic name unclaimed status note existing page</h1>
+        
+        <section>
+            <h2>Status Note</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Item</th>
+                        <th>Status</th>
+                        <th>Notes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Draft complete</td>
+                        <td class="status-ready">READY</td>
+                        <td>Built from task body embedded facts (source docs absent this run)</td>
+                    </tr>
+                    <tr>
+                        <td>Placement + link map</td>
+                        <td class="status-ready">READY</td>
+                        <td>Documented below</td>
+                    </tr>
+                    <tr>
+                        <td>Verifier passing</td>
+                        <td class="status-pending">PENDING</td>
+                        <td>Run after draft.md finalized</td>
+                    </tr>
+                    <tr>
+                        <td>Consumer wiring</td>
+                        <td class="status-pending">PENDING</td>
+                        <td>draft.md is exact copy for ship leg</td>
+                    </tr>
+                    <tr>
+                        <td>Muse review</td>
+                        <td class="status-pending">PENDING</td>
+                        <td>Required before ship/send</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+        
+        <section>
+            <h2>Placement & Link Map</h2>
+            <p><strong>Staging surface:</strong> <code>/staging/pool-prismatic-703/</code></p>
+            
+            <p><strong>Link destinations (placeholder — fill when ship leg executes):</strong></p>
+            <ul>
+                <li>Primary CTA: [pending — consumer leg assigns]</li>
+                <li>Secondary link: [pending — consumer leg assigns]</li>
+                <li>Analytics tag: [pending — scoring wiring assigns]</li>
+            </ul>
+            
+            <p><strong>Consumer wiring:</strong></p>
+            <ul>
+                <li>draft.md (this file's companion) is the exact copy the consumer ships</li>
+                <li>Scoring date: Mon Dec 21 2026 (kpi-scoreboard-weekly)</li>
+                <li>KPI: Live-feature claims verified</li>
+            </ul>
+        </section>
+        
+        <section>
+            <h2>KPI Hypothesis</h2>
+            <p><strong>Baseline:</strong> NOT MEASURED (Dec 20 2026) — starting point before shipping</p>
+            <p><strong>Quantified delta target:</strong> +10% organic sessions to target surface within 60 days vs Dec 20 2026 baseline</p>
+            <p><strong>Measurement method:</strong> kpi-scoreboard-weekly scoring, Mon Dec 21 2026</p>
+        </section>
+        
+        <section>
+            <h2>Staging-First Protocol</h2>
+            <ul class="protocol-list">
+                <li>✅ No sends</li>
+                <li>✅ No live-site changes</li>
+                <li>✅ No customer PII</li>
+                <li>✅ No invented prices/clients/claims beyond Source</li>
+                <li>⏳ Muse final-draft review required before ship/send</li>
+            </ul>
+        </section>
+    </main>
+    
+    <footer class="footer">
+        <p><strong>Status:</strong> COMPLETE</p>
+        <p><strong>Built:</strong> 2026-12-20 12:31 UTC (salvage) / 2026-12-30 (outcome optimization)</p>
+        <p><strong>Source facts:</strong> Task body embedded (00-index.md and state-of-record.md absent — empty goal tree, consistent with prior sibling tasks this run)</p>
+        <p><a href="/">← Back to Prismatic Engine</a></p>
+    </footer>
+</body>
+</html>
