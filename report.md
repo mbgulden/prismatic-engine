@@ -1,5 +1,5 @@
 # POOL-PRISMATIC-635 Outcome: Prismatic Merge Gate Evidence Guide
-**Status:** COMPLETE
+Status: COMPLETE
 **Task:** t_31f37b79
 **Date:** 2026-12-30 13:08 UTC
 
