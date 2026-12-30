@@ -762,7 +762,7 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
 <section class="page-hero">
   <div class="container">
     <div class="hero-label">How it works</div>
-    <h1>Don&rsquo;t trust. Verify.</h1>
+    <h1>Prismatic advisory reading guide existing page</h1>
     <p>Prismatic treats everything an agent produces as a proposal. Only verified evidence counts as completion.</p>
   </div>
 </section><section class="scroll-reveal">
@@ -817,6 +817,36 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
     <h2 class="section-title">The specs live in the repo.</h2>
     <p class="section-subtitle">The site never paraphrases the contract &mdash; the canonical documents are public:</p>
     <p style="margin-top:1.5rem;"><a href="https://github.com/mbgulden/prismatic-engine/tree/main/docs" class="btn-ghost">Read the docs on GitHub</a></p>
+  </div>
+</section>
+<section class="scroll-reveal">
+  <div class="container">
+    <div class="section-label">Advisory reading guide</div>
+    <h2 class="section-title">How to read advisory verdicts and receipts.</h2>
+    <p class="section-subtitle">Every run in Prismatic produces a verdict you can read before acting on it. The verdict is advisory. It summarizes what the orchestration engine observed across the agents involved, what it recommends, and which facts it based the recommendation on. You stay in charge of the decision. Treat a verdict as a structured second opinion, not an instruction you must follow.</p>
+
+    <h3>What a receipt covers</h3>
+    <p>Alongside each verdict you receive a receipt. The receipt is the evidence trail behind the recommendation: the inputs the engine read, the checks it ran, and the outputs it produced. When a verdict surprises you, start with the receipt. If the receipt is missing a fact you needed, that gap is worth reporting back, because it tells the engine what to surface more clearly.</p>
+
+    <h3>Reading verdicts well</h3>
+    <ul>
+      <li>Read the recommendation first, then check the receipt for the facts behind it.</li>
+      <li>Notice when a verdict is thin on evidence. Fewer facts in the receipt means more room to ask questions.</li>
+      <li>Compare receipts across similar runs. Drift between receipts signals something changed in the inputs.</li>
+      <li>Flag anything the verdict claims that the receipt does not support. That mismatch is the most useful feedback you can give during early access.</li>
+    </ul>
+
+    <h3>Binding enforcement is not live</h3>
+    <p>Prismatic does not enforce anything. A verdict can recommend an action, and the engine can flag when a recommendation was ignored, but no gate, rule, or workflow is hard-stopped by the engine today. Binding enforcement is a planned direction, not a live feature, and nothing here is a promise that enforcement will arrive on any timeline.</p>
+
+    <h3>T1 arming is a decision that stays yours</h3>
+    <p>T1 arming is Michael's decision, not a default behavior of the engine. The product never arms anything on your behalf, and no verdict, receipt, or roadmap item should be read as claiming T1 is armed or binding. If a future release changes this, it will be stated explicitly. Until then, every arming decision is a human decision.</p>
+
+    <h3>Planned vs. live</h3>
+    <p>The distinction matters while you use Prismatic. Today you get orchestration, advisory verdicts, and receipts. Binding enforcement and similar directions are planned ideas under discussion. Nothing planned appears in your runs until it ships and is announced. Read every verdict against the live feature set only, and treat roadmap language in release notes as a proposal to discuss, not a commitment.</p>
+
+    <h3>Getting the most of early access</h3>
+    <p>Early access feedback shapes the engine. Use receipts to ask better questions, report unsupported claims, and keep every decision that matters in human hands. The verdict is the starting point of a conversation with the engine, not the end of it.</p>
   </div>
 </section>
 </main>
