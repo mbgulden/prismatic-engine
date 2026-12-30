@@ -2,7 +2,7 @@
 Status: COMPLETE
 task_id: t_fd49b611
 branch: ned/pool-prismatic-635-outcome
-commit_sha: 3715b029ecb944e15eb00bd082ef4a3db6715511
+commit_sha: 2d57fb0ee09491ae8be632cb578b7aedbe232347
 manifest_id: mf-085fa2404b62da63
 preview_url: https://6cfb253f.prismatic-engine.pages.dev
 **Predecessor:** t_31f37b79 run29656 strike1 (VERDICT FAIL — adapter CLEAN c106616 vs semantic FAIL)
@@ -50,9 +50,9 @@ Your agents say they are done. Prove it. Every claim on this site is classified 
 ### AC3: Gate/generate rc0, queue identity, funnel completed
 - **exactcopy-gate.py --task-dir . --json:** PASS rc=0 ("exact-copy section equals comment verbatim (+short trailer)")
 - **exactcopy-generate.py --task-dir . --check --json:** PASS rc=0 ("checked byte-identical comment+queue; gate pass"), sha256 f2a5952b93db6a0ee1c00446747a137a0050655169166d539fba69524c3700ea
-- **Queue identity (exact-copy-approval-queue.json):** task_id t_fd49b611 + branch ned/pool-prismatic-635-outcome + commit_sha 3715b029ecb944e15eb00bd082ef4a3db6715511 + preview_url https://6cfb253f.prismatic-engine.pages.dev + manifest_id mf-085fa2404b62da63, status pending-michael-approval
-- **Branch+SHA ls-remote:** `git ls-remote origin ned/pool-prismatic-635-outcome` = 3715b029ecb944e15eb00bd082ef4a3db6715511 — matches local HEAD and queue commit_sha
-- **Funnel completed line:** funnel completed for task_id t_fd49b611, manifest_id gate-pool-prismatic-635, branch ned/pool-prismatic-635-outcome at commit 3715b029ecb944e15eb00bd082ef4a3db6715511, preview https://6cfb253f.prismatic-engine.pages.dev HTTP 200 sole exact H1, exact copy queued pending-michael-approval.
+- **Queue identity (exact-copy-approval-queue.json):** task_id t_fd49b611 + branch ned/pool-prismatic-635-outcome + commit_sha 2d57fb0ee09491ae8be632cb578b7aedbe232347 + preview_url https://6cfb253f.prismatic-engine.pages.dev + manifest_id mf-085fa2404b62da63, status pending-michael-approval
+- **Branch+SHA ls-remote:** `git ls-remote origin ned/pool-prismatic-635-outcome` = 2d57fb0ee09491ae8be632cb578b7aedbe232347 — matches local HEAD and queue commit_sha
+- **Funnel completed line:** funnel completed for task_id t_fd49b611, manifest_id gate-pool-prismatic-635, branch ned/pool-prismatic-635-outcome at commit 2d57fb0ee09491ae8be632cb578b7aedbe232347, preview https://6cfb253f.prismatic-engine.pages.dev HTTP 200 sole exact H1, exact copy queued pending-michael-approval.
 
 ## Claim Ledger
 
@@ -65,7 +65,7 @@ Your agents say they are done. Prove it. Every claim on this site is classified 
 | Screenshots 1280x800 + 390x844 true dims, distinct md5 | PIL + md5sum, this run | Verified |
 | Gate rc0, generate --check rc0 | bridge-checkers output, this run | Verified |
 | Queue identity task_id/branch/commit_sha/preview_url pending-michael-approval | exact-copy-approval-queue.json | Verified |
-| Branch+SHA ls-remote = 3715b029ecb944e15eb00bd082ef4a3db6715511 | git ls-remote origin | Verified |
+| Branch+SHA ls-remote = 2d57fb0ee09491ae8be632cb578b7aedbe232347 | git ls-remote origin | Verified |
 | KPI: Live-feature claims verified | task record | Verified |
 | Baseline: NOT MEASURED, measurement leg Jan 4, 2027 preview read, Jan 25, 2027 delta | task record | NOT MEASURED |
 | Consumer: Prismatic staging/batch/scoreboard Jan4 | task record | Named |
