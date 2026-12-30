@@ -771,7 +771,20 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
 <p>Short answer: most tools on this page are complements, not competitors. They answer what the agent did, how good it was, what it cost, whether the output was safe, or whether the workflow survived a crash. Prismatic Engine answers a narrower question: is there enough check evidence to accept this run or merge, and can anyone verify that verdict later without trusting the agent or the platform?</p>
 <p style="margin-top:1.5rem;">The verdict is derived from checks, never from the agent's claim. Empty evidence is <strong>BLOCKED</strong>, never a pass. Run and merge receipts are Ed25519-signed and verifiable offline; tampering fails. Those claims are <span class="market-badge" style="position:static;">LIVE</span>. The bounded-foreman gate is <span class="market-badge" style="position:static;">ADVISORY</span>. Provider adapters and Sigstore or public-key publishing are <span class="market-badge" style="position:static;">ROADMAP</span>. Full classification on the <a style="color:var(--text-primary);text-decoration:underline;" href="/evidence">Evidence</a> page.</p>
 <p style="margin-top:1rem;">Competitor descriptions below come from official documentation and pricing pages reviewed Dec 14, 2026. "Not stated" means the official pages reviewed do not describe that capability. It is a scope statement, not a claim about unreviewed enterprise features.</p>
+</div><section class="scroll-reveal"><div class="container">
+<div class="section-label">Advisory Reporting</div>
+<h2 class="section-title">How goal depth reporting works</h2>
+<p class="section-subtitle">Prismatic Engine tracks how deeply a goal is being worked through check evidence and receipt history. This reporting is advisory only—no binding enforcement, no T1 classification, no public flips.</p>
+<ul class="rule-list">
+<li><strong>Goal depth signals.</strong> Each goal accumulates check evidence: tests passed, validation gates cleared, security scans completed. The depth metric reflects how many independent checks have contributed evidence toward accepting the run.</li>
+<li><strong>Receipt history.</strong> Ed25519-signed run and merge receipts record the state of goal depth at acceptance time. Receipts are verifiable offline; tampering fails signature validation.</li>
+<li><strong>Advisory gates.</strong> The bounded-foreman gate and other advisory checks surface depth metrics without blocking execution. Blocking mode is ROADMAP and requires Michael's explicit approval to enable.</li>
+<li><strong>Live claims only.</strong> This reporting shows what has shipped: LIVE claims are deployed and verified, ADVISORY claims are wired but non-binding, ROADMAP claims are documented but not yet implemented.</li>
+<li><strong>No invented metrics.</strong> Depth reporting derives from caller-supplied check evidence and signed receipts. No synthetic scores, no estimated completion percentages, no fabricated customer results.</li>
+</ul>
+<p style="margin-top:1.5rem;">Goal depth reporting helps teams understand how thoroughly a goal has been validated before acceptance. It answers "how much independent evidence supports this verdict?" not "how close is this to done?" Full classification on the <a style="color:var(--text-primary);text-decoration:underline;" href="/evidence">Evidence</a> page.</p>
 </div></section>
+</section>
 <section class="scroll-reveal"><div class="container">
 <div class="section-label">Capability matrix</div><h2 class="section-title">Different layers, one gap</h2>
 <p class="section-subtitle">Read across: each category is strong somewhere Prismatic does not compete. The last four rows are the gap Prismatic exists to fill.</p>
