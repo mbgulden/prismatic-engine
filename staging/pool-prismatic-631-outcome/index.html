@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-N55QJBGG0S"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-N55QJBGG0S');
+</script>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prismatic task sizing decision guide existing page &mdash; Prismatic Engine</title>
+<meta name="description" content="How a Prismatic work item is sized before it is built: runtime cap, row budget, and deliverable path bounded by a testable hypothesis.">
+<link rel="canonical" href="https://prismaticengine.com/use-cases">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Prismatic Engine">
+<meta property="og:title" content="Prismatic task sizing decision guide existing page — Prismatic Engine">
+<meta property="og:description" content="How a Prismatic work item is sized before it is built: runtime cap, row budget, and deliverable path bounded by a testable hypothesis.">
+<meta property="og:url" content="https://prismaticengine.com/use-cases">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Prismatic task sizing decision guide existing page — Prismatic Engine">
+<meta name="twitter:description" content="How a Prismatic work item is sized before it is built: runtime cap, row budget, and deliverable path bounded by a testable hypothesis.">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"Organization","name":"Prismatic Engine","url":"https://prismaticengine.com/","logo":"https://prismaticengine.com/prismatic_logo.svg"},
+{"@type":"SoftwareApplication","name":"Prismatic Engine","url":"https://prismaticengine.com/use-cases","applicationCategory":"DeveloperApplication","operatingSystem":"Python 3.10+","description":"Auditable control plane for AI agents: verdicts derived from check evidence, Ed25519-signed run and merge receipts verifiable offline.","license":"https://www.gnu.org/licenses/agpl-3.0.html","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}
+</script>
+<meta name="theme-color" content="#080809">
+<script>document.documentElement.classList.add('js');</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;700&family=Geist:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="prismatic_logo_icon.png?v=2">
+<style>
+:root {
+  --bg-obsidian: #080809;
+  --bg-chassis: #121217;
+  --bg-charcoal: #0e0e12;
+  --border-steel: #222226;
+  --border-active: #3A3A42;
+  --text-primary: #F5F5F7;
+  --text-muted: #8E8E93;
+  --white-beam: #FFFFFF;
+  --color-agy: #ff4545;
+  --color-jules: #ff9f1c;
+  --color-bolt: #ffcc00;
+  --color-hermes: #00e676;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: 'Geist', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--bg-obsidian);
+  color: var(--text-primary);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+.container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+header {
+  background: var(--bg-chassis);
+  border-bottom: 1px solid var(--border-steel);
+  padding: 16px 0;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+nav { display: flex; justify-content: space-between; align-items: center; }
+.nav-brand { font-weight: 800; font-size: 20px; color: var(--text-primary); text-decoration: none; }
+.nav-links { display: flex; gap: 24px; }
+.nav-links a { color: var(--text-muted); text-decoration: none; font-size: 14px; transition: color 0.2s; }
+.nav-links a:hover { color: var(--text-primary); }
+.hero {
+  padding: 80px 0 60px;
+  text-align: center;
+  border-bottom: 1px solid var(--border-steel);
+}
+h1 {
+  font-size: 48px;
+  font-weight: 800;
+  margin-bottom: 16px;
+  background: linear-gradient(135deg, var(--text-primary), var(--text-muted));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.hero-subtitle {
+  font-size: 20px;
+  color: var(--text-muted);
+  max-width: 800px;
+  margin: 0 auto;
+}
+.content-section {
+  padding: 60px 0;
+  border-bottom: 1px solid var(--border-steel);
+}
+.section-title {
+  font-size: 32px;
+  font-weight: 700;
+  margin-bottom: 24px;
+  color: var(--text-primary);
+}
+.section-body {
+  font-size: 16px;
+  line-height: 1.8;
+  color: var(--text-muted);
+}
+.section-body strong { color: var(--text-primary); }
+.failure-class {
+  background: var(--bg-charcoal);
+  border: 1px solid var(--border-steel);
+  border-radius: 8px;
+  padding: 20px;
+  margin: 16px 0;
+}
+.failure-class h3 {
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 8px;
+  color: var(--color-jules);
+}
+.correction-list {
+  list-style: none;
+  margin: 16px 0;
+}
+.correction-list li {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border-steel);
+}
+.correction-list li:last-child { border-bottom: none; }
+.cta-section {
+  padding: 80px 0;
+  text-align: center;
+  background: var(--bg-chassis);
+}
+.cta-button {
+  display: inline-block;
+  padding: 16px 32px;
+  background: var(--color-hermes);
+  color: var(--bg-obsidian);
+  text-decoration: none;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 16px;
+  transition: transform 0.2s;
+}
+.cta-button:hover { transform: translateY(-2px); }
+footer {
+  padding: 40px 0;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 14px;
+  border-top: 1px solid var(--border-steel);
+}
+@media (max-width: 768px) {
+  h1 { font-size: 32px; }
+  .nav-links { display: none; }
+  .hero { padding: 60px 0 40px; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="container">
+    <nav>
+      <a href="/" class="nav-brand">🐴 Prismatic Engine</a>
+      <div class="nav-links">
+        <a href="/how-it-works">How it works</a>
+        <a href="/evidence">Evidence</a>
+        <a href="/use-cases">Use cases</a>
+        <a href="/changelog">Changelog</a>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="container">
+    <h1>Prismatic task sizing decision guide existing page</h1>
+    <p class="hero-subtitle">How a Prismatic work item is sized before it is built: runtime cap, row budget, and deliverable path bounded by a testable hypothesis.</p>
+  </div>
+</section>
+
+<section class="content-section">
+  <div class="container">
+    <h2 class="section-title">What this section covers</h2>
+    <div class="section-body">
+      <p>This section explains how a Prismatic work item is sized before it is built: the task-sizing decision guide turns a broad goal into a single, testable piece of work bounded by a runtime cap, a row budget, and a deliverable path — and refuses to build anything that cannot be verified within those bounds.</p>
+    </div>
+  </div>
+</section>
+
+<section class="content-section">
+  <div class="container">
+    <h2 class="section-title">The task-sizing decision, step by step</h2>
+    
+    <div class="failure-class">
+      <h3>1. Name the outcome leg</h3>
+      <p>Every item states which goal it feeds (here: the prismatic-public-and-provable outcome leg, forefront goal, lane Prismatic) and which KPI it moves (here: live-feature claims verified).</p>
+    </div>
+    
+    <div class="failure-class">
+      <h3>2. State a quantified hypothesis with a scoring date</h3>
+      <p>The item carries a measured claim, not a hope: "Section shipped within 7 days of Dec 20 2026, scored Mon Dec 21 2026; +10% organic sessions to target surface within 60 days vs Dec 20 2026 starting point in report.md." If the hypothesis cannot be scored against a named baseline and date, the item is not sized yet.</p>
+    </div>
+    
+    <div class="failure-class">
+      <h3>3. Name the consumer and the wiring</h3>
+      <p>The item says who ships or schedules it and exactly what artifact they consume. Here: the Prismatic publish-path ship leg plus kpi-scoreboard-weekly scoring on Mon Dec 21 2026; wiring in this item: draft.md is the exact copy the consumer ships.</p>
+    </div>
+    
+    <div class="failure-class">
+      <h3>4. Set the target surface and placement</h3>
+      <p>The surface is named down to the section level (/staging/pool-prismatic-631/) and the placement rule is explicit: placed by the consumer, staging-first, never straight to production.</p>
+    </div>
+    
+    <div class="failure-class">
+      <h3>5. Fix the baseline honestly</h3>
+      <p>Baseline is NOT MEASURED for this surface (source: kpi-dashboard-data.json, Dec 20 2026). The record says what it does not know instead of writing zero; report.md must record the measured starting point before shipping.</p>
+    </div>
+    
+    <div class="failure-class">
+      <h3>6. Bound the work with a shrink rule</h3>
+      <p>Scope is shrunk to fit the cap: whole section → piece A only, cap 7200s → 3600s, Rows 9+ → 4. Shipping is a separate consumer leg, not the build task. One item, one job.</p>
+    </div>
+    
+    <div class="failure-class">
+      <h3>7. Carry the verifier with the item</h3>
+      <p>The deliverable is a file path plus a mechanical check. Here: report.md and draft.md under /home/ubuntu/work/stocking-0112-1220/pool-prismatic-631/, with a verifier that checks both files exist and report.md carries a Status: COMPLETE line.</p>
+    </div>
+    
+    <div class="failure-class">
+      <h3>8. Declare the work type</h3>
+      <p>This item is a build (piece A only, one section); shipping is a separate consumer leg, not this task. The series is "organic visibility content Dec 20 2026 stocking pool-generation."</p>
+    </div>
+  </div>
+</section>
+
+<section class="cta-section">
+  <div class="container">
+    <h2 class="section-title">See the evidence</h2>
+    <p class="section-body" style="margin-bottom: 32px;">Every public claim, classified LIVE, ADVISORY, or ROADMAP, with reproduction commands.</p>
+    <a href="/evidence" class="cta-button" onclick="gtag('event', 'click', {'event_category': 'engagement', 'event_label': 'view_evidence'});">View Evidence</a>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <p>&copy; 2026 Prismatic Engine. Auditable control plane for AI agents.</p>
+  </div>
+</footer>
+
+</body>
+</html>
