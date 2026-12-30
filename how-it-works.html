@@ -12,8 +12,8 @@
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>How It Works &mdash; Prismatic Engine</title>
-<meta name="description" content="How Prismatic Engine verifies agent work: the Guide-Produce-Verify-Solve loop, the verification contract, and signed run and merge receipts for advisory review cadence planning.">
+<title>Prismatic Handoff Planning — Prismatic Engine</title>
+<meta name="description" content="Prismatic handoff planning: coordinate agent transitions, plan advisory verdict checkpoints, and review receipts before work moves forward. Multi-agent orchestration with signed evidence.">
 <link rel="canonical" href="https://prismaticengine.com/how-it-works">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Prismatic Engine">
@@ -762,7 +762,7 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
 <section class="page-hero">
   <div class="container">
     <div class="hero-label">How it works</div>
-    <h1>Prismatic advisory review cadence planning existing page</h1>
+    <h1>Prismatic handoff planning existing page</h1>
     <p>Prismatic treats everything an agent produces as a proposal. Only verified evidence counts as completion.</p>
   </div>
 </section><section class="scroll-reveal">
@@ -820,6 +820,15 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
     <p style="margin-top:1.5rem;"><a href="https://github.com/mbgulden/prismatic-engine/tree/main/prismatic/review_factory" class="btn-ghost">See the review factory package</a></p>
   </div>
 </section>
+  </div>
+</section><section class="scroll-reveal">
+  <div class="container">
+    <div class="section-label">Handoff planning</div>
+    <h2 class="section-title">Planning agent transitions.</h2>
+    <p class="section-subtitle">Advisory verdicts help you plan when work should move from one agent to the next. Handoffs are not automatic — you decide when the evidence is ready for the next stage.</p>
+    <p style="margin-top:1.5rem;">Run receipts show what the producing agent did. Merge receipts show what cleared review. You use both to plan the handoff: does the work need more verification, or can it move forward? The receipts are evidence, not instructions.</p>
+    <p style="margin-top:1.5rem;">Handoff checkpoints are advisory. You review the evidence bundle, read the verdicts, and decide whether to advance, revise, or stop. The engine does not push work forward on its own.</p>
+    <p style="margin-top:1.5rem;"><a href="https://github.com/mbgulden/prismatic-engine/tree/main/prismatic/review_factory" class="btn-ghost">See the review factory package</a></p>
   </div>
 </section><section class="scroll-reveal">
   <div class="container">
@@ -922,4 +931,4 @@ document.addEventListener('DOMContentLoaded', () => {
 (function(){var t=document.querySelector('.nav-toggle'),l=document.getElementById('nav-links');if(!t||!l)return;function set(o){l.classList.toggle('open',o);t.setAttribute('aria-expanded',o?'true':'false');t.setAttribute('aria-label',o?'Close menu':'Open menu');}t.addEventListener('click',function(){set(!l.classList.contains('open'));});l.addEventListener('click',function(e){if(e.target.closest('a'))set(false);});document.addEventListener('keydown',function(e){if(e.key==='Escape'&&l.classList.contains('open')){set(false);t.focus();}});document.addEventListener('click',function(e){if(l.classList.contains('open')&&!e.target.closest('nav'))set(false);});})();
 </script>
 </body>
-</html>
+</html><!-- Deployment trigger for POOL-PRISMATIC-530 outcome -->
