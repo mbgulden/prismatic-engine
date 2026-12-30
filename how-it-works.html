@@ -12,17 +12,17 @@
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>How It Works &mdash; Prismatic Engine</title>
-<meta name="description" content="How Prismatic Engine verifies agent work: the Guide-Produce-Verify-Solve loop, the verification contract, and signed run and merge receipts.">
+<title>Prismatic early access questions &mdash; Prismatic Engine</title>
+<meta name="description" content="Prismatic early access questions: what advisory verdicts, receipts, the merge gate, and T1 mean in early access, and what to expect as the product matures.">
 <link rel="canonical" href="https://prismaticengine.com/how-it-works">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Prismatic Engine">
-<meta property="og:title" content="How It Works — Prismatic Engine">
-<meta property="og:description" content="How Prismatic Engine verifies agent work: the Guide-Produce-Verify-Solve loop, the verification contract, and signed run and merge receipts.">
+<meta property="og:title" content="Prismatic early access questions — Prismatic Engine">
+<meta property="og:description" content="Prismatic early access questions: what advisory verdicts, receipts, the merge gate, and T1 mean in early access, and what to expect as the product matures.">
 <meta property="og:url" content="https://prismaticengine.com/how-it-works">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="How It Works — Prismatic Engine">
-<meta name="twitter:description" content="How Prismatic Engine verifies agent work: the Guide-Produce-Verify-Solve loop, the verification contract, and signed run and merge receipts.">
+<meta name="twitter:title" content="Prismatic early access questions — Prismatic Engine">
+<meta name="twitter:description" content="Prismatic early access questions: what advisory verdicts, receipts, the merge gate, and T1 mean in early access, and what to expect as the product matures.">
 <meta name="theme-color" content="#080809">
 <script>document.documentElement.classList.add('js');</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -762,9 +762,21 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
 <section class="page-hero">
   <div class="container">
     <div class="hero-label">How it works</div>
-    <h1>Prismatic advisory handoff staging existing page</h1>
+    <h1>Prismatic early access questions existing page</h1>
     <p>Prismatic treats everything an agent produces as a proposal. Only verified evidence counts as completion.</p>
-    <p>This page explains how Prismatic Engine verifies agent work through a structured verification loop. The advisory handoff staging context clarifies that this is a staging environment for testing advisory workflows before production deployment.</p>
+      </div>
+</section><section class="scroll-reveal">
+  <div class="container">
+    <div class="section-label">Early access</div>
+    <h2 class="section-title">Questions about early access.</h2>
+    <p class="section-subtitle">Prismatic is a multi-agent orchestration engine currently in early access. This guide explains what the platform does today and what you can expect as it develops.</p>
+    <p style="margin-top:1.5rem;"><strong>What does early access mean?</strong> Early access means the product is still maturing. Prismatic is a multi-agent orchestration engine currently in early access. It provides advisory verdicts and receipts to help you understand agent work. Binding enforcement and T1 arming are not live today.</p>
+    <p style="margin-top:1.5rem;"><strong>How do advisory verdicts differ from binding verdicts?</strong> An advisory verdict provides a recommendation based on your input. It does not block, close, merge, revert, or retry anything. A binding verdict would enforce a decision automatically. Binding enforcement is not live today.</p>
+    <p style="margin-top:1.5rem;"><strong>What is a receipt?</strong> A receipt is a signed record of what happened during a run. Run receipts record whether checks passed &mdash; DONE or NOT DONE &mdash; derived from the done gate, never from the agent&rsquo;s word. Merge receipts record what merged and under which tier. Both kinds are verifiable with a public key.</p>
+    <p style="margin-top:1.5rem;"><strong>Why does the merge gate need three parts?</strong> A merge is authorized only when the verdict is PASS, the CI pipeline is green, and a reviewer with the right authority signs off. No single signal is enough &mdash; all three are required.</p>
+    <p style="margin-top:1.5rem;"><strong>What is T1?</strong> T1 is the autonomous execution tier. It is inert until you explicitly arm it. Until then, every merge requires human approval.</p>
+    <p style="margin-top:1.5rem;"><strong>Can I use Prismatic in production today?</strong> Prismatic is available for early access. It is a local-first, open source engine under AGPL-3.0. The advisory handoff workflow is designed for operators who want to verify agent work before trusting it in production.</p>
+    <p style="margin-top:1.5rem;"><a href="/evidence" class="btn-ghost" data-cta="early-access-questions" onclick="gtag('event', 'cta_click', {'event_category': 'engagement', 'event_label': 'early_access_questions'});">See how a receipt is verified</a></p>
   </div>
 </section><section class="scroll-reveal">
   <div class="container">
