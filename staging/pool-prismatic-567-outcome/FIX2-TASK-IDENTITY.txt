@@ -1,0 +1,11 @@
+Task: t_0cd27fec
+Branch: ned/pool-prismatic-567-outcome-fix2
+Commit: (will be set by git commit)
+Predecessor: t_ef91163d (review FAIL strike2)
+Pool: POOL-PRISMATIC-567
+Fix leg: viewport + exactcopy visitor-verbatim
+
+Changes from strike2 review:
+- Desktop screenshot: 1440x900 -> true 1280x800 viewport
+- Exact copy: removed title/meta duplicates, added visitor-verbatim strings
+- Queue identity: own task_id/branch/commit_sha
