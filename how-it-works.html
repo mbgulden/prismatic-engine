@@ -12,18 +12,18 @@
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Prismatic merge gate checklist walkthrough existing page &mdash; Prismatic Engine</title>
-<meta name="description" content="Prismatic merge gate checklist walkthrough existing page: the walkthrough a change passes before merge, the standing policy that authorizes it, and the risk tiers that bound auto-merge.">
+<title>Prismatic author lock guide existing page &mdash; Prismatic Engine</title>
+<meta name="description" content="Prismatic author lock guide existing page: advisory guidance on content ownership and authorship discipline. The author lock provides guidance only, never binding gating or public release control.">
 <link rel="canonical" href="https://prismaticengine.com/how-it-works">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Prismatic Engine">
-<meta property="og:title" content="Prismatic merge gate checklist walkthrough existing page — Prismatic Engine">
-<meta property="og:description" content="Prismatic merge gate checklist walkthrough existing page: the walkthrough a change passes before merge, the standing policy that authorizes it, and the risk tiers that bound auto-merge.">
-<meta property="og:description" content="Prismatic merge gate checklist walkthrough existing page: the walkthrough a change passes before merge, the standing policy that authorizes it, and the risk tiers that bound auto-merge.">
+<meta property="og:title" content="Prismatic author lock guide existing page — Prismatic Engine">
+<meta property="og:description" content="Prismatic author lock guide existing page: advisory guidance on content ownership and authorship discipline. The author lock provides guidance only, never binding gating or public release control.">
+<meta property="og:description" content="Prismatic author lock guide existing page: advisory guidance on content ownership and authorship discipline. The author lock provides guidance only, never binding gating or public release control.">
 <meta property="og:url" content="https://prismaticengine.com/how-it-works">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="Prismatic merge gate checklist walkthrough existing page — Prismatic Engine">
-<meta name="twitter:description" content="Prismatic merge gate checklist walkthrough existing page: the walkthrough a change passes before merge, the standing policy that authorizes it, and the risk tiers that bound auto-merge.">
+<meta name="twitter:title" content="Prismatic author lock guide existing page — Prismatic Engine">
+<meta name="twitter:description" content="Prismatic author lock guide existing page: advisory guidance on content ownership and authorship discipline. The author lock provides guidance only, never binding gating or public release control.">
 <meta name="theme-color" content="#080809">
 <script>document.documentElement.classList.add('js');</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -763,7 +763,7 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
 <section class="page-hero">
   <div class="container">
     <div class="hero-label">How it works</div>
-    <h1>Prismatic merge gate checklist walkthrough existing page</h1>
+    <h1>Prismatic author lock guide existing page</h1>
     <p>Prismatic treats everything an agent produces as a proposal. Only verified evidence counts as completion.</p>
   </div>
 </section><section class="scroll-reveal">
@@ -864,6 +864,30 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
     <p class="flow-line" style="max-width:720px;">Tier&nbsp;0 deterministic only (docs, fixtures, generated metadata, allowlisted non-runtime) &rarr; exact-head binding, diff check, lint/tests, receipt validation &rarr; review sampled or policy-triggered. &nbsp;&nbsp;Tier&nbsp;1 ordinary source &rarr; deterministic gate + one independent reviewer. &nbsp;&nbsp;Tier&nbsp;2 sensitive (auth, filesystem boundaries, git mutation, process launch, queue state, SQLite schema/migration, packaging, dashboard truth adapters) &rarr; deterministic gate + two independent reviewers or one specialist. &nbsp;&nbsp;Tier&nbsp;3 production authority (deployment, systemd, credentials, destructive migration, merge policy, writer-cap changes, control-plane authority) &rarr; stops at an explicit authorization point; no automatic deploy.</p>
     <p style="margin-top:1.5rem;">Merge receipts are signed on every merge, and a merge cannot finish without receipt evidence: if the signed receipt cannot be emitted, the merge rolls back. This guide describes only shipped capabilities. Binding gating, public dashboards, and automated rollback remain roadmap items; they are documented but not yet enforced. No claim on this page is binding.</p>
     <p style="margin-top:1.5rem;"><a href="/evidence" class="btn-ghost">See the evidence and receipts page</a> &nbsp; <a href="/autonomy-tiers" class="btn-ghost">Read the autonomy tiers</a> &nbsp; <a href="https://github.com/mbgulden/prismatic-engine/blob/main/docs/okf-review-factory-v1.md" class="btn-ghost">Read the review factory spec</a></p>
+  </div>
+</section>
+<section class="scroll-reveal">
+  <div class="container">
+    <div class="section-label">Author lock</div>
+    <h2 class="section-title">Author lock guidance.</h2>
+    <p class="section-subtitle">The author lock is a Prismatic advisory feature that provides guidance on content ownership and authorship discipline. It remains advisory and inert policy until armed. The author lock never enforces binding gating or controls public release decisions—it provides guidance only.</p>
+    <p style="margin-top:1.5rem;"><strong>Author lock guidance:</strong></p>
+    <ol class="rule-list" style="max-width:780px;">
+      <li><strong>Named ownership</strong> — Every content artifact identifies its owner or author, establishing clear accountability for the work.</li>
+      <li><strong>Advisory status</strong> — The author lock provides guidance on ownership discipline but never enforces binding constraints or gates.</li>
+      <li><strong>Staging-first workflow</strong> — Content with author attribution ships to staging surfaces first; never straight to production without review.</li>
+      <li><strong>Source grounding</strong> — Author lock guidance must reference source documents or embedded facts; no invented claims about ownership or authority.</li>
+      <li><strong>Shipped vs roadmap distinction</strong> — Author lock content clearly separates what is live from what is planned; never claims binding gating or public release authority.</li>
+    </ol>
+    <p style="margin-top:1.5rem;"><strong>Key principles:</strong></p>
+    <ul class="rule-list">
+      <li><strong>Advisory only</strong> — The author lock provides guidance but never claims binding gating or public release authority.</li>
+      <li><strong>Embedded facts grounding</strong> — All author lock assertions backed by source documents or task embedded facts; NOT MEASURED when no prior data exists.</li>
+      <li><strong>No standalone artifacts</strong> — Every section with author lock guidance names its consumer and wires delivery in the same task.</li>
+      <li><strong>Arming required</strong> — The author lock remains inert until explicitly armed; advisory status is default.</li>
+    </ul>
+    <p style="margin-top:1.5rem;">This guide describes only shipped capabilities. The author lock is advisory and inert policy; it does not enforce binding gating or control public release decisions. No claim on this page is binding.</p>
+    <p style="margin-top:1.5rem;"><a href="/evidence" class="btn-ghost">See the evidence and receipts page</a> &nbsp; <a href="/autonomy-tiers" class="btn-ghost">Read the autonomy tiers</a></p>
   </div>
 </section>
 </main>
