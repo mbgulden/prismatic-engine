@@ -761,8 +761,8 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
 <main id="main-content">
 <section class="page-hero">
   <div class="container">
-    <div class="hero-label">Autonomy tiers</div>
-    <h1>Autonomy is earned, not granted.</h1>
+    <div class="hero-label">Operator decision checklist</div>
+    <h1>Prismatic operator decision checklist existing page</h1>
     <p>Agents don&rsquo;t get merge power by default. They earn it on evidence &mdash; and a human still holds the brake.</p>
   </div>
 </section><section class="scroll-reveal">
@@ -810,6 +810,18 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
     <h2 class="section-title">What never auto-merges.</h2>
     <p class="section-subtitle">At every tier, these stay human-only:</p>
     <ul class="rule-list"><li>Production deploys.</li><li>Auth and security paths.</li><li>Irreversible actions.</li></ul>
+  </div>
+</section><section class="scroll-reveal">
+  <div class="container">
+    <div class="section-label">Decision checklist</div>
+    <h2 class="section-title">Before an agent acts, check these.</h2>
+    <p class="section-subtitle">Three operator decisions govern everything on this page. Each has a named trigger and a human gate.</p>
+    <ul class="rule-list">
+      <li><strong>T1 arming:</strong> A human explicitly arms T1. The agent cannot arm itself, and arming is not inherited from T0 evidence. Trigger: operator approval recorded in the autonomy policy.</li>
+      <li><strong>Tier promotion:</strong> A human reviews the trust ledger and decides whether an agent moves up a tier. Promotion is never automatic on streaks alone &mdash; the ledger is the evidence, the human is the decision.</li>
+      <li><strong>Plugin job allowance:</strong> A human grants plugin jobs only as an explicit, bounded capability. A plugin cannot widen its own scope, and allowance does not carry across plugins.</li>
+    </ul>
+    <div class="note-box">The hard limits above are not negotiable at any tier: production deploys, auth and security paths, and irreversible actions stay human-only, always. See <a href="/how-it-works">how it works</a> for the full verification loop and <a href="/evidence">evidence</a> for what a receipt contains.</div>
   </div>
 </section>
 </main>
