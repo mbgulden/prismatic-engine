@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prismatic Trust Ledger</title>
+<meta name="description" content="What the Prismatic trust ledger is, how earned-autonomy tiers work, and why promotion stays a human decision. Append-only record of merge outcomes, rollbacks, and tier changes.">
+<style>
+  :root { --ink: #1a1d21; --muted: #5b6270; --line: #e3e6ea; --bg: #ffffff; --accent: #1f6feb; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 56px 24px 96px; }
+  .brand { font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 40px; }
+  h1 { font-size: 34px; line-height: 1.2; margin: 0 0 20px; letter-spacing: -.01em; }
+  h2 { font-size: 23px; margin: 44px 0 14px; }
+  p { margin: 0 0 18px; }
+  ul { margin: 0 0 18px; padding-left: 22px; }
+  li { margin: 0 0 6px; }
+  details { border-top: 1px solid var(--line); padding: 18px 0; }
+  details:first-of-type { border-top: 0; }
+  summary { cursor: pointer; font-weight: 600; }
+  details p { margin: 12px 0 0; }
+  footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <p class="brand">Prismatic</p>
+
+  <h1>Prismatic trust ledger existing page</h1>
+
+  <p>The trust ledger is an append-only record of what actually happened after merges: merge outcomes, rollbacks, human reverts, pause resolutions, tier changes, and brake pulls. It is the evidence base for earned-autonomy tier decisions — the question of how much autonomy an agent profile has earned over time.</p>
+
+  <p>Prismatic Engine does not ship an automated autonomy engine that promotes profiles on its own — that is explicitly roadmap. What Prismatic does ship is the ledger itself and the dashboard panel that reads it: a report-only, data-only record that proposes nothing by force and enforces nothing by itself.</p>
+
+  <h2>What the ledger records</h2>
+
+  <p>The trust ledger is a first-class record of merge outcomes. Every event is recorded with the tier at event time, so you can audit exactly when autonomy moved and what triggered it. The recorded event types include:</p>
+
+  <ul>
+    <li>merge_completed — a verified merge executed</li>
+    <li>merge_receipt_missing — a merge happened without a receipt</li>
+    <li>rollback_detected — a merged change was rolled back</li>
+    <li>human_revert — Michael or a human reverted a change</li>
+    <li>pause_resolved — a paused workflow resumed</li>
+    <li>tier_promoted — a profile earned a higher tier (recorded, not applied)</li>
+    <li>tier_revoked — a tier was revoked (promotion freezes for the freeze window)</li>
+    <li>brake_pulled — the twofold brake was engaged</li>
+    <li>t1_armed / t1_disarmed — T1 brake state changes</li>
+  </ul>
+
+  <p>Events are recorded, never edited or deleted after the fact. A workflow can reconstruct the full history of a profile's merge outcomes from the ledger.</p>
+
+  <h2>How earned autonomy works today</h2>
+
+  <p>The tier model is: T0 — manual-only, PRs only, Michael merges, no auto-merge, ever (active today). T1 — docs/chore/dep_bump, auto-merge behind the brake, graduates on 20 consecutive clean of the tier's classes plus a pause-precision floor. T2 — adds agent_standard, auto-merge behind the brake, graduates on 30 consecutive clean. T3 — defined but unbuilt; the policy engine refuses tier 3 before the class table is consulted.</p>
+
+  <p>Graduation counting is a frozen union streak: consecutive clean merges summed over the tier's qualifying change classes. All classes reset at the same rollback point. Revocation freezes promotion for a documented freeze window.</p>
+
+  <h2>Why promotion stays a human decision</h2>
+
+  <p>The ledger only records a promotion and proposes one; it never performs one. The check_graduation function returns a promotion proposal (or none); promotion itself stays Michael's explicit decision, recorded as tier_promoted with a named approver. A workflow cannot use the ledger to auto-promote a profile — there is no automatic promotion path in the shipped code.</p>
+
+  <p>This is by design. The trust ledger is data-only. Nothing in the ledger changes merge behavior. The ledger records what happened; it does not decide what happens next. A workflow can trust that the ledger is a record of what happened, never a lever that changes what happens.</p>
+
+  <h2>How to read the ledger</h2>
+
+  <p>The gateway serves a trust_ledger truth panel at GET /api/gateway/truth that reports the folded tier status, consecutive-clean-by-class counts, trailing-30-day rollback and revocation counts, pause counts, promotion-freeze state, event count, and recent events. The panel is read-only by construction: it only reads; it never writes state, arms anything, or triggers deploys.</p>
+
+  <p>Start with the tier status and consecutive-clean counts to understand where a profile stands today. Then read the recent events to see what actually happened. Rollbacks and human reverts are first-class events — negative evidence that earned-autonomy graduation must survive. A profile cannot accumulate a clean streak that ignores its rollbacks.</p>
+
+  <h2>Roadmap: autonomy engine</h2>
+
+  <p>An automated autonomy engine that would act on the ledger does not ship today. Plugin governance enforcement and earned-autonomy tiers beyond report-only, including trust-ledger promotion, are planned capabilities. The full produce → verify → receipt → merge loop as one automated system is also roadmap. Today the primitives above are what ship.</p>
+
+  <h2>Frequently asked questions</h2>
+
+  <details>
+    <summary>Does the ledger enforce anything?</summary>
+    <p>No. The trust ledger is data-only. It records what happened after merges, but it does not decide merge outcomes or tier promotions. Promotion is always an explicit human decision.</p>
+  </details>
+
+  <details>
+    <summary>How are clean streaks counted?</summary>
+    <p>Streaks are counted as a frozen union streak: sum(consecutive_clean_by_class[c] for c in tier_classes). All classes reset at the same rollback point. This is the shipped definition, documented for override but frozen as shipped.</p>
+  </details>
+
+  <details>
+    <summary>What happens when a tier is revoked?</summary>
+    <p>A tier revocation freezes promotion for a documented freeze window. A workflow cannot promote a profile inside that window, even if its streak looks clean. The ledger records the freeze.</p>
+  </details>
+
+  <details>
+    <summary>Is the ledger visible on the dashboard?</summary>
+    <p>Yes. The gateway serves a read-only trust_ledger panel at GET /api/gateway/truth. It reports tier status, clean counts, rollback counts, and recent events. The panel is a view, not a control surface — it never writes state or triggers actions.</p>
+  </details>
+
+  <footer>
+    <p>Prismatic Engine — Don't trust. Verify.</p>
+    <p><a href="https://prismaticengine.com/evidence">Evidence page</a> · <a href="https://prismaticengine.com/how-it-works">How it works</a> · <a href="https://github.com/mbgulden/prismatic-engine">GitHub</a></p>
+  </footer>
+</main>
+</body>
+</html>
