@@ -12,17 +12,17 @@
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>How It Works &mdash; Prismatic Engine</title>
-<meta name="description" content="How Prismatic Engine verifies agent work: the Guide-Produce-Verify-Solve loop, the verification contract, and signed run and merge receipts.">
+<title>Prismatic receipt operator planning &mdash; Prismatic Engine</title>
+<meta name="description" content="Prismatic receipt operator planning: how the Guide-Produce-Verify-Solve loop, the verification contract, and signed run and merge receipts work for an operator planning work.">
 <link rel="canonical" href="https://prismaticengine.com/how-it-works">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Prismatic Engine">
-<meta property="og:title" content="How It Works — Prismatic Engine">
-<meta property="og:description" content="How Prismatic Engine verifies agent work: the Guide-Produce-Verify-Solve loop, the verification contract, and signed run and merge receipts.">
+<meta property="og:title" content="Prismatic receipt operator planning — Prismatic Engine">
+<meta property="og:description" content="Prismatic receipt operator planning: how the Guide-Produce-Verify-Solve loop, the verification contract, and signed run and merge receipts work for an operator planning work.">
 <meta property="og:url" content="https://prismaticengine.com/how-it-works">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="How It Works — Prismatic Engine">
-<meta name="twitter:description" content="How Prismatic Engine verifies agent work: the Guide-Produce-Verify-Solve loop, the verification contract, and signed run and merge receipts.">
+<meta name="twitter:title" content="Prismatic receipt operator planning — Prismatic Engine">
+<meta name="twitter:description" content="Prismatic receipt operator planning: how the Guide-Produce-Verify-Solve loop, the verification contract, and signed run and merge receipts work for an operator planning work.">
 <meta name="theme-color" content="#080809">
 <script>document.documentElement.classList.add('js');</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -762,8 +762,16 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
 <section class="page-hero">
   <div class="container">
     <div class="hero-label">How it works</div>
-    <h1>Don&rsquo;t trust. Verify.</h1>
-    <p>Prismatic treats everything an agent produces as a proposal. Only verified evidence counts as completion.</p>
+    <h1>Prismatic receipt operator planning existing page</h1>
+    <p>Prismatic treats everything an agent produces as a proposal. An operator plans the work, then a receipt is issued &mdash; only verified evidence counts as completion.</p>
+  </div>
+</section><section class="scroll-reveal">
+  <div class="container">
+    <div class="section-label">Receipt planning</div>
+    <h2 class="section-title">Planning your first receipt.</h2>
+    <p class="section-subtitle">An operator plans the work; the engine issues a signed receipt derived from the done gate, never from the agent's word. Receipts are proof-carrying bundles: exact SHAs, digests, commands, exit codes, and signatures.</p>
+    <ul class="rule-list"><li>Receipts are Ed25519-signed and verifiable with a public key.</li><li>A run receipt records what the run did; a merge receipt records what merged, under which tier, and with which approvals.</li><li>Advisory verdicts do not block, close, merge, revert, or retry anything.</li></ul>
+    <p style="margin-top:1.5rem;"><a href="/evidence" class="btn-ghost" data-cta="receipt-planning" onclick="gtag('event', 'cta_click', {'event_category': 'engagement', 'event_label': 'receipt_planning'});">See how a receipt is verified</a></p>
   </div>
 </section><section class="scroll-reveal">
   <div class="container">
