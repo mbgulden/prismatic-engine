@@ -1,7 +1,7 @@
 {
   "branch": "ned/pool-prismatic-635-outcome",
   "comment_file": "exact-copy-comment.txt",
-  "commit_sha": "fd8bb6fe1f1f656127cd6a3d452e9188bcd56074",
+  "commit_sha": "b0202d5ae7b27f092616405fd21d22f0f51d2b19",
   "exact_copy": "Prismatic merge gate evidence guide existing page\nYour agents say they are done. Prove it. Every claim on this site is classified below, and each class means exactly what it says. Claims were exercised first-hand against the code on December 13–14, 2026, including tamper, wrong-key, and empty-evidence negative cases. Fleet coverage rows below were measured December 14–15, 2026.",
   "generated_by": "exactcopy-generate.py",
   "manifest_id": "mf-085fa2404b62da63",
