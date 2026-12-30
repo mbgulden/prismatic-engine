@@ -12,17 +12,17 @@
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Prismatic early access questions &mdash; Prismatic Engine</title>
-<meta name="description" content="Prismatic early access questions: what advisory verdicts, receipts, the merge gate, and T1 mean in early access, and what to expect as the product matures.">
+<title>Prismatic operator receipt planning &mdash; Prismatic Engine</title>
+<meta name="description" content="Prismatic operator receipt planning: verify agent work with signed receipts derived from checks, not agent claims, before trusting it in production.">
 <link rel="canonical" href="https://prismaticengine.com/how-it-works">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Prismatic Engine">
 <meta property="og:title" content="Prismatic early access questions — Prismatic Engine">
-<meta property="og:description" content="Prismatic early access questions: what advisory verdicts, receipts, the merge gate, and T1 mean in early access, and what to expect as the product matures.">
+<meta property="og:description" content="Prismatic operator receipt planning: verify agent work with signed receipts derived from checks, not agent claims, before trusting it in production.">
 <meta property="og:url" content="https://prismaticengine.com/how-it-works">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Prismatic early access questions — Prismatic Engine">
-<meta name="twitter:description" content="Prismatic early access questions: what advisory verdicts, receipts, the merge gate, and T1 mean in early access, and what to expect as the product matures.">
+<meta name="twitter:description" content="Prismatic operator receipt planning: verify agent work with signed receipts derived from checks, not agent claims, before trusting it in production.">
 <meta name="theme-color" content="#080809">
 <script>document.documentElement.classList.add('js');</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -762,7 +762,7 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
 <section class="page-hero">
   <div class="container">
     <div class="hero-label">How it works</div>
-    <h1>Prismatic planning guide existing page</h1>
+    <h1>Prismatic operator receipt planning existing page</h1>
     <p>Prismatic treats everything an agent produces as a proposal. Only verified evidence counts as completion.</p>
       </div>
 </section><section class="scroll-reveal">
@@ -778,11 +778,24 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
     <p style="margin-top:1.5rem;"><strong>Can I use Prismatic in production today?</strong> Prismatic is available for early access. It is a local-first, open source engine under AGPL-3.0. The advisory handoff workflow is designed for operators who want to verify agent work before trusting it in production.</p>
     <p style="margin-top:1.5rem;"><a href="/evidence" class="btn-ghost" data-cta="early-access-questions" onclick="gtag('event', 'cta_click', {'event_category': 'engagement', 'event_label': 'early_access_questions'});">See how a receipt is verified</a></p>
   </div>
-</section><section class="scroll-reveal">
+<section class="scroll-reveal">
+  <div class="container">
+    <div class="section-label">Receipt planning</div>
+    <h2 class="section-title">What operators need to know about receipts.</h2>
+    <p class="section-subtitle">Every run produces a signed receipt derived from the done gate, never from the agent&rsquo;s word. This section explains what those receipts prove and how to verify them.</p>
+    <p style="margin-top:1.5rem;"><strong>How are receipts signed?</strong> Run and merge receipts are Ed25519-signed over canonical JSON &mdash; sorted keys, no whitespace, UTF-8. Tampering with any signed field fails verification. The signature proves the receipt came from the producer; the checks prove the verdict.</p>
+    <p style="margin-top:1.5rem;"><strong>Can an agent claim done and have it count?</strong> No. Receipts are derived from exact checks, exit codes, and measured evidence. The agent reports &ldquo;done,&rdquo; but Prismatic derives the verdict independently from what was verified. An agent cannot self-authorize a pass.</p>
+    <p style="margin-top:1.5rem;"><strong>What does a BLOCKED receipt mean?</strong> BLOCKED means zero checks ran, a required check was skipped, or evidence was advisory-only. It never advances as verified completion. A BLOCKED run signs and verifies as BLOCKED, not as a pass.</p>
+    <p style="margin-top:1.5rem;"><strong>How do I verify a receipt?</strong> Receipts are verifiable offline against a public key. The verification contract requires the verdict, the checks that ran, and the signature to agree. Receipts cannot assert a contradicted verdict &mdash; signing CLEAN over a failing check is refused at sign time.</p>
+    <p style="margin-top:1.5rem;"><strong>What is the fail-closed precedence?</strong> Verdicts follow strict precedence: REJECT &gt; BLOCKED &gt; ESCALATE &gt; REPAIR &gt; CLEAN. CLEAN is the only passing verdict. This fail-closed behavior ensures that incomplete or unclear evidence never advances as verified completion.</p>
+    <p style="margin-top:1.5rem;"><a href="/evidence" class="btn-ghost" data-cta="receipt-planning" onclick="gtag('event', 'cta_click', {'event_category': 'engagement', 'event_label': 'receipt_planning'});">See evidence and verification commands</a></p>
+  </div>
+</section></section><section class="scroll-reveal">
   <div class="container">
     <div class="section-label">The loop</div>
     <h2 class="section-title">Guide &rarr; Produce &rarr; Verify &rarr; Solve.</h2>
     <p class="section-subtitle">Agents move through a ten-state flow &mdash; no state is skipped, and no claim advances itself:</p>
+</section>
     <p class="flow-line">guided &rarr; admitted &rarr; leased &rarr; producing &rarr; proposed &rarr; <strong>independently verified</strong> &rarr; <strong>receipt valid</strong> &rarr; <strong>merge authorized</strong> &rarr; merged &rarr; post-merge verified</p>
   </div>
 </section><section class="scroll-reveal">
