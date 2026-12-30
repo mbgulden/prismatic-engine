@@ -12,7 +12,7 @@
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>How It Works &mdash; Prismatic Engine</title>
+<title>Prismatic staging before production explainer guide 2 existing page</title>
 <meta name="description" content="How Prismatic Engine verifies agent work: the Guide-Produce-Verify-Solve loop, the verification contract, and signed run and merge receipts.">
 <link rel="canonical" href="https://prismaticengine.com/how-it-works">
 <meta property="og:type" content="website">
@@ -761,8 +761,8 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
 <main id="main-content">
 <section class="page-hero">
   <div class="container">
-    <div class="hero-label">How it works</div>
-    <h1>Don&rsquo;t trust. Verify.</h1>
+    <div class="hero-label">Staging before production</div>
+    <h1>Prismatic staging before production explainer guide 2 existing page</h1>
     <p>Prismatic treats everything an agent produces as a proposal. Only verified evidence counts as completion.</p>
   </div>
 </section><section class="scroll-reveal">
@@ -820,6 +820,18 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
     <p style="margin-top:1.5rem;">Before launch, the dispatcher checks the agent&rsquo;s current active allocations. If the agent is at <code>max_concurrent</code> or the same agent/task allocation is already active, the dispatcher defers the task and returns <code>None</code>. The task is not marked as successfully dispatched.</p>
     <p style="margin-top:1.5rem;">When a subprocess launches, the dispatcher stores its process ID and heartbeats live child processes during dispatch cycles. Allocations release when child processes exit. If a dispatcher crashes, the next cycle prunes stale allocations.</p>
     <p style="margin-top:1.5rem;">Allocations persist at <code>~/.antigravity/agent_status.json</code> with a sidecar lock file for cross-process write serialization. Focused regression coverage in <code>tests/test_governor.py</code> verifies acquire/release, capacity limits, stale heartbeat pruning, PID-based release, and post-<code>Popen</code> tracking failure cleanup.</p>
+  </div>
+</section><section class="scroll-reveal">
+  <div class="container">
+    <div class="section-label">Staging before production</div>
+    <h2 class="section-title">Staging before production.</h2>
+    <p class="section-subtitle">Every change moves through staging before it can reach production. Staging is the check, not the claim.</p>
+    <p style="margin-top:1.5rem;">Staging first: every change moves through staging before production.</p>
+    <p style="margin-top:1.5rem;">Prismatic is advisory and inert until Michael arms it; it does not gate, block, or bind.</p>
+    <p style="margin-top:1.5rem;">Public release, binding gating, and product arming are roadmap items until he flips those switches.</p>
+    <p style="margin-top:1.5rem;">No public release or binding gating is claimed here, because none exists yet.</p>
+    <p style="margin-top:1.5rem;">The shipped, advisory, and roadmap states stay labeled on this page: what is live and advisory is distinct from what is planned. Nothing on this page flips a production policy.</p>
+    <p style="margin-top:1.5rem;"><a href="https://github.com/mbgulden/prismatic-engine/tree/main/docs" class="btn-ghost">Read the docs on GitHub</a></p>
   </div>
 </section><section class="scroll-reveal">
   <div class="container">
