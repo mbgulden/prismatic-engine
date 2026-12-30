@@ -12,8 +12,8 @@
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Evidence &mdash; Prismatic Engine</title>
-<meta name="description" content="Auditable Prismatic Engine claims, classified LIVE, ADVISORY, or ROADMAP, with the demo commands that reproduce each one.">
+<title>Staging Proof Guide &mdash; Prismatic Engine</title>
+<meta name="description" content="Guide for proving Prismatic staging sections before they ship. Keeps shipped vs roadmap distinct, describes only live features from source standards.">
 <link rel="canonical" href="https://prismaticengine.com/evidence">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Prismatic Engine">
@@ -765,10 +765,44 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
   </div>
 </nav>
 <main id="main-content">
+
+    <section id="staging-proof">
+      <h2>Staging Proof Guide</h2>
+      <p>This guide explains how to prove a Prismatic staging section before it ships. It keeps shipped vs roadmap distinct, describes only live features named in source standards, and never claims binding gating or public release.</p>
+      
+      <p>Prismatic is advisory/inert policy until Michael arms it. Nothing in this guide changes that.</p>
+      
+      <h3>What "Proven" Means</h3>
+      <p>A Prismatic staging claim is proven when all of the following hold:</p>
+      <ol>
+        <li><strong>The claim names a live feature</strong> — the feature is named in a source standard or lane doc, not invented for the section.</li>
+        <li><strong>The evidence is live, not inferred</strong> — a browser readback, live API sample, or durable DB read was captured for the claim. Source inspection alone is not enough for UI or operator-console changes.</li>
+        <li><strong>The evidence wording is scoped</strong> — the proof states its scope explicitly (what was checked, where, when).</li>
+        <li><strong>Shipped vs roadmap is distinct</strong> — the claim is labeled shipped or roadmap; the two are never blurred.</li>
+      </ol>
+      
+      <h3>Live Feature Inventory</h3>
+      <p>Only features named in source standards are listed. Each is shipped (in place, per its standard) unless labeled roadmap:</p>
+      <ul>
+        <li><strong>Staging governance</strong> (protected staging branch, governor-only push, repo-local hook precedence) — shipped standard</li>
+        <li><strong>Dashboard live proof</strong> (claims require live proof: browser readback, API sample, durable DB source) — shipped standard</li>
+        <li><strong>Kanban verify adapter</strong> (advisory kanban verifier, wired Nov 15 2026; never gates, never overrides Jimmy's verdict) — shipped standard</li>
+      </ul>
+      
+      <h3>Proof Procedure</h3>
+      <ol>
+        <li>Name the feature from the inventory above. If it is not there, stop — it is not a live feature.</li>
+        <li>Capture live evidence for the claim type: browser readback, live API sample, or durable DB read.</li>
+        <li>Scope the wording — state exactly what was checked, on which surface, and when.</li>
+        <li>Record the proof in the section's report so the evidence is durable.</li>
+      </ol>
+      
+      <p><strong>Boundary:</strong> This guide describes proof of staging sections only. It does not claim binding gating of any task or artifact, public release of any Prismatic feature, or that Prismatic is armed or active.</p>
+    </section>
 <section class="page-hero">
   <div class="container">
     <div class="hero-label">Evidence</div>
-    <h1>Prismatic evidence index existing page</h1>
+    <h1>Prismatic staging proof guide existing page</h1>
     <p>Your agents say they are done. Prove it. Every claim on this site is classified below, and each class means exactly what it says. Claims were exercised first-hand against the code on December 13&ndash;14, 2026, including tamper, wrong-key, and empty-evidence negative cases. Fleet coverage rows below were measured December 14&ndash;15, 2026.</p>
     <p style="margin-top:1.5rem;"><span class="market-badge" style="position:static;">LIVE</span> code exists and was executed successfully. <span class="market-badge" style="position:static;">ADVISORY</span> a real primitive exists; the surrounding system is not claimed. <span class="market-badge" style="position:static;">ROADMAP</span> documented future work; no enforcing code yet.</p>
   </div>
