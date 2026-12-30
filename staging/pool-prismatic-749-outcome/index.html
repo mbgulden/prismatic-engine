@@ -13,20 +13,20 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Prismatic known bad fixture explainer existing page &mdash; Prismatic Engine</title>
-<meta name="description" content="Prismatic known bad fixture explainer: what a known bad fixture is, why it matters, and how advisory guidance handles intentionally non-compliant inputs.">
-<link rel="canonical" href="https://prismaticengine.com/use-cases">
+<meta name="description" content="Prismatic known bad fixture explainer existing page: a fixed example input that is intentionally non-compliant. The explainer shows the shape of the bad input and the advisory response, without claiming a block, a gate, a release, or any enforcement.">
+<link rel="canonical" href="https://prismaticengine.com/evidence">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Prismatic Engine">
-<meta property="og:title" content="Known Bad Fixture Explainer — Prismatic Engine">
-<meta property="og:description" content="What a known bad fixture is, why it matters, and how advisory guidance handles intentionally non-compliant inputs.">
-<meta property="og:url" content="https://prismaticengine.com/use-cases">
+<meta property="og:title" content="Prismatic known bad fixture explainer existing page — Prismatic Engine">
+<meta property="og:description" content="Prismatic known bad fixture explainer existing page: a fixed example input that is intentionally non-compliant. Shows the shape of the bad input and the advisory response, without claiming enforcement.">
+<meta property="og:url" content="https://prismaticengine.com/evidence">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="Known Bad Fixture Explainer — Prismatic Engine">
-<meta name="twitter:description" content="What a known bad fixture is, why it matters, and how advisory guidance handles intentionally non-compliant inputs.">
+<meta name="twitter:title" content="Prismatic known bad fixture explainer existing page — Prismatic Engine">
+<meta name="twitter:description" content="Prismatic known bad fixture explainer existing page: a fixed example input that is intentionally non-compliant. Advisory response only, no enforcement.">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
 {"@type":"Organization","name":"Prismatic Engine","url":"https://prismaticengine.com/","logo":"https://prismaticengine.com/prismatic_logo.svg"},
-{"@type":"SoftwareApplication","name":"Prismatic Engine","url":"https://prismaticengine.com/use-cases","applicationCategory":"DeveloperApplication","operatingSystem":"Python 3.10+","description":"Auditable control plane for AI agents: verdicts derived from check evidence, Ed25519-signed run and merge receipts verifiable offline.","license":"https://www.gnu.org/licenses/agpl-3.0.html","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"WebPage","name":"Use Cases — Prismatic Engine","url":"https://prismaticengine.com/use-cases","description":"Practical scenarios for auditable AI agent work, each labeled LIVE, ADVISORY, or ROADMAP."},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://prismaticengine.com/"},{"@type":"ListItem","position":2,"name":"Use Cases","item":"https://prismaticengine.com/use-cases"}]}]}
+{"@type":"SoftwareApplication","name":"Prismatic Engine","url":"https://prismaticengine.com/evidence","applicationCategory":"DeveloperApplication","operatingSystem":"Python 3.10+","description":"Auditable control plane for AI agents: verdicts derived from check evidence, Ed25519-signed run and merge receipts verifiable offline.","license":"https://www.gnu.org/licenses/agpl-3.0.html","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}
 </script>
 <meta name="theme-color" content="#080809">
 <script>document.documentElement.classList.add('js');</script>
@@ -767,104 +767,106 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
 <main id="main-content">
 <section class="page-hero">
   <div class="container">
-    <div class="hero-label">Known Bad Fixture</div>
+    <div class="hero-label">Known Bad Fixture Explainer</div>
     <h1>Prismatic known bad fixture explainer existing page</h1>
-    <p>A known bad fixture is a deliberately constructed example that is intentionally non-compliant. It exists as documentation and test material — not a live enforcement case — so readers can see the shape of a bad input and the advisory response that follows.</p>
-    <p style="margin-top:1.5rem;"><span class="market-badge" style="position:static;">ADVISORY</span> This section explains what the fixture is and how advisory guidance handles it. Nothing here is active on any production surface today. Prismatic is advisory/inert policy until Michael arms it.</p>
+    <p>A known bad fixture is a fixed example input that is intentionally non-compliant. It is documentation and test material, not a live enforcement case. The explainer shows the shape of the bad input and the advisory response, without claiming a block, a gate, a release, or any enforcement.</p>
+    <p style="margin-top:1.5rem;"><span class="market-badge" style="position:static;">ADVISORY</span> Prismatic is advisory and inert until an owner arms it. <span class="market-badge" style="position:static;">NO ENFORCEMENT</span> no block, no gate, no release, no binding enforcement. <span class="market-badge" style="position:static;">DOCUMENTATION</span> fixture example is documentation and test material, not a live enforcement case.</p>
   </div>
 </section>
 <section class="scroll-reveal">
   <div class="container">
-    <div class="section-label">Use case 1 &middot; <span class="market-badge" style="position:static;">LIVE</span></div>
-    <h2 class="section-title">The agent says done. It is not.</h2>
-    <ul class="rule-list">
-      <li><strong>The problem.</strong> An agent finishes a task and reports success. The summary reads clean. The work underneath is partial, wrong, or never ran.</li>
-      <li><strong>Without Prismatic.</strong> You merge on the strength of the summary, or a human re-checks everything by hand. Either the defect ships, or the agent saved you nothing.</li>
-      <li><strong>With Prismatic.</strong> The verdict is derived from check evidence, never from the claim. CLEAN, REPAIR, REJECT, ESCALATE, or BLOCKED comes from the checks; the agent's claimed verdict is recorded, a mismatch is named, and empty or incomplete evidence derives BLOCKED, never a pass.</li>
-      <li><strong>Evidence.</strong> Verdict derivation and empty-evidence BLOCKED were exercised first-hand Dec 13&ndash;14, 2026. Reproduce with the demo on the <a style="color:var(--text-primary);text-decoration:underline;" href="/evidence">Evidence</a> page.</li>
+    <div class="section-label">Explainer</div>
+    <h2 class="section-title">Prismatic known bad fixture explainer — explainer.</h2>
+    <p class="section-subtitle">A known bad fixture is a fixed example input that is intentionally non-compliant. It is documentation and test material, not a live enforcement case. The explainer shows the shape of the bad input and the advisory response, without claiming a block, a gate, a release, or any enforcement.</p>
+    
+    <h3 style="margin-top:2rem;font-size:1.2rem;color:var(--text-primary);">What it is</h3>
+    <ul class="rule-list" style="margin-top:1rem;">
+      <li><strong>Fixed example input:</strong> A concrete, deterministic fixture input that is intentionally non-compliant with a policy or schema</li>
+      <li><strong>Documentation and test material:</strong> Serves as a reference for what a known bad case looks like, not as a live enforcement mechanism</li>
+      <li><strong>Not a live enforcement case:</strong> The fixture does not trigger a block, gate, release, or any binding enforcement behavior</li>
     </ul>
+    
+    <h3 style="margin-top:2rem;font-size:1.2rem;color:var(--text-primary);">What the explainer shows</h3>
+    <p style="margin-top:0.5rem;line-height:1.7;">The explainer demonstrates the shape of the bad input: what makes it known bad, how the system recognizes it, and what the advisory response looks like. It shows the structure of a non-compliant case without implying that the system will block, gate, or enforce anything.</p>
+    
+    <h3 style="margin-top:2rem;font-size:1.2rem;color:var(--text-primary);">Advisory only</h3>
+    <p style="margin-top:0.5rem;line-height:1.7;">Prismatic is advisory and inert until an owner arms it. The known bad fixture explainer is documentation and test material; it does not claim a block, a gate, a release, or any enforcement. No binding gating, no T1, no public flip.</p>
+    
+    <p class="section-subtitle" style="margin-top:1.5rem;">Full classification and evidence on the Evidence page.</p>
+    
+    <div style="margin-top:2rem;">
+      <a href="/evidence" class="cta-button" style="display:inline-block;padding:0.75rem 1.5rem;background:var(--gradient-spectrum);color:#000;text-decoration:none;border-radius:0.5rem;font-weight:600;">Read the full evidence classification</a>
+    </div>
   </div>
 </section>
 <section class="scroll-reveal">
   <div class="container">
-    <div class="section-label">Use case 2 &middot; <span class="market-badge" style="position:static;">ADVISORY</span></div>
-    <h2 class="section-title">The provider goes down mid-run</h2>
-    <ul class="rule-list">
-      <li><strong>The problem.</strong> A model provider, CI service, or API fails halfway through a run. No checks complete. The run produced nothing verifiable.</li>
-      <li><strong>Without Prismatic.</strong> Silence gets read as success, or a retry loop burns budget with no record of why the work stopped. Downstream steps proceed on missing evidence.</li>
-      <li><strong>With Prismatic.</strong> The design rule is simple: an outage reports BLOCKED, never PASS. BLOCKED semantics are live in the core today, including a signed BLOCKED receipt. Provider adapters that report the outage automatically are roadmap, and this page does not claim them.</li>
-      <li><strong>Evidence.</strong> BLOCKED receipt signing and verification are live; adapter status is classified on the <a style="color:var(--text-primary);text-decoration:underline;" href="/evidence">Evidence</a> page and in the <a style="color:var(--text-primary);text-decoration:underline;" href="/changelog">Notes</a>.</li>
-    </ul>
+    <div class="section-label">Reproduce</div>
+    <h2 class="section-title">Reproduce it yourself</h2>
+
+<p>From a clone of the repository, with no dependencies beyond Python 3.10+:</p>
+<div class="code-block-container"><div class="code-block-header"><span>terminal</span></div><pre class="code-block">PYTHONPATH=src python3 -m prismatic_engine demo --out-dir /tmp/prismatic-demo
+PYTHONPATH=src python3 -m prismatic_engine verify /tmp/prismatic-demo/run-receipt.json \
+  --pubkey "$(cat /tmp/prismatic-demo/public-key.txt)"
+PYTHONPATH=src python3 -m prismatic_engine verify /tmp/prismatic-demo/merge-receipt.json \
+  --pubkey "$(cat /tmp/prismatic-demo/public-key.txt)"
+PYTHONPATH=src python3 -m prismatic_engine validate /tmp/prismatic-demo/signal.json
+PYTHONPATH=src python3 -m unittest discover -s tests -v</pre></div>
+<p>Then tamper with any signed field in the receipt and verify again: verification fails with exit code 1. Verifying without <code>--pubkey</code> proves internal consistency only, and the CLI says so.</p>
   </div>
 </section>
 <section class="scroll-reveal">
   <div class="container">
-    <div class="section-label">Use case 3 &middot; <span class="market-badge" style="position:static;">LIVE</span></div>
-    <h2 class="section-title">Someone edits the record after the fact</h2>
-    <ul class="rule-list">
-      <li><strong>The problem.</strong> A run receipt says the checks passed. Later, a field changes: a verdict softened, a check removed, a timestamp moved. Nobody can tell what the original said.</li>
-      <li><strong>Without Prismatic.</strong> Logs are editable text. Auditing means trusting whoever holds the file, which is the same trust problem you started with.</li>
-      <li><strong>With Prismatic.</strong> Run and merge receipts are Ed25519-signed over canonical JSON and verifiable offline against a public key. Change any signed field, or verify against the wrong key, and verification fails. A receipt also cannot assert a verdict its own embedded checks contradict; signing CLEAN over a failing check is refused at sign time.</li>
-      <li><strong>Evidence.</strong> Tamper and wrong-key cases were run first-hand. The <a style="color:var(--text-primary);text-decoration:underline;" href="/evidence">Evidence</a> page has the demo and verify commands; tamper with a field and verify again to see exit code 1.</li>
-    </ul>
+    <div class="section-label">Live</div>
+    <h2 class="section-title">Verified working</h2>
+<ul class="rule-list">
+<li><strong>Verdicts derived from evidence, never from the claim.</strong> CLEAN / REPAIR / REJECT / ESCALATE / BLOCKED are derived from check results; the agent's claimed verdict is recorded and a mismatch is named, but it never decides the outcome.</li>
+<li><strong>Empty or incomplete evidence is BLOCKED, never a pass.</strong> Zero checks, a skipped required check, or advisory-only evidence all derive BLOCKED. CLEAN is the only passing verdict.</li>
+<li><strong>Fail-closed precedence:</strong> REJECT &gt; BLOCKED &gt; ESCALATE &gt; REPAIR &gt; CLEAN. Advisory check failures are named in the reasons and never move the verdict.</li>
+<li><strong>Ed25519-signed run and merge receipts</strong> over canonical JSON (sorted keys, no whitespace, UTF-8, floats rejected), verifiable offline against a public key (the operational key is not yet published; see Roadmap). Tampering with any signed field, or verifying against the wrong key, fails verification.</li>
+<li><strong>Receipts cannot assert a contradicted verdict.</strong> Signing and verification both re-derive the verdict from the checks embedded in the receipt; signing CLEAN over a failing check is refused at sign time. A BLOCKED run signs and verifies as BLOCKED.</li>
+<li><strong>Merge receipts</strong> carry repository, base/head/merge SHAs, named checks, and the derived verdict in the same signed envelope.</li>
+<li><strong>Attributed events.</strong> Every signal and file-access event must name its task, run, and profile; placeholder attribution (<code>unknown</code>, empty, whitespace variants) is rejected. File-access events require a stated reason and carry pre/post SHA-256 content hashes.</li>
+<li><strong>Bounded-foreman decision gate (December 14, 2026).</strong> A pure <code>decide()</code> function with closed-enum reasons and fail-closed behavior, covered by 16 tests including 7 adversarial cases. The shipped policy is default-off and inert: it refuses with <code>gate_disabled</code> until an owner enables it. Decisions are emitted as Ed25519-signed signals; tampering fails verification.</li>
+<li><strong>CLI:</strong> <code>demo</code>, <code>verify</code>, <code>validate</code>, <code>keygen-test</code> (test keys only, refuses to overwrite). Zero required dependencies: bare Python stdlib with a pure-Python Ed25519 fallback.</li>
+<li><strong>Repo guard</strong> fails on planted secrets, personal paths, and business leakage, and passes on a clean tree.</li>
+</ul>
   </div>
 </section>
 <section class="scroll-reveal">
   <div class="container">
-    <div class="section-label">Use case 4 &middot; <span class="market-badge" style="position:static;">ADVISORY</span></div>
-    <h2 class="section-title">A file changed. Nobody can say who or why.</h2>
-    <ul class="rule-list">
-      <li><strong>The problem.</strong> An agent edits a config, a script, or a document. Days later something breaks, and the only record is a diff with no owner, no run, and no reason.</li>
-      <li><strong>Without Prismatic.</strong> Blame archaeology: search transcripts, guess which session touched it, reconstruct intent from timestamps. Usually the answer stays unknown.</li>
-      <li><strong>With Prismatic.</strong> File-access events must name the task, run, and profile, state a reason, and carry pre/post SHA-256 content hashes. Placeholder attribution like <code>unknown</code> is rejected, so an event either identifies its actor or does not validate. The event primitive is live; automatic interception of every edit is not claimed.</li>
-      <li><strong>Evidence.</strong> Event validation, hash matching, and placeholder rejection were exercised Dec 13&ndash;14, 2026. Classification detail on the <a style="color:var(--text-primary);text-decoration:underline;" href="/evidence">Evidence</a> page.</li>
-    </ul>
+    <div class="section-label">Advisory</div>
+    <h2 class="section-title">Real primitive, system not claimed</h2>
+<ul class="rule-list">
+<li><strong>Dedupe keys</strong> are derived and stable on re-emission; there is no ingest store that collapses duplicates.</li>
+<li><strong>File-access reason+hash per edit: 5/8 routes wired (62.5%), measured December 14, 2026, up from 0/8.</strong> The Hermes file-tools plugin is installed on the fleet box and canary-verified (pre/post SHA-256 hashes matched); muse, cron, and standalone-script routes have callable emitters. PR #691 merged December 15, 2026; the wiring is on main, and this stays ADVISORY because callable routes are not automatic. Named gaps: shell writes, muse exec writes, and GitHub API writes are detected, not emitted.</li>
+<li><strong>Receipt on every fleet completion: 100% eligible, measured December 15, 2026 &mdash; 2001/2001 over 7 days and 4458/4458 over 30 days after backfill</strong> (strict coverage was 90.90% over 7 days before backfill). Fleet receipts are unsigned: a content-addressed hash plus a verdict row, not Ed25519; the signed claim above is for public-core and merge receipts. PR #692 merged December 15, 2026; this stays ADVISORY until the backstop reconciliation cron is live.</li>
+<li><strong>Trust ledger:</strong> a report-only metric is live on the internal dashboard (per-profile final-verdict pass rate, receipt coverage, and first-to-final verdict agreement over trailing 30 days, re-measured on page load). It gates nothing; earned-autonomy tiers remain a human decision.</li>
+<li><strong>Foreman adapter one</strong> reports advisory decisions from the decision gate and logs agreement per run; decisions bind nothing until an owner arms binding mode.</li>
+<li><strong>BLOCKED semantics</strong> are live; no provider integration exists yet to report a provider outage as BLOCKED.</li>
+</ul>
   </div>
 </section>
 <section class="scroll-reveal">
   <div class="container">
-    <div class="section-label">Use case 5 &middot; <span class="market-badge" style="position:static;">ADVISORY</span></div>
-    <h2 class="section-title">The foreman should say no</h2>
-    <ul class="rule-list">
-      <li><strong>The problem.</strong> An automated supervisor queues the next action: out of scope, over budget, or against a hard limit. Speed is the whole point of the fleet, so the bad action starts immediately.</li>
-      <li><strong>Without Prismatic.</strong> Guardrails live in prompts and good intentions. When they fail, they fail silently and at machine speed.</li>
-      <li><strong>With Prismatic.</strong> The bounded-foreman gate is a pure <code>decide()</code> function: allow or refuse, closed-enum reasons, fail-closed, hard limits refuse, and every decision is emitted as a signed signal. It ships default-off and inert. Adapter one runs advisory, logging agreement per run; binding mode waits for that evidence and an owner decision.</li>
-      <li><strong>Evidence.</strong> Gate merged Dec 14, 2026 with 16 tests including 7 adversarial cases; tampering with a decision signal fails verification. See <a style="color:var(--text-primary);text-decoration:underline;" href="/evidence">Evidence</a> and <a style="color:var(--text-primary);text-decoration:underline;" href="/autonomy-tiers">Autonomy Tiers</a>.</li>
-    </ul>
-  </div>
-</section>
-<section class="scroll-reveal">
-  <div class="container">
-    <div class="section-label">Use case 6 &middot; <span class="market-badge" style="position:static;">ADVISORY</span></div>
-    <h2 class="section-title">Every fleet completion leaves a receipt</h2>
-    <ul class="rule-list">
-      <li><strong>The problem.</strong> A fleet completes hundreds of tasks. Each completion is a claim. Reviewing all of them by hand does not scale, and sampling misses the failures that matter.</li>
-      <li><strong>Without Prismatic.</strong> You trust the board, or you staff a review queue that grows with the fleet. The audit trail is whatever the workers wrote about themselves.</li>
-      <li><strong>With Prismatic.</strong> Completions carry signed receipts derived from check evidence, so review starts from proof instead of prose. In our own fleet this measured 100% of eligible completions on Dec 15, 2026 (2001/2001 over 7 days after backfill), with fleet receipts unsigned and the backstop still advisory. That number is ours and dated; it is not a customer result.</li>
-      <li><strong>Evidence.</strong> Receipt signing and verdict re-derivation are live in the core. Coverage status is tracked on the <a style="color:var(--text-primary);text-decoration:underline;" href="/evidence">Evidence</a> page.</li>
-    </ul>
-  </div>
-</section>
-<section class="scroll-reveal">
-  <div class="container">
-    <div class="section-label">Use case 7 &middot; <span class="market-badge" style="position:static;">ROADMAP</span></div>
-    <h2 class="section-title">Trust is earned, then measured</h2>
-    <ul class="rule-list">
-      <li><strong>The problem.</strong> Some agents, models, and task shapes prove reliable; others keep failing review. Treating them identically wastes the reliable ones and over-trusts the rest.</li>
-      <li><strong>Without Prismatic.</strong> Autonomy is a vibe: one global setting, tightened after an incident, loosened when work piles up. Nobody can show the record behind the setting.</li>
-      <li><strong>With Prismatic.</strong> Trust tiers start as a report-only metric computed from verdict and receipt history: who passed, who needed repair, who got rejected. Promotion to earned autonomy comes only after the metric proves itself, and that promotion is roadmap. No tier gates work today.</li>
-      <li><strong>Evidence.</strong> Current status, including what is not built, is classified on the <a style="color:var(--text-primary);text-decoration:underline;" href="/evidence">Evidence</a> page and <a style="color:var(--text-primary);text-decoration:underline;" href="/autonomy-tiers">Autonomy Tiers</a>.</li>
-    </ul>
-  </div>
-</section>
-<section class="scroll-reveal">
-  <div class="container">
-    <div class="section-label">Start here</div>
-    <h2 class="section-title">Check the claims, then run the demo</h2>
-    <p class="section-subtitle">Every scenario above links to its classification. If a claim anywhere on this site is not backed by the LIVE list, treat it as roadmap. That distinction is the product.</p>
-    <div class="hero-actions" style="justify-content:center;margin-top:2rem;">
-      <a href="/evidence" class="btn-primary">See the evidence</a>
-      <a style="color:var(--text-primary);text-decoration:underline;" href="/how-it-works" class="btn-ghost">How it works</a>
+    <div class="section-label">Roadmap</div>
+    <h2 class="section-title">Not built yet</h2>
+<ul class="rule-list">
+<li>Provider adapters (including GitHub/local-git) and harness adapters behind a JSON envelope.</li>
+<li>Binding mode for the foreman gate, and a Hermes plugin wrapping the gate core, both gated on owner decision and adapter evidence.</li>
+<li>Plugin governance enforcement and earned-autonomy tiers beyond report-only, including trust-ledger promotion.</li>
+<li><strong>pip install / published key / Sigstore:</strong> the publish packet is prepared (dry-run commands, placeholder public-key page, Sigstore workflow prepared but not triggered). Name and publish path approved December 15, 2026; the core repo is prepared private. Remaining owner gates before any publish: PyPI and TestPyPI accounts with trusted-publisher setup, public repo flip, operational key ceremony, placeholder page deploy, and release approval. Nothing is published yet.</li>
+<li>The full produce &rarr; verify &rarr; receipt &rarr; merge loop as one automated system; today the primitives above are what ship.</li>
+</ul>
+<p class="section-subtitle" style="margin-top:1.5rem;">If a claim anywhere on this site is not backed by the LIVE list above, treat it as roadmap. That distinction is the product.</p>
+    
+    <div style="margin-top:3rem;padding-top:2rem;border-top:1px solid var(--border-steel);">
+      <h3 style="font-size:1.1rem;color:var(--text-primary);margin-bottom:1rem;">Related pages</h3>
+      <ul class="rule-list">
+        <li><a href="/evidence" style="color:var(--text-primary);text-decoration:underline;">Evidence page</a> — full classification and evidence for live-feature claims</li>
+        <li><a href="/use-cases" style="color:var(--text-primary);text-decoration:underline;">Use cases</a> — practical scenarios where verification matters</li>
+        <li><a href="/how-it-works" style="color:var(--text-primary);text-decoration:underline;">How it works</a> — the verification loop and receipt trail</li>
+      </ul>
     </div>
   </div>
 </section>
