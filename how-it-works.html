@@ -780,6 +780,56 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
     <ul class="rule-list"><li>The producer cannot self-authorize a merge.</li><li>A revision change invalidates approval.</li><li>Irreversible actions require human authorization.</li></ul>
   </div>
 </section><section class="scroll-reveal">
+<section class="scroll-reveal">
+  <div class="container">
+    <div class="section-label">Merge Gate</div>
+    <h2 class="section-title">The merge gate checklist.</h2>
+    <p class="section-subtitle">Every completed work item passes through the merge gate before human review. The gate validates proof, checks scope, and produces a classification &mdash; it never auto-merges.</p>
+    
+    <div class="card-grid card-grid-2" style="margin-top:2rem;">
+      <div class="agent-card">
+        <div class="agent-card-inner">
+          <div class="agent-dot"></div>
+          <div class="agent-role">PROOF PACKET</div>
+          <div class="agent-name">What was verified.</div>
+          <div class="agent-details">Exact commands, exit codes, scope tested, log paths. Ad-hoc vs canonical suite labeled. Non-claims stated explicitly.</div>
+        </div>
+      </div>
+      <div class="agent-card">
+        <div class="agent-card-inner">
+          <div class="agent-dot"></div>
+          <div class="agent-role">LANE SCOPE</div>
+          <div class="agent-name">What was touched.</div>
+          <div class="agent-details">Allowed paths vs actual touched paths. Scope violations go to manual review, not merge-ready.</div>
+        </div>
+      </div>
+    </div>
+
+    <h3 style="margin-top:2.5rem; font-size:1.25rem; font-weight:600; color:var(--text-primary);">Classification vocabulary</h3>
+    <p style="margin-top:1rem; color:var(--text-muted);">The gate produces one of these exact classifications:</p>
+    <ul class="rule-list" style="margin-top:1rem;">
+      <li><strong>merge_ready</strong> &mdash; proof validated, lane/scope clean, ready for human merge decision.</li>
+      <li><strong>clean_rebuild_required</strong> &mdash; source is dirty or untrusted; rebuild from clean state needed.</li>
+      <li><strong>blocked_missing_proof</strong> &mdash; no valid proof packet provided.</li>
+      <li><strong>blocked_failed_verification</strong> &mdash; proof packet exists but verification failed.</li>
+      <li><strong>manual_review_scope</strong> &mdash; lane/scope mismatch; requires manual review.</li>
+      <li><strong>manual_review_conflict</strong> &mdash; conflict with existing work; requires manual review.</li>
+      <li><strong>superseded</strong> &mdash; newer work exists; this packet is stale.</li>
+      <li><strong>rejected</strong> &mdash; explicitly rejected by policy.</li>
+    </ul>
+
+    <h3 style="margin-top:2.5rem; font-size:1.25rem; font-weight:600; color:var(--text-primary);">The contract</h3>
+    <ul class="rule-list" style="margin-top:1rem;">
+      <li><strong>No auto-merge:</strong> the gate classifies; it never merges. Human decision required.</li>
+      <li><strong>Proof required:</strong> missing or failed proof blocks merge-ready classification.</li>
+      <li><strong>Lane enforcement:</strong> scope violations go to manual review, not merge-ready.</li>
+      <li><strong>Dirty source blocking:</strong> untrusted worktrees cannot become merge-ready.</li>
+      <li><strong>Honesty in classification:</strong> every classification states what it is NOT claiming.</li>
+    </ul>
+
+    <p style="margin-top:2rem;"><a href="https://github.com/mbgulden/prismatic-engine/tree/main/prismatic" class="btn-ghost">Read the merge gate implementation</a></p>
+  </div>
+</section>
   <div class="container">
     <div class="section-label">Receipts</div>
     <h2 class="section-title">Two kinds of proof.</h2>
