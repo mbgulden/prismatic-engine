@@ -13,7 +13,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Prismatic duplicate title guard guide existing page — Prismatic Engine</title>
-<meta name="description" content="Prismatic duplicate title guard guide existing page: how Prismatic Engine detects and blocks duplicate title assets in the publish queue.">
+<meta name="description" content="Prismatic duplicate title guard guide existing page: a sourced advisory guide on duplicate title assets in the publish queue.">
 <link rel="canonical" href="https://prismaticengine.com/use-cases">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Prismatic Engine">
@@ -771,6 +771,9 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
     <h1>Prismatic duplicate title guard guide existing page</h1>
     <p>Agent work fails in ordinary ways: a confident summary, a dead provider, an edited record, a file nobody can attribute. Each scenario below maps one failure to what Prismatic Engine does about it, and labels the claim exactly as far as the evidence goes.</p>
     <p style="margin-top:1.5rem;"><span class="market-badge" style="position:static;">LIVE</span> code exists and was executed. <span class="market-badge" style="position:static;">ADVISORY</span> a real primitive exists; the surrounding system is not claimed. <span class="market-badge" style="position:static;">ROADMAP</span> documented future work. Full classification on the <a style="color:var(--text-primary);text-decoration:underline;" href="/evidence">Evidence</a> page.</p>
+    <div class="note-box">
+      <p><strong>Duplicate title guard (advisory).</strong> The engine's published claims are advisory: docs/architecture.md lists <code>prismatic/dedup.py</code> as a TTL-based event-level dedup helper used by the dispatcher, and the README's claims table records ~2.2&times; duplicate emission for independent verdicts until the item 1 dedupe gate. The page does not state that a duplicate title asset is detected or held; it points at the classification and the evidence.</p>
+    </div>
   </div>
 </section>
 <section class="scroll-reveal">
