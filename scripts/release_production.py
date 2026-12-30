@@ -119,6 +119,9 @@ def install_and_verify_clean_room(wheel_path: Path, venv_dir: Path, update_primi
     # Execute outside source tree in empty temporary directory with PYTHONPATH unset
     with tempfile.TemporaryDirectory() as empty_dir:
         clean_env = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"}
+        # The kanban adapter import is load-bearing: the completion hook
+        # (kanban-verify.sh) runs it from the deployed release, so a wheel
+        # missing it must fail here at deploy, not per completion.
         check_script = (
             "import sys, sysconfig, prismatic; "
             "from pathlib import Path; "
@@ -127,6 +130,7 @@ def install_and_verify_clean_room(wheel_path: Path, venv_dir: Path, update_primi
             "platlib = Path(sysconfig.get_path('platlib')).resolve(); "
             "assert mod.is_relative_to(purelib) or mod.is_relative_to(platlib), f'Source leakage: {mod}'; "
             "from prismatic.gateway.server import app; "
+            "import prismatic.review_factory.adapters.kanban; "
             "assert app is not None; "
             "print('Clean-room import verification successful:', mod)"
         )
