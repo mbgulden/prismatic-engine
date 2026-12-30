@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-N55QJBGG0S"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-N55QJBGG0S');
+</script>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prismatic advisory receipt operator existing page — Prismatic Engine</title>
+<meta name="description" content="Operator guidance for advisory receipt review with Prismatic Engine. Verdicts inform decisions; receipts document context. Early access guidance for teams.">
+<link rel="canonical" href="https://prismaticengine.com/how-it-works">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Prismatic Engine">
+<meta property="og:title" content="Prismatic advisory receipt operator existing page — Prismatic Engine">
+<meta property="og:description" content="Operator guidance for advisory receipt review with Prismatic Engine. Verdicts inform decisions; receipts document context. Early access guidance for teams.">
+<meta property="og:url" content="https://prismaticengine.com/how-it-works">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Prismatic advisory receipt operator existing page — Prismatic Engine">
+<meta name="twitter:description" content="Operator guidance for advisory receipt review with Prismatic Engine. Verdicts inform decisions; receipts document context. Early access guidance for teams.">
+<meta name="theme-color" content="#080809">
+<script>document.documentElement.classList.add('js');</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;700&family=Geist:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="/prismatic_logo_icon.png?v=2">
+<style>
+:root {
+  --bg-obsidian: #080809;
+  --bg-chassis: #121217;
+  --bg-charcoal: #0e0e12;
+  --border-steel: #222226;
+  --border-active: #3A3A42;
+  --text-primary: #F5F5F7;
+  --text-muted: #8E8E93;
+  --white-beam: #FFFFFF;
+  --color-agy: #ff4545;
+  --color-jules: #ff9f1c;
+  --color-bolt: #ffcc00;
+  --color-hermes: #00e676;
+  --color-codex: #00b0ff;
+  --color-research: #d500f9;
+  --font-sans: 'Geist', 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: 'Geist Mono', 'JetBrains Mono', monospace;
+  --gradient-spectrum: linear-gradient(90deg, #E74C3C 0%, #F39C12 20%, #F1C40F 40%, #2ECC71 60%, #3498DB 80%, #9B59B6 100%);
+  --glass-bg: rgba(18, 18, 20, 0.65);
+  --glass-border: rgba(255, 255, 255, 0.05);
+  --glass-shadow: rgba(0, 0, 0, 0.4);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background-color: var(--bg-obsidian);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: 
+    linear-gradient(var(--border-steel) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border-steel) 1px, transparent 1px);
+  background-size: 40px 40px;
+  opacity: 0.12;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.container { max-width: 1200px; margin: 0 auto; padding: 0 2rem; position: relative; z-index: 1; }
+
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: var(--bg-obsidian); }
+::-webkit-scrollbar-thumb { background: var(--border-steel); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--border-active); }
+
+nav {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(10,10,11,0.85);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border-steel);
+  padding: 1rem 0;
+}
+nav .container { display: flex; align-items: center; justify-content: space-between; }
+nav .logo { font-weight: 600; font-size: 1.1rem; color: var(--text-primary); text-decoration: none; }
+nav ul { display: flex; gap: 2rem; list-style: none; }
+nav a { color: var(--text-muted); text-decoration: none; transition: color 0.2s; }
+nav a:hover { color: var(--text-primary); }
+
+.hero {
+  padding: 6rem 0 4rem;
+  text-align: center;
+  border-bottom: 1px solid var(--border-steel);
+}
+
+h1 {
+  font-size: 3rem;
+  font-weight: 800;
+  line-height: 1.1;
+  margin-bottom: 1.5rem;
+  background: var(--gradient-spectrum);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.subtitle {
+  font-size: 1.25rem;
+  color: var(--text-muted);
+  max-width: 700px;
+  margin: 0 auto 2rem;
+  line-height: 1.5;
+}
+
+section {
+  padding: 4rem 0;
+  border-bottom: 1px solid var(--border-steel);
+}
+
+section h2 {
+  font-size: 2rem;
+  font-weight: 600;
+  margin-bottom: 1.5rem;
+  color: var(--text-primary);
+}
+
+section p {
+  font-size: 1.1rem;
+  color: var(--text-muted);
+  margin-bottom: 1rem;
+  line-height: 1.7;
+}
+
+section ul {
+  list-style: none;
+  margin: 1.5rem 0;
+}
+
+section li {
+  padding: 0.75rem 0;
+  padding-left: 1.5rem;
+  position: relative;
+  color: var(--text-muted);
+  line-height: 1.6;
+}
+
+section li::before {
+  content: '→';
+  position: absolute;
+  left: 0;
+  color: var(--color-codex);
+}
+
+.cta-button {
+  display: inline-block;
+  padding: 1rem 2rem;
+  background: var(--color-codex);
+  color: var(--bg-obsidian);
+  text-decoration: none;
+  font-weight: 600;
+  border-radius: 8px;
+  transition: all 0.2s;
+  margin-top: 1rem;
+}
+
+.cta-button:hover {
+  background: var(--color-hermes);
+  transform: translateY(-2px);
+}
+
+footer {
+  padding: 3rem 0;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+footer a {
+  color: var(--text-muted);
+  text-decoration: underline;
+}
+
+@media (max-width: 768px) {
+  h1 { font-size: 2rem; }
+  .subtitle { font-size: 1.1rem; }
+  nav ul { display: none; }
+  section { padding: 3rem 0; }
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="container">
+    <a href="/" class="logo">Prismatic Engine</a>
+    <ul>
+      <li><a href="/how-it-works">How It Works</a></li>
+      <li><a href="/evidence">Evidence</a></li>
+      <li><a href="/use-cases">Use Cases</a></li>
+    </ul>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="container">
+    <h1>Prismatic advisory receipt operator existing page</h1>
+    <p class="subtitle">Operator guidance for teams reviewing advisory verdicts and receipts from Prismatic Engine during early access.</p>
+  </div>
+</div>
+
+<section>
+  <div class="container">
+    <h2>What advisory verdicts and receipts do today</h2>
+    <p>Prismatic Engine produces advisory verdicts and receipts for the work it coordinates. A verdict is the engine's assessment of a run: CLEAN, REPAIR, REJECT, ESCALATE, or BLOCKED. A receipt is the record of what happened: the task, the outcome, and the steps behind it.</p>
+    <p>Both are advisory. The engine's output informs your decisions, and the record supports your review, but neither one acts as binding enforcement. If you want an assessment treated as a gate for a team or project, you or your designated reviewer make that call and act on it.</p>
+  </div>
+</section>
+
+<section>
+  <div class="container">
+    <h2>Operator questions for early access teams</h2>
+    <p>This section is advice for teams deciding whether early access fits their workflow, not a commitment on anyone's behalf. Discuss these questions with your team before expanding the pattern:</p>
+    <ul>
+      <li>What scope do you route through the engine per week or per sprint? Start with a single, well-defined piece of work.</li>
+      <li>Who reads each advisory verdict, and what do they do with it? Assign the role rather than assume it.</li>
+      <li>How do you check the receipt against what actually happened on your side? Compare the two, then decide together whether the verdict changed your next step.</li>
+      <li>What happens when a verdict is contested or unexpected? Agree up front on how contested verdicts are escalated and who holds the final call.</li>
+      <li>How often does your team read receipts? A small weekly loop keeps expectations concrete while the product is still early.</li>
+      <li>Where is the line between advisory input and binding enforcement? Binding enforcement is not live in Prismatic today; if a workflow requires a hard gate, keep a human decision point in the chain for now.</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <div class="container">
+    <h2>What to watch for as the product develops</h2>
+    <p>Because Prismatic is in early access, features and behavior can change. Roadmap ideas belong to the future and are labeled as planned, not as current capability.</p>
+    <p>When you plan around Prismatic, plan around the live advisory behavior: verdicts you read, receipts you review, and decisions you make. Avoid building a process that assumes the engine enforces outcomes on its own, because that is not live today.</p>
+    <p>The goal is to judge the advisory output on its own record, week by week.</p>
+  </div>
+</section>
+
+<section>
+  <div class="container" style="text-align: center;">
+    <h2>Next step</h2>
+    <p>If your team wants to try this pattern, start small, read every verdict and receipt, and discuss what you find before you expand the workflow.</p>
+    <a href="/" class="cta-button" onclick="gtag('event', 'cta_click', {'event_category': 'engagement', 'event_label': 'early_access_cta'});">Learn about early access</a>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <p>&copy; 2026 Prismatic Engine. <a href="/">Return to homepage</a></p>
+  </div>
+</footer>
+
+</body>
+</html>
