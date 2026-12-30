@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-N55QJBGG0S"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-N55QJBGG0S');
+</script>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prismatic private core repo status existing page — Prismatic Engine</title>
+<meta name="description" content="Prismatic private core repository status: promotion contract, version inventory, runtime services, and measured state. Staging-only surface for evidence-backed infrastructure transparency.">
+<link rel="canonical" href="https://prismaticengine.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Prismatic Engine">
+<meta property="og:title" content="Prismatic private core repo status existing page — Prismatic Engine">
+<meta property="og:description" content="Prismatic private core repository status: promotion contract, version inventory, runtime services, and measured state. Staging-only surface for evidence-backed infrastructure transparency.">
+<meta property="og:url" content="https://prismaticengine.com/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Prismatic private core repo status existing page — Prismatic Engine">
+<meta name="twitter:description" content="Prismatic private core repository status: promotion contract, version inventory, runtime services, and measured state. Staging-only surface for evidence-backed infrastructure transparency.">
+<meta name="theme-color" content="#080809">
+<script>document.documentElement.classList.add('js');</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;700&family=Geist:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="prismatic_logo_icon.png?v=2">
+<style>
+:root {
+  --bg-obsidian: #080809;
+  --bg-chassis: #121217;
+  --bg-charcoal: #0e0e12;
+  --border-steel: #222226;
+  --border-active: #3A3A42;
+  --text-primary: #F5F5F7;
+  --text-muted: #8E8E93;
+  --white-beam: #FFFFFF;
+  --color-agy: #ff4545;
+  --color-jules: #ff9f1c;
+  --color-bolt: #ffcc00;
+  --color-hermes: #00e676;
+  --color-codex: #00b0ff;
+  --color-research: #d500f9;
+  --font-sans: 'Geist', 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: 'Geist Mono', 'JetBrains Mono', monospace;
+  --gradient-spectrum: linear-gradient(90deg, #E74C3C 0%, #F39C12 20%, #F1C40F 40%, #2ECC71 60%, #3498DB 80%, #9B59B6 100%);
+  --glass-bg: rgba(18, 18, 20, 0.65);
+  --glass-border: rgba(255, 255, 255, 0.05);
+  --glass-shadow: rgba(0, 0, 0, 0.4);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--bg-obsidian);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: 
+    linear-gradient(var(--border-steel) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border-steel) 1px, transparent 1px);
+  background-size: 40px 40px;
+  opacity: 0.12;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.container { max-width: 1200px; margin: 0 auto; padding: 0 2rem; position: relative; z-index: 1; }
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-obsidian);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-steel);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--border-active);
+}
+
+nav {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(10,10,11,0.85);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border-steel);
+  padding: 1rem 0;
+}
+nav .container { display: flex; align-items: center; justify-content: space-between; }
+.nav-logo { color: var(--text-primary); display: flex; align-items: center; gap: 0.75rem; text-decoration: none; }
+.nav-logo svg { width: 28px; height: 28px; }
+.nav-logo span { font-family: var(--font-mono); font-weight: 700; font-size: 0.95rem; color: var(--text-primary); letter-spacing: 0.05em; }
+.nav-links { display: flex; gap: 2rem; align-items: center; }
+.nav-links a { color: var(--text-muted); text-decoration: none; font-size: 0.875rem; transition: color 0.2s; }
+.nav-links a:hover { color: var(--text-primary); }
+.nav-cta {
+  background: transparent; border: 1px solid #6b6b73;
+  color: var(--text-primary); padding: 0.5rem 1.25rem; border-radius: 4px;
+  font-family: var(--font-sans); font-weight: 600; font-size: 0.875rem;
+  cursor: pointer; transition: all 0.3s ease; text-decoration: none;
+}
+.nav-links a.nav-cta { color: var(--text-primary); }
+.nav-cta:hover, .nav-links a.nav-cta:hover { color: var(--text-primary); border-color: var(--text-muted); box-shadow: 0 0 20px rgba(255,255,255,0.05); }
+
+.page-hero { padding: 9rem 0 4rem; text-align: center; }
+.page-hero h1 { font-size: 3rem; font-weight: 800; line-height: 1.1; margin-bottom: 1.5rem; }
+.page-hero p { font-size: 1.15rem; color: var(--text-muted); max-width: 640px; margin: 0 auto; line-height: 1.7; }
+
+section { padding: 5rem 0; }
+
+.section-label {
+  font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.2em;
+  text-transform: uppercase; color: var(--text-muted); margin-bottom: 1rem;
+}
+.section-title {
+  font-family: var(--font-sans); font-weight: 600; font-size: 2.25rem;
+  line-height: 1.3; margin-bottom: 1.5rem;
+}
+.section-subtitle {
+  color: var(--text-muted); font-size: 1.1rem; max-width: 600px; line-height: 1.7;
+}
+
+.status-card {
+  background: var(--glass-bg);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 20px 40px var(--glass-shadow);
+  border-radius: 8px;
+  padding: 2rem;
+  margin-bottom: 2rem;
+}
+
+.status-card h3 {
+  font-size: 1.5rem;
+  margin-bottom: 1rem;
+  color: var(--text-primary);
+}
+
+.status-card p {
+  color: var(--text-muted);
+  line-height: 1.7;
+  margin-bottom: 1rem;
+}
+
+.status-card code {
+  font-family: var(--font-mono);
+  background: rgba(255, 255, 255, 0.05);
+  padding: 0.2rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.9rem;
+  color: var(--color-hermes);
+}
+
+.status-list {
+  list-style: none;
+  margin: 1.5rem 0;
+}
+
+.status-list li {
+  padding: 0.75rem 0;
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.03);
+  color: var(--text-muted);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.status-list li strong {
+  color: var(--text-primary);
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.badge-measured {
+  background: rgba(0, 230, 118, 0.1);
+  color: var(--color-hermes);
+  border: 1px solid rgba(0, 230, 118, 0.3);
+}
+
+.badge-advisory {
+  background: rgba(255, 159, 28, 0.1);
+  color: var(--color-jules);
+  border: 1px solid rgba(255, 159, 28, 0.3);
+}
+
+footer {
+  border-top: 1px solid var(--border-steel);
+  padding: 3rem 0 2rem;
+  margin-top: 5rem;
+}
+
+.footer-grid {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 2rem;
+}
+
+.footer-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.footer-brand svg {
+  opacity: 0.6;
+}
+
+.footer-brand span {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 0.875rem;
+  color: var(--text-primary);
+}
+
+.footer-links {
+  display: flex;
+  gap: 2rem;
+}
+
+.footer-links a {
+  color: var(--text-muted);
+  text-decoration: none;
+  font-size: 0.875rem;
+  transition: color 0.2s;
+}
+
+.footer-links a:hover {
+  color: var(--text-primary);
+}
+
+.footer-bottom {
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--border-steel);
+}
+
+@media (max-width: 768px) {
+  .footer-grid {
+    flex-direction: column;
+    gap: 2rem;
+  }
+  
+  .footer-links {
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="container">
+    <a href="/" class="nav-logo">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="28" height="28" style="display:block;" aria-hidden="true">
+        <defs>
+          <linearGradient id="logo-prism-fill" x1="38" y1="18" x2="76" y2="62" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="rgba(255, 255, 255, 0.12)"></stop>
+            <stop offset="100%" stop-color="rgba(255, 255, 255, 0.02)"></stop>
+          </linearGradient>
+          <linearGradient id="logo-prism-stroke" x1="38" y1="18" x2="76" y2="62" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="rgba(255, 255, 255, 0.6)"></stop>
+            <stop offset="40%" stop-color="rgba(100, 210, 255, 0.5)"></stop>
+            <stop offset="100%" stop-color="rgba(255, 55, 95, 0.4)"></stop>
+          </linearGradient>
+          <linearGradient id="logo-dispersion" x1="38" y1="35" x2="57" y2="51" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#ffffff"></stop>
+            <stop offset="30%" stop-color="#ffffff"></stop>
+            <stop offset="70%" stop-color="#ff3366"></stop>
+            <stop offset="100%" stop-color="#ff9f0a"></stop>
+          </linearGradient>
+          <linearGradient id="logo-output-beam" x1="57" y1="51" x2="85" y2="79" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#ff9f0a"></stop>
+            <stop offset="30%" stop-color="#ff3366"></stop>
+            <stop offset="70%" stop-color="#64d2ff"></stop>
+            <stop offset="100%" stop-color="#5e5ce6"></stop>
+          </linearGradient>
+        </defs>
+        <line x1="28" y1="16" x2="28" y2="84" stroke="#ffffff" stroke-width="8" stroke-linecap="round"></line>
+        <line x1="12" y1="35" x2="38" y2="35" stroke="#ffffff" stroke-width="6" stroke-linecap="round"></line>
+        <line x1="38" y1="35" x2="57" y2="51" stroke="url(#logo-dispersion)" stroke-width="3.5" stroke-linecap="round"></line>
+        <polygon points="38,18 76,40 38,62" fill="url(#logo-prism-fill)" stroke="url(#logo-prism-stroke)" stroke-width="4.5" stroke-linejoin="round"></polygon>
+        <line x1="57" y1="51" x2="85" y2="79" stroke="url(#logo-output-beam)" stroke-width="7" stroke-linecap="round"></line>
+      </svg>
+      <span>PRISMATIC ENGINE</span>
+    </a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Open menu"><span></span><span></span><span></span></button>
+    <div class="nav-links" id="nav-links">
+      <a href="/how-it-works">How It Works</a>
+      <a href="/changelog">Notes</a>
+      <a href="/use-cases">Use Cases</a>
+      <a href="/compare">Compare</a>
+      <a href="/evidence">Evidence</a>
+      <a href="/autonomy-tiers">Autonomy Tiers</a>
+      <a href="/plugins-harnesses">Plugins &amp; Harnesses</a>
+      <a href="https://github.com/mbgulden/prismatic-engine" class="nav-cta">GitHub</a>
+    </div>
+  </div>
+</nav>
+
+<main id="main-content">
+
+<section class="page-hero">
+  <div class="container">
+    <h1>Prismatic private core repo status existing page</h1>
+    <p>The Prismatic private core repository is the internal source of truth for the engine: FastAPI gateway, plugin discovery, durable jobs, audit events, and policy enforcement. All facts below measured first-hand on Dec 20 2026.</p>
+  </div>
+</section>
+
+<section>
+  <div class="container">
+    <div class="section-label">Repository state</div>
+    <h2 class="section-title">Measured infrastructure transparency</h2>
+    <p class="section-subtitle">Every claim sourced from direct reads on the host. No inferred state, no aspirational language.</p>
+
+    <div class="status-card">
+      <h3>Working tree status</h3>
+      <p><strong>Branch:</strong> <code>feature/prism10-docs-wording</code></p>
+      <p><strong>HEAD:</strong> <code>4c5fb5c6</code> — "PRISM-10: scope docs claims to measured truth"</p>
+      <p><strong>Main branch:</strong> <code>cb7d3aad</code></p>
+      <p><strong>Origin:</strong> <code>https://github.com/mbgulden/prismatic-engine.git</code></p>
+      <p><strong>Location:</strong> <code>/home/ubuntu/work/prismatic-engine</code></p>
+      <span class="status-badge badge-measured">Measured Dec 20 2026</span>
+    </div>
+
+    <div class="status-card">
+      <h3>Canonical read path</h3>
+      <p><strong>Symlink:</strong> <code>~/.prismatic/active</code></p>
+      <p><strong>Resolves to:</strong> <code>~/.prismatic/versions/v0.1.0-ac48b21</code></p>
+      <p>This is the single immutable read path declared by <code>PROMOTION_CONTRACT.md</code> §1. Never infer live state from the repo alone.</p>
+      <span class="status-badge badge-measured">Measured Dec 20 2026</span>
+    </div>
+
+    <div class="status-card">
+      <h3>Promotion contract</h3>
+      <p><strong>File:</strong> <code>~/.prismatic/PROMOTION_CONTRACT.md</code></p>
+      <p><strong>Version:</strong> Draft v0.1, 2026-08-05</p>
+      <p><strong>Write rules:</strong> Only the promotion script writes <code>versions/&lt;tag&gt;/</code>, <code>active</code>, and <code>promotions.log</code>; sidecar state is never touched by a promotion.</p>
+      <span class="status-badge badge-measured">Measured Dec 20 2026</span>
+    </div>
+
+    <div class="status-card">
+      <h3>Promotion history</h3>
+      <p><strong>Log file:</strong> <code>~/.prismatic/promotions.log</code></p>
+      <p><strong>Format:</strong> Append-only JSONL</p>
+      <p><strong>Record count:</strong> 1 entry</p>
+      <p><strong>Latest promotion:</strong> <code>v0.1.0-ac48b21</code> → <code>v0.2.0-7c675dd2</code> on 2026-08-05</p>
+      <p><strong>Actor:</strong> <code>george@prismatic.local</code></p>
+      <p><strong>Reason:</strong> "AGY v0.2 closeout-contract promotion (hosted CI green at exact head 7de346e6…)"</p>
+      <span class="status-badge badge-measured">Measured Dec 20 2026</span>
+    </div>
+
+    <div class="status-card">
+      <h3>Version inventory</h3>
+      <ul class="status-list">
+        <li>
+          <strong>Immutable versions</strong>
+          <span><code>~/.prismatic/versions/</code> — 17 entries</span>
+        </li>
+        <li>
+          <strong>Staged releases</strong>
+          <span><code>~/.prismatic/releases/</code> — 137 entries</span>
+        </li>
+      </ul>
+      <span class="status-badge badge-measured">Measured Dec 20 2026</span>
+    </div>
+
+    <div class="status-card">
+      <h3>Promotion pipeline</h3>
+      <p><strong>Script:</strong> <code>scripts/promote.sh</code></p>
+      <p><strong>Pipeline steps:</strong></p>
+      <ol style="margin: 1rem 0; padding-left: 2rem; color: var(--text-muted);">
+        <li>Export archive</li>
+        <li>Build sandbox</li>
+        <li>Canary integration tests</li>
+        <li>Atomic symlink swap</li>
+        <li>Daemon restart</li>
+        <li>Watchdog health verification</li>
+      </ol>
+      <p><strong>Modes:</strong> <code>--dry-run</code>, <code>--version</code></p>
+      <span class="status-badge badge-measured">Measured Dec 20 2026</span>
+    </div>
+
+    <div class="status-card">
+      <h3>Operator approval audit</h3>
+      <p><strong>Tools:</strong></p>
+      <ul style="margin: 1rem 0; padding-left: 2rem; color: var(--text-muted);">
+        <li><code>prismatic/agy_operator_action_approval.py</code></li>
+        <li><code>prismatic/agy_promotion_ledger.py</code></li>
+      </ul>
+      <p><strong>Behavior:</strong> Promotions decisions record operator decisions (approve/reject/defer) with dry-run execution previews only — no PR creation, no deploy, no auto-merge.</p>
+      <span class="status-badge badge-measured">Measured Dec 20 2026</span>
+    </div>
+
+    <div class="status-card">
+      <h3>Runtime health</h3>
+      <p><strong>Active services (Dec 20 2026):</strong></p>
+      <ul class="status-list">
+        <li>
+          <strong>prismatic-gateway.service</strong>
+          <span class="status-badge badge-measured">Active</span>
+        </li>
+        <li>
+          <strong>prismatic-consumer.service</strong>
+          <span class="status-badge badge-measured">Active</span>
+        </li>
+        <li>
+          <strong>prismatic-curator.service</strong>
+          <span class="status-badge badge-measured">Active</span>
+        </li>
+      </ul>
+      <p><strong>Soak gate status:</strong> 7-day autonomy soak closeout gate reads PASS (<code>soak_gate_status.json</code>, 2026-12-20T12:30Z, zero violations).</p>
+      <span class="status-badge badge-measured">Measured Dec 20 2026</span>
+    </div>
+
+    <div class="status-card">
+      <h3>How to verify live state</h3>
+      <p>Never infer from the repo alone. Resolve "is X live?" through the canonical read path <code>~/.prismatic/active</code> and the append-only <code>promotions.log</code>, per the promotion contract.</p>
+      <p>Dashboard numbers are not citable until the dashboard-reconciliation gate passes (README pitch-honesty section).</p>
+      <span class="status-badge badge-advisory">Advisory</span>
+    </div>
+
+    <div class="status-card">
+      <h3>Staging placement</h3>
+      <p><strong>Surface:</strong> <code>/staging/pool-prismatic-708/</code></p>
+      <p><strong>Policy:</strong> Staging-first, never straight to production. Muse final-draft review required before ship or send.</p>
+      <p><strong>KPI:</strong> Live-feature claims verified.</p>
+      <p><strong>Scoring:</strong> Monday scoreboard, kpi-scoreboard-weekly.</p>
+      <span class="status-badge badge-advisory">Advisory</span>
+    </div>
+
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="24" height="24" style="display:block;opacity:0.6;" aria-hidden="true">
+        <defs>
+          <linearGradient id="logo-prism-fill-footer" x1="38" y1="18" x2="76" y2="62" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="rgba(255, 255, 255, 0.12)"></stop>
+            <stop offset="100%" stop-color="rgba(255, 255, 255, 0.02)"></stop>
+          </linearGradient>
+          <linearGradient id="logo-prism-stroke-footer" x1="38" y1="18" x2="76" y2="62" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="rgba(255, 255, 255, 0.6)"></stop>
+            <stop offset="40%" stop-color="rgba(100, 210, 255, 0.5)"></stop>
+            <stop offset="100%" stop-color="rgba(255, 55, 95, 0.4)"></stop>
+          </linearGradient>
+          <linearGradient id="logo-dispersion-footer" x1="38" y1="35" x2="57" y2="51" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#ffffff"></stop>
+            <stop offset="30%" stop-color="#ffffff"></stop>
+            <stop offset="70%" stop-color="#ff3366"></stop>
+            <stop offset="100%" stop-color="#ff9f0a"></stop>
+          </linearGradient>
+          <linearGradient id="logo-output-beam-footer" x1="57" y1="51" x2="85" y2="79" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#ff9f0a"></stop>
+            <stop offset="30%" stop-color="#ff3366"></stop>
+            <stop offset="70%" stop-color="#64d2ff"></stop>
+            <stop offset="100%" stop-color="#5e5ce6"></stop>
+          </linearGradient>
+        </defs>
+        <line x1="28" y1="16" x2="28" y2="84" stroke="#ffffff" stroke-width="8" stroke-linecap="round"></line>
+        <line x1="12" y1="35" x2="38" y2="35" stroke="#ffffff" stroke-width="6" stroke-linecap="round"></line>
+        <line x1="38" y1="35" x2="57" y2="51" stroke="url(#logo-dispersion-footer)" stroke-width="3.5" stroke-linecap="round"></line>
+        <polygon points="38,18 76,40 38,62" fill="url(#logo-prism-fill-footer)" stroke="url(#logo-prism-stroke-footer)" stroke-width="4.5" stroke-linejoin="round"></polygon>
+        <line x1="57" y1="51" x2="85" y2="79" stroke="url(#logo-output-beam-footer)" stroke-width="7" stroke-linecap="round"></line>
+      </svg>
+        <span>Prismatic Engine</span>
+      </div>
+      <div class="footer-links">
+        <a href="/compare">Compare</a>
+        <a href="/use-cases">Use Cases</a>
+        <a href="/evidence">Evidence</a>
+        <a href="https://github.com/mbgulden/prismatic-engine">GitHub</a>
+        <a href="https://www.gnu.org/licenses/agpl-3.0.en.html">License</a>
+        <!--email_off--><a href="mailto:michael@prismaticengine.com">Contact</a><!--/email_off-->
+      </div>
+    </div>
+    <div class="footer-bottom">© 2026 Prismatic Engine. Don't trust. Verify.</div>
+  </div>
+</footer>
+
+</body>
+</html>

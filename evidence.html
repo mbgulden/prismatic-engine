@@ -12,17 +12,17 @@
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Evidence &mdash; Prismatic Engine</title>
-<meta name="description" content="Auditable Prismatic Engine claims, classified LIVE, ADVISORY, or ROADMAP, with the demo commands that reproduce each one.">
+<title>Prismatic red merge rule explainer existing page &mdash; Prismatic Engine</title>
+<meta name="description" content="Prismatic red merge rule explainer: advisory policy feature, inert until armed by owner, no binding gating. Shipped vs roadmap classified.">
 <link rel="canonical" href="https://prismaticengine.com/evidence">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Prismatic Engine">
-<meta property="og:title" content="Evidence — Prismatic Engine">
-<meta property="og:description" content="Every public claim, classified LIVE, ADVISORY, or ROADMAP, with reproduction commands.">
+<meta property="og:title" content="Prismatic red merge rule explainer existing page — Prismatic Engine">
+<meta property="og:description" content="Prismatic red merge rule explainer: advisory policy feature, inert until armed by owner, no binding gating. Shipped vs roadmap classified.">
 <meta property="og:url" content="https://prismaticengine.com/evidence">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="Evidence — Prismatic Engine">
-<meta name="twitter:description" content="Every public claim, classified LIVE, ADVISORY, or ROADMAP, with reproduction commands.">
+<meta name="twitter:title" content="Prismatic red merge rule explainer existing page">
+<meta name="twitter:description" content="Prismatic red merge rule explainer: advisory policy feature, inert until armed by owner, no binding gating. Shipped vs roadmap classified.">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
 {"@type":"Organization","name":"Prismatic Engine","url":"https://prismaticengine.com/","logo":"https://prismaticengine.com/prismatic_logo.svg"},
@@ -768,7 +768,7 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
 <section class="page-hero">
   <div class="container">
     <div class="hero-label">Evidence</div>
-    <h1>Evidence</h1>
+    <h1>Prismatic red merge rule explainer existing page</h1>
     <p>Your agents say they are done. Prove it. Every claim on this site is classified below, and each class means exactly what it says. Claims were exercised first-hand against the code on December 13&ndash;14, 2026, including tamper, wrong-key, and empty-evidence negative cases. Fleet coverage rows below were measured December 14&ndash;15, 2026.</p>
     <p style="margin-top:1.5rem;"><span class="market-badge" style="position:static;">LIVE</span> code exists and was executed successfully. <span class="market-badge" style="position:static;">ADVISORY</span> a real primitive exists; the surrounding system is not claimed. <span class="market-badge" style="position:static;">ROADMAP</span> documented future work; no enforcing code yet.</p>
   </div>
@@ -787,6 +787,26 @@ PYTHONPATH=src python3 -m prismatic_engine verify /tmp/prismatic-demo/merge-rece
 PYTHONPATH=src python3 -m prismatic_engine validate /tmp/prismatic-demo/signal.json
 PYTHONPATH=src python3 -m unittest discover -s tests -v</pre></div>
 <p>Then tamper with any signed field in the receipt and verify again: verification fails with exit code 1. Verifying without <code>--pubkey</code> proves internal consistency only, and the CLI says so.</p>
+  </div>
+</section>
+<section class="scroll-reveal">
+  <div class="container">
+    <div class="section-label">Advisory Policy</div>
+    <h2 class="section-title">Red merge rule explainer</h2>
+<p>The red merge rule is an advisory policy feature within Prismatic. It operates as guidance that does not enforce binding gates or block operations.</p>
+<p><strong>Current State (Advisory):</strong> Prismatic policies, including the red merge rule, remain inert until an owner explicitly arms them. When armed, the rule provides advisory recommendations but does not prevent merges or operations. No binding gating: the rule does not enforce policy decisions.</p>
+<p><strong>Shipped vs Roadmap:</strong></p>
+<ul class="rule-list">
+<li><strong>Shipped:</strong> Advisory policy framework with capability for an owner to arm specific rules. Decisions are emitted as Ed25519-signed signals and logged for audit.</li>
+<li><strong>Roadmap:</strong> Binding mode for the foreman gate, and a Hermes plugin wrapping the gate core, both gated on owner decision and adapter evidence.</li>
+</ul>
+<p><strong>Important Distinctions:</strong></p>
+<ul class="rule-list">
+<li>The red merge rule is an advisory policy feature within Prismatic, inert until an owner arms it.</li>
+<li>It is not a binding gate or enforcement mechanism.</li>
+<li>It is not a publicly released feature; availability depends on the owner's arming decision.</li>
+</ul>
+<p><strong>For More Information:</strong> Red merge rule details are documented in the Prismatic source documentation. This explainer describes the feature as documented, maintaining the distinction between advisory capability and binding enforcement. The full classification of shipped vs roadmap features appears in the sections above and below.</p>
   </div>
 </section>
 <section class="scroll-reveal">

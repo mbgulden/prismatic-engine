@@ -12,8 +12,8 @@
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>How It Works &mdash; Prismatic Engine</title>
-<meta name="description" content="How Prismatic Engine verifies agent work: the Guide-Produce-Verify-Solve loop, the verification contract, and signed run and merge receipts.">
+<title>Prismatic consumer wiring guide existing page &mdash; Prismatic Engine</title>
+<meta name="description" content="Prismatic consumer wiring guide: every artifact names its consumer, ships exact copy, and wires delivery in the same task. Advisory only, never binding.">
 <link rel="canonical" href="https://prismaticengine.com/how-it-works">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Prismatic Engine">
@@ -762,7 +762,7 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
 <section class="page-hero">
   <div class="container">
     <div class="hero-label">How it works</div>
-    <h1>Don&rsquo;t trust. Verify.</h1>
+    <h1>Prismatic consumer wiring guide existing page</h1>
     <p>Prismatic treats everything an agent produces as a proposal. Only verified evidence counts as completion.</p>
   </div>
 </section><section class="scroll-reveal">
@@ -809,9 +809,57 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
     <h2 class="section-title">The factory floor.</h2>
     <p class="section-subtitle">In production the loop runs as a review factory &mdash; the <code>prismatic/review_factory</code> package. Work arrives as kanban tasks carrying acceptance criteria. A deterministic verifier runs first, a receipt judge checks the evidence bundle, and verdicts land on the pull request. Merges execute under standing policy, and a learn loop feeds every outcome back into the trust ledger.</p>
     <p style="margin-top:1.5rem;">Judgment, kept advisory. The factory labels what it sees. Deterministic labels record facts. Judgment labels (JEV) call out risk, scope creep, intent drift, and thin tests. A judgment label is metadata, never authorization: it cannot close, merge, revert, or retry anything. Each label class earns the right to act only after a 14-day advisory soak at 90% agreement with human calls, and the judgment path ships off by default until it does.</p>
-    <p style="margin-top:1.5rem;"><a href="https://github.com/mbgulden/prismatic-engine/tree/main/prismatic/review_factory" class="btn-ghost">See the review factory package</a></p>
+    <p style="margin-top:1.5rem;"><a href="https://github.com/mbgulden/prismatic-engine/tree/main/prismatic/review_factory" class="btn-ghost"></section><section class="scroll-reveal">
+  <div class="container">
+    <div class="section-label">Reading verdicts</div>
+    <h2 class="section-title">How to read an advisory verdict.</h2>
+    <p class="section-subtitle">Prismatic is a multi-agent orchestration engine in early access. It produces advisory verdicts and receipts. This guide explains how to read a verdict while Prismatic is in early access.</p>
+    <p style="margin-top:1.5rem;">Use this guide the first time you open a verdict. Read it before you act, and read it again when the advice matters to a decision.</p>
+    
+    <h3 style="margin-top:2rem;font-family:var(--font-mono);font-size:1rem;letter-spacing:0.05em;color:var(--text-muted);">WHAT AN ADVISORY VERDICT IS</h3>
+    <p style="margin-top:0.75rem;">An advisory verdict is guidance from the multi-agent engine. It is not a binding enforcement decision. Binding enforcement is not live. T1 arming is a separate decision, and no one should describe enforcement as armed or binding. Read a verdict as advice about what the engine suggests, not as a command that the engine has already carried out. A verdict describes what the engine suggests; it does not describe what someone decided after reading it.</p>
+    
+    <h3 style="margin-top:2rem;font-family:var(--font-mono);font-size:1rem;letter-spacing:0.05em;color:var(--text-muted);">READ THE VERDICT WITH ITS RECEIPT</h3>
+    <p style="margin-top:0.75rem;">A verdict comes with a receipt. Read the two together so you can see what the engine produced and what it advised. The receipt is part of the same output, not a separate document you need to track down. If a reader has only the verdict, the pair is incomplete. Keep the receipt with the verdict so the pair stays together.</p>
+    
+    <h3 style="margin-top:2rem;font-family:var(--font-mono);font-size:1rem;letter-spacing:0.05em;color:var(--text-muted);">TREAT THE VERDICT AS A PROPOSAL TO DISCUSS</h3>
+    <p style="margin-top:0.75rem;">Treat a verdict as a proposal to discuss with the people affected. An advisory verdict helps a team decide what to try; it does not decide for them. Put the verdict in front of the relevant people, state what it suggests, and let them respond. If the verdict would change how you work, raise it as a question to discuss rather than acting on it alone.</p>
+    
+    <h3 style="margin-top:2rem;font-family:var(--font-mono);font-size:1rem;letter-spacing:0.05em;color:var(--text-muted);">CHECK THE SCOPE BEFORE YOU ACT</h3>
+    <p style="margin-top:0.75rem;">Before you act on a verdict, check what it covers and when it was produced. A verdict is only as useful as the scope it was written for. If the situation has changed since the verdict was produced, treat the advice as stale and ask for a fresh one. This is advice, not a guarantee that a fresh verdict will change the outcome.</p>
+    
+    <h3 style="margin-top:2rem;font-family:var(--font-mono);font-size:1rem;letter-spacing:0.05em;color:var(--text-muted);">WHAT IS NOT LIVE</h3>
+    <p style="margin-top:0.75rem;">Binding enforcement is not live. T1 arming is a decision, not a default. Do not describe enforcement as armed, binding, or automatic. If you need binding enforcement, that is a separate decision with its own owners, not a feature of early access.</p>
+    
+    <h3 style="margin-top:2rem;font-family:var(--font-mono);font-size:1rem;letter-spacing:0.05em;color:var(--text-muted);">A PRACTICAL READING ROUTINE</h3>
+    <p style="margin-top:0.75rem;">Read the headline, then the details, then the receipt. Ask what the engine is suggesting, what it does not cover, and who should discuss it next. Write down the questions the verdict raises. Bring them to the next conversation.</p>
   </div>
 </section><section class="scroll-reveal">
+  <div class="container">
+    <div class="section-label">Consumer wiring</div>
+    <h2>How consumer wiring works.</h2>
+    <p>Consumer wiring is the discipline of ensuring every content artifact names its consumer and is ready for delivery in the same task. No standalone artifacts exist in this system — every piece carries a named consumer, and draft.md is the exact copy the consumer ships or schedules.</p>
+    <h3>Consumer wiring checklist</h3>
+    <p>Before shipping any section, verify:</p>
+    <ul>
+      <li>Named consumer identified in task body</li>
+      <li>draft.md contains complete, shippable content (no placeholders, no TBDs)</li>
+      <li>Baseline recorded in report.md (or NOT MEASURED with source named)</li>
+      <li>Hypothesis includes quantified delta and timeframe</li>
+      <li>Scoring date and method named (e.g., Mon Dec 21 2026, kpi-scoreboard-weekly)</li>
+      <li>Staging surface specified (never straight to production)</li>
+    </ul>
+    <h3>Key principles</h3>
+    <ul>
+      <li>No standalone artifacts — every piece names its consumer and wires delivery in the same task</li>
+      <li>Advisory only — Prismatic provides guidance but never claims binding gating or public release authority</li>
+      <li>Grounded evidence — all assertions backed by source documents or measured results</li>
+      <li>Shipped vs roadmap distinction — content clearly separates what is live from what is planned</li>
+    </ul>
+  </div>
+</section>
+
+<section class="scroll-reveal">
   <div class="container">
     <div class="section-label">Deep dive</div>
     <h2 class="section-title">The specs live in the repo.</h2>
