@@ -245,11 +245,22 @@ footer {
     </div>
   </section>
 
+
+  <section class="content-section">
+    <div class="container">
+      <h2 class="section-title">Related triage guides</h2>
+      <ul style="margin-top: 16px; padding-left: 24px;">
+        <li style="margin-bottom: 12px;"><a href="/how-it-works">Timeout handling architecture</a> — how Prismatic dispatches and recovers from timeouts</li>
+        <li><a href="/evidence">Full evidence ledger</a> — reproduction commands for every timeout class</li>
+      </ul>
+    </div>
+  </section>
+
   <section class="cta-section">
     <div class="container">
       <h2 class="section-title">See the evidence</h2>
       <p style="margin-bottom: 24px; color: var(--text-muted);">Every claim classified LIVE, ADVISORY, or ROADMAP, with reproduction commands.</p>
-      <a href="/evidence" class="cta-button">View Evidence</a>
+      <a href="/evidence" class="cta-button" onclick="gtag('event', 'cta_click', {'event_category': 'engagement', 'event_label': 'view_evidence', 'page': 'pool-630'})">View Evidence</a>
     </div>
   </section>
 </main>
