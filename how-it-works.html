@@ -12,8 +12,8 @@
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>How It Works &mdash; Prismatic Engine</title>
-<meta name="description" content="How Prismatic Engine verifies agent work: the Guide-Produce-Verify-Solve loop, the verification contract, and signed run and merge receipts.">
+<title>Receipt Review Planning Guide &mdash; Prismatic Engine</title>
+<meta name="description" content="Prismatic receipt review planning guide: advisory verdicts, run and merge receipts, and the review factory. How the Guide-Produce-Verify-Solve loop produces proof-carrying results.">
 <link rel="canonical" href="https://prismaticengine.com/how-it-works">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Prismatic Engine">
@@ -761,9 +761,9 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
 <main id="main-content">
 <section class="page-hero">
   <div class="container">
-    <div class="hero-label">How it works</div>
-    <h1>Don&rsquo;t trust. Verify.</h1>
-    <p>Prismatic treats everything an agent produces as a proposal. Only verified evidence counts as completion.</p>
+    <div class="hero-label">Receipt review planning</div>
+    <h1>Prismatic receipt review existing page</h1>
+    <p>Prismatic treats everything an agent produces as a proposal. Only verified evidence counts as completion. Use advisory verdicts and receipts to plan review workflows with clear human decision points.</p>
   </div>
 </section><section class="scroll-reveal">
   <div class="container">
@@ -778,6 +778,20 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
     <h2 class="section-title">The verification contract.</h2>
     <p class="section-subtitle">Results arrive as proof-carrying bundles: exact SHAs, digests, commands, exit codes, policy decisions, rollback plans, signatures. Acceptance is mechanical:</p>
     <ul class="rule-list"><li>The producer cannot self-authorize a merge.</li><li>A revision change invalidates approval.</li><li>Irreversible actions require human authorization.</li></ul>
+  </div>
+</section><section class="scroll-reveal">
+  <div class="container">
+    <div class="section-label">Receipt review planning</div>
+    <h2 class="section-title">Receipt review planning &mdash; a guide to the advisory verdict workflow.</h2>
+    <p class="section-subtitle">Prismatic is in early access. It produces advisory verdicts and receipts that help you understand what multiple agents suggest. A verdict is advisory only &mdash; it does not bind you to any action or outcome. Early access means the system is available for evaluation, but the feature set and guarantees are still evolving. Use Prismatic as a planning and review tool, not as an automation authority.</p>
+    <p class="section-subtitle">Receipts in Prismatic are evidence artifacts. They record what happened: which commands ran, what the checks found, and whether the work is done. They do not authorize actions. When you review a receipt, you are reading proof that the work was performed &mdash; not a command to do more work. The verdict workflow is built around that distinction: agents propose, evidence verifies, humans decide.</p>
+    <ul class="rule-list">
+      <li><strong>Start with the guide.</strong> Prismatic's advisory verdicts help you map what agents suggest and where the gaps are. Read the verdict before you act on the work.</li>
+      <li><strong>Review the receipts.</strong> Every run and merge leaves a signed receipt. The receipts tell you what the system did, what it checked, and what it found &mdash; in plain terms.</li>
+      <li><strong>Plan the workflow yourself.</strong> Prismatic does not enforce binding policies or execute actions on your behalf. You decide what to do with the advisory verdicts and receipts it produces.</li>
+    </ul>
+    <p class="section-subtitle">This is early access: the verdict workflow and receipt review loop are live for evaluation, but they do not execute, block, or enforce. Binding enforcement requires a separate policy engine that is not part of this product. Use Prismatic to plan, review, and understand &mdash; not to automate.</p>
+    <p style="margin-top:1.5rem;"><a href="/use-cases" class="btn-ghost">See how teams use receipt review planning</a></p>
   </div>
 </section><section class="scroll-reveal">
   <div class="container">
@@ -798,7 +812,7 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
           <div class="agent-dot"></div>
           <div class="agent-role">MERGE RECEIPTS</div>
           <div class="agent-name">What merged.</div>
-          <div class="agent-details">Under which tier, with which approvals &mdash; signed on every merge. Both kinds are verifiable with a public key and readable on the dashboard.</div>
+          <div class="agent-details">Under which tier, with which approvals &mdash; signed on every merge. Both kinds are verifiable with a public key and readable on the dashboard. <a href="/evidence">See how evidence classification works</a>.</div>
         </div>
       </div>
 </div>
@@ -808,7 +822,7 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
     <div class="section-label">The review factory</div>
     <h2 class="section-title">The factory floor.</h2>
     <p class="section-subtitle">In production the loop runs as a review factory &mdash; the <code>prismatic/review_factory</code> package. Work arrives as kanban tasks carrying acceptance criteria. A deterministic verifier runs first, a receipt judge checks the evidence bundle, and verdicts land on the pull request. Merges execute under standing policy, and a learn loop feeds every outcome back into the trust ledger.</p>
-    <p style="margin-top:1.5rem;">Judgment, kept advisory. The factory labels what it sees. Deterministic labels record facts. Judgment labels (JEV) call out risk, scope creep, intent drift, and thin tests. A judgment label is metadata, never authorization: it cannot close, merge, revert, or retry anything. Each label class earns the right to act only after a 14-day advisory soak at 90% agreement with human calls, and the judgment path ships off by default until it does.</p>
+    <p style="margin-top:1.5rem;">Judgment, kept advisory. The factory labels what it sees. Deterministic labels record facts. Judgment labels (JEV) call out risk, scope creep, intent drift, and thin tests. A judgment label is metadata, never authorization: it never closes, merges, reverts, or retries anything. Each label class earns the right to act only after a 14-day advisory soak at 90% agreement with human calls, and the judgment path ships off by default until it does.</p>
     <p style="margin-top:1.5rem;"><a href="https://github.com/mbgulden/prismatic-engine/tree/main/prismatic/review_factory" class="btn-ghost">See the review factory package</a></p>
   </div>
 </section><section class="scroll-reveal">
@@ -817,6 +831,7 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
     <h2 class="section-title">The specs live in the repo.</h2>
     <p class="section-subtitle">The site never paraphrases the contract &mdash; the canonical documents are public:</p>
     <p style="margin-top:1.5rem;"><a href="https://github.com/mbgulden/prismatic-engine/tree/main/docs" class="btn-ghost">Read the docs on GitHub</a></p>
+    <p style="margin-top:1rem;"><a href="/use-cases" class="btn-ghost">See receipt review planning in use cases</a></p>
   </div>
 </section>
 </main>
