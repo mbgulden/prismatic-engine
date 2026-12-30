@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en-US">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prismatic advisory reading guide existing page — How to read advisory verdicts | Active Oahu</title>
+  <meta name="description" content="Read Prismatic Engine advisory verdicts and receipts. Learn what a verdict is, what receipts cover, and how to use them as structured second opinions while you stay in charge.">
+  <link rel="canonical" href="https://activeoahutours.com/staging/pool-prismatic-456-advisory-reading-guide/" />
+  
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Lato', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      line-height: 1.6;
+      color: #1A202C;
+      margin: 0;
+      padding: 0;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    header {
+      background: linear-gradient(135deg, #0693e3 0%, #004d73 100%);
+      color: white;
+      padding: 3rem 2rem;
+      text-align: center;
+    }
+    header h1 {
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: white;
+      margin: 0 0 0.5rem;
+      line-height: 1.2;
+    }
+    header p {
+      font-size: 1.2rem;
+      opacity: 0.9;
+      margin: 0;
+    }
+    h2 {
+      font-size: 1.875rem;
+      font-weight: 700;
+      color: #2D3748;
+      margin: 2rem 0 1rem;
+    }
+    h3 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: #4A5568;
+      margin: 1.5rem 0 0.75rem;
+    }
+    p {
+      margin: 0 0 1rem;
+      color: #4A5568;
+    }
+    ul, ol {
+      margin: 0 0 1rem 1.5rem;
+      color: #4A5568;
+    }
+    li {
+      margin: 0.5rem 0;
+    }
+    .cta-section {
+      background: #F7FAFC;
+      padding: 2rem;
+      margin: 2rem 0;
+      border-radius: 8px;
+      text-align: center;
+    }
+    .cta-button {
+      display: inline-block;
+      background: #0693e3;
+      color: white;
+      padding: 0.75rem 2rem;
+      text-decoration: none;
+      border-radius: 6px;
+      font-weight: 600;
+      margin-top: 1rem;
+      transition: background 0.2s;
+    }
+    .cta-button:hover {
+      background: #004d73;
+    }
+    footer {
+      background: #1A202C;
+      color: white;
+      padding: 2rem;
+      text-align: center;
+      margin-top: 3rem;
+    }
+    footer a {
+      color: #0693e3;
+      text-decoration: none;
+    }
+    footer a:hover {
+      text-decoration: underline;
+    }
+    nav {
+      background: #2D3748;
+      padding: 1rem 2rem;
+    }
+    nav a {
+      color: white;
+      text-decoration: none;
+      margin-right: 1.5rem;
+    }
+    nav a:hover {
+      color: #0693e3;
+    }
+  </style>
+</head>
+
+<body>
+  <nav>
+    <a href="/">Home</a>
+    <a href="/staging/pool-prismatic-467-orchestration-planning/">Orchestration Planning</a>
+    <a href="/staging/pool-prismatic-557-agent-handoff-planning/">Agent Handoff Planning</a>
+  </nav>
+
+  <header>
+    <h1>Prismatic advisory reading guide existing page</h1>
+    <p>How to read advisory verdicts and receipts while you stay in charge</p>
+  </header>
+
+  <div class="container">
+    <h2>What an Advisory Verdict Is</h2>
+    <p>Every run in Prismatic produces a verdict you can read before acting on it. The verdict is advisory. It summarizes what the orchestration engine observed across the agents involved, what it recommends, and which facts it based the recommendation on. You stay in charge of the decision. Treat a verdict as a structured second opinion, not an instruction you must follow.</p>
+
+    <h2>What a Receipt Covers</h2>
+    <p>Alongside each verdict you receive a receipt. The receipt is the evidence trail behind the recommendation: the inputs the engine read, the checks it ran, and the outputs it produced. When a verdict surprises you, start with the receipt. If the receipt is missing a fact you needed, that gap is worth reporting back, because it tells the engine what to surface more clearly.</p>
+
+    <h2>Reading Verdicts Well</h2>
+    <p>A few habits make verdicts easier to use:</p>
+    <ul>
+      <li>Read the recommendation first, then check the receipt for the facts behind it.</li>
+      <li>Notice when a verdict is thin on evidence. Fewer facts in the receipt means more room to ask questions.</li>
+      <li>Compare receipts across similar runs. Drift between receipts signals something changed in the inputs.</li>
+      <li>Flag anything the verdict claims that the receipt does not support. That mismatch is the most useful feedback you can give during early access.</li>
+    </ul>
+
+    <h2>Binding Enforcement Is Not Live</h2>
+    <p>Prismatic does not enforce anything. A verdict can recommend an action, and the engine can flag when a recommendation was ignored, but no gate, rule, or workflow is hard-stopped by the engine today. Binding enforcement is a planned direction, not a live feature, and nothing here is a promise that enforcement will arrive on any timeline.</p>
+
+    <h2>T1 Arming Is a Decision That Stays Yours</h2>
+    <p>T1 arming is Michael's decision, not a default behavior of the engine. The product never arms anything on your behalf, and no verdict, receipt, or roadmap item should be read as claiming T1 is armed or binding. If a future release changes this, it will be stated explicitly. Until then, every arming decision is a human decision.</p>
+
+    <h2>Planned vs. Live</h2>
+    <p>The distinction matters while you use Prismatic. Today you get orchestration, advisory verdicts, and receipts. Binding enforcement and similar directions are planned ideas under discussion. Nothing planned appears in your runs until it ships and is announced. Read every verdict against the live feature set only, and treat roadmap language in release notes as a proposal to discuss, not a commitment.</p>
+
+    <h2>Getting the Most of Early Access</h2>
+    <p>Early access feedback shapes the engine. Use receipts to ask better questions, report unsupported claims, and keep every decision that matters in human hands. The verdict is the starting point of a conversation with the engine, not the end of it.</p>
+
+    <div class="cta-section">
+      <h3>Learn how orchestration works</h3>
+      <p>See the Guide-Produce-Verify-Solve loop and how receipts are verified.</p>
+      <a href="https://prismaticengine.com/how-it-works" class="cta-button">Explore the verification loop</a>
+    </div>
+  </div>
+
+  <footer>
+    <p>
+      <a href="https://prismaticengine.com">Prismatic Engine</a> · 
+      <a href="https://github.com/mbgulden/prismatic-engine">GitHub</a> · 
+      <a href="https://activeoahutours.com">Active Oahu Tours</a>
+    </p>
+  </footer>
+</body>
+
+</html>
