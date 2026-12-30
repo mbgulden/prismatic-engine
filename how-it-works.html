@@ -12,17 +12,17 @@
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>How It Works &mdash; Prismatic Engine</title>
-<meta name="description" content="How Prismatic Engine verifies agent work: the Guide-Produce-Verify-Solve loop, the verification contract, and signed run and merge receipts.">
+<title>Prismatic Early Access Receipt Planning &mdash; Prismatic Engine</title>
+<meta name="description" content="Plan early access receipt workflows with Prismatic Engine: what run and merge receipts record, how to read them, and a checklist for evaluating the review gate.">
 <link rel="canonical" href="https://prismaticengine.com/how-it-works">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Prismatic Engine">
-<meta property="og:title" content="How It Works — Prismatic Engine">
-<meta property="og:description" content="How Prismatic Engine verifies agent work: the Guide-Produce-Verify-Solve loop, the verification contract, and signed run and merge receipts.">
+<meta property="og:title" content="Prismatic Early Access Receipt Planning — Prismatic Engine">
+<meta property="og:description" content="Plan early access receipt workflows with Prismatic Engine: what run and merge receipts record, how to read them, and a checklist for evaluating the review gate.">
 <meta property="og:url" content="https://prismaticengine.com/how-it-works">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="How It Works — Prismatic Engine">
-<meta name="twitter:description" content="How Prismatic Engine verifies agent work: the Guide-Produce-Verify-Solve loop, the verification contract, and signed run and merge receipts.">
+<meta name="twitter:title" content="Prismatic Early Access Receipt Planning — Prismatic Engine">
+<meta name="twitter:description" content="Plan early access receipt workflows with Prismatic Engine: what run and merge receipts record, how to read them, and a checklist for evaluating the review gate.">
 <meta name="theme-color" content="#080809">
 <script>document.documentElement.classList.add('js');</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -762,7 +762,7 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
 <section class="page-hero">
   <div class="container">
     <div class="hero-label">How it works</div>
-    <h1>Prismatic early access operator planning existing page</h1>
+    <h1>Prismatic early access receipt planning existing page</h1>
     <p>Prismatic treats everything an agent produces as a proposal. Only verified evidence counts as completion.</p>
   </div>
 </section><section class="scroll-reveal">
@@ -820,6 +820,39 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
       <strong>Early access means the product is still maturing.</strong> Plan for change: expect output formats and features to evolve, keep your own records alongside engine receipts, and avoid wiring one critical process to the tool until you have seen it handle your work repeatedly. Your review of every verdict stays the control point.
     </div>
     <p style="margin-top:1.5rem;"><a href="https://github.com/mbgulden/prismatic-engine" class="btn-ghost">Explore the engine on GitHub</a></p>
+  </div>
+</section><section class="scroll-reveal">
+  <div class="container">
+    <div class="section-label">Early access receipt planning</div>
+    <h2 class="section-title">Plan the receipt trail, not just the verdict.</h2>
+    <p class="section-subtitle">In early access, receipts are the record to plan around. Use them as advisory input, not decisions, and revisit the trail as the product matures.</p>
+    <div class="card-grid card-grid-2">
+      <div class="agent-card">
+        <div class="agent-card-inner">
+          <div class="agent-dot"></div>
+          <div class="agent-role">RUN RECEIPTS</div>
+          <div class="agent-name">What the run did.</div>
+          <div class="agent-details">Whether its checks passed &mdash; DONE or NOT DONE, derived from the done gate and signed, never taken from the agent&rsquo;s word.</div>
+        </div>
+      </div>
+      <div class="agent-card">
+        <div class="agent-card-inner">
+          <div class="agent-dot"></div>
+          <div class="agent-role">MERGE RECEIPTS</div>
+          <div class="agent-name">What merged.</div>
+          <div class="agent-details">Under which tier and with which approvals, signed on every merge. Both kinds are verifiable with a public key and readable on the dashboard.</div>
+        </div>
+      </div>
+    </div>
+    <ol class="rule-list" style="counter-reset: step-counter;">
+      <li style="counter-increment: step-counter;"><strong>1.</strong> Record the scope and the evidence bundle before a verdict lands.</li>
+      <li style="counter-increment: step-counter;"><strong>2.</strong> Keep the receipt ID with the decision it supports.</li>
+      <li style="counter-increment: step-counter;"><strong>3.</strong> Review receipts on a schedule with the people who acted on them.</li>
+    </ol>
+    <div class="note-box">
+      <strong>Binding enforcement is not active yet.</strong> The review gate ships advisory until an owner decision changes that; your review of every verdict stays the control point.
+    </div>
+    <p style="margin-top:1.5rem;"><a href="/evidence" class="btn-primary" id="receipt-planning-cta">Read how evidence works</a> <a href="https://github.com/mbgulden/prismatic-engine" class="btn-ghost">Explore the engine on GitHub</a></p>
   </div>
 </section><section class="scroll-reveal">
   <div class="container">
@@ -924,6 +957,17 @@ function initScrollReveal() {
 document.addEventListener('DOMContentLoaded', () => {
   initCopyCommands();
   initScrollReveal();
+  var receiptCta = document.getElementById('receipt-planning-cta');
+  if (receiptCta) {
+    receiptCta.addEventListener('click', function () {
+      if (typeof window.gtag === 'function') {
+        window.gtag('event', 'receipt_planning_cta', {
+          link_url: '/evidence',
+          page_location: window.location.pathname
+        });
+      }
+    });
+  }
 });
 </script>
 <script>
