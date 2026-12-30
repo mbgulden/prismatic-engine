@@ -12,17 +12,18 @@
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>How It Works &mdash; Prismatic Engine</title>
-<meta name="description" content="How Prismatic Engine verifies agent work: the Guide-Produce-Verify-Solve loop, the verification contract, and signed run and merge receipts.">
+<title>Prismatic ready queue depth guide existing page &mdash; Prismatic Engine</title>
+<meta name="description" content="Prismatic ready queue depth guide existing page: how the review factory tracks queue depth, lease expiry, and worker availability across Tier 0–3 paths.">
 <link rel="canonical" href="https://prismaticengine.com/how-it-works">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Prismatic Engine">
-<meta property="og:title" content="How It Works — Prismatic Engine">
+<meta property="og:title" content="Prismatic ready queue depth guide existing page — Prismatic Engine">
+<meta property="og:description" content="Prismatic ready queue depth guide existing page: how the review factory tracks queue depth, lease expiry, and worker availability across Tier 0–3 paths.">
 <meta property="og:description" content="How Prismatic Engine verifies agent work: the Guide-Produce-Verify-Solve loop, the verification contract, and signed run and merge receipts.">
 <meta property="og:url" content="https://prismaticengine.com/how-it-works">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="How It Works — Prismatic Engine">
-<meta name="twitter:description" content="How Prismatic Engine verifies agent work: the Guide-Produce-Verify-Solve loop, the verification contract, and signed run and merge receipts.">
+<meta name="twitter:title" content="Prismatic ready queue depth guide existing page — Prismatic Engine">
+<meta name="twitter:description" content="Prismatic ready queue depth guide existing page: how the review factory tracks queue depth, lease expiry, and worker availability across Tier 0–3 paths.">
 <meta name="theme-color" content="#080809">
 <script>document.documentElement.classList.add('js');</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -762,7 +763,7 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
 <section class="page-hero">
   <div class="container">
     <div class="hero-label">How it works</div>
-    <h1>Don&rsquo;t trust. Verify.</h1>
+    <h1>Prismatic ready queue depth guide existing page</h1>
     <p>Prismatic treats everything an agent produces as a proposal. Only verified evidence counts as completion.</p>
   </div>
 </section><section class="scroll-reveal">
@@ -817,6 +818,14 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
     <h2 class="section-title">The specs live in the repo.</h2>
     <p class="section-subtitle">The site never paraphrases the contract &mdash; the canonical documents are public:</p>
     <p style="margin-top:1.5rem;"><a href="https://github.com/mbgulden/prismatic-engine/tree/main/docs" class="btn-ghost">Read the docs on GitHub</a></p>
+  </div>
+</section><section class="scroll-reveal">
+  <div class="container">
+    <div class="section-label">Queue depth</div>
+    <h2 class="section-title">What the dashboard shows.</h2>
+    <p class="section-subtitle">The review factory dashboard tracks queue depth and oldest age by state and tier, the current worker if leased, and lease expiry. When the reviewer pool is exhausted, the dashboard surfaces a "reviewer availability" finding &mdash; never silent retry. Tier 0 work auto re-queues after a 2-minute lease expiry; Tier 1 after 15 minutes; Tier 2 after 30 minutes (with a witness slot offered to an alternate reviewer). Tier 3 does not enter the reviewer queue &mdash; it is human-authorization-only.</p>
+    <p style="margin-top:1.5rem;">This guide describes only shipped capabilities. The queue and state machine (RF-1) are implemented in <code>prismatic/review_factory</code>. Binding gating, public dashboards, and automated rollback remain roadmap items; they are documented but not yet enforced. No claim on this page is binding.</p>
+    <p style="margin-top:1.5rem;"><a href="https://github.com/mbgulden/prismatic-engine/tree/main/prismatic/review_factory" class="btn-ghost">See the review factory package</a></p>
   </div>
 </section>
 </main>
