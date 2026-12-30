@@ -762,7 +762,7 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
 <section class="page-hero">
   <div class="container">
     <div class="hero-label">How it works</div>
-    <h1>Prismatic operator handoff existing page</h1>
+    <h1>Prismatic early access operator checklist existing page</h1>
     <p>Prismatic treats everything an agent produces as a proposal. Only verified evidence counts as completion.</p>
   </div>
 </section><section class="scroll-reveal">
@@ -819,6 +819,22 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
     <p style="margin-top:1.5rem;"><a href="https://github.com/mbgulden/prismatic-engine/tree/main/docs" class="btn-ghost">Read the docs on GitHub</a></p>
   </div>
 </section>
+<section class="scroll-reveal">
+  <div class="container">
+    <div class="section-label">Early access</div>
+    <h2 class="section-title">The early access operator checklist.</h2>
+    <p class="section-subtitle">Early access is a preview, not a promise. Run these five checks before you rely on anything you see:</p>
+    <ul class="rule-list">
+      <li><strong>Verdicts are derived, not asserted.</strong> The verdict must come from the check results, never from the agent&rsquo;s own claim.</li>
+      <li><strong>Empty evidence is BLOCKED.</strong> Zero checks, skipped required checks, or advisory-only evidence all derive BLOCKED; only CLEAN passes.</li>
+      <li><strong>Receipts verify.</strong> Run and merge receipts are Ed25519-signed over canonical JSON &mdash; verify them against the public key.</li>
+      <li><strong>Claims carry a state.</strong> LIVE, ADVISORY, and ROADMAP stay labeled; nothing aspirational is presented as working, binding, or enforced.</li>
+      <li><strong>Judgment stays advisory.</strong> A review label is metadata, never authorization: it cannot close, merge, revert, or retry anything.</li>
+    </ul>
+    <p style="margin-top:1.5rem;"><a href="/evidence" class="btn-ghost">See the evidence page for the full classification</a></p>
+  </div>
+</section>
+
 </main>
 <footer>
   <div class="container">
