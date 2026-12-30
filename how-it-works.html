@@ -803,7 +803,48 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
       </div>
 </div>
   </div>
-</section><section class="scroll-reveal">
+</section>
+<section class="scroll-reveal">
+  <div class="container">
+    <div class="section-header">
+      <h2>Advisory verdict operator.</h2>
+      <p class="section-subtitle">Multi-agent orchestration with structured verdicts and audit receipts, advisory-only until T1 is armed.</p>
+    </div>
+    
+    <div class="prose-block">
+      <p>The Prismatic advisory verdict operator generates advisory verdicts and receipts across agent workflows, producing structured output that supports decision-making without binding enforcement. Binding enforcement is not live; arming T1 capabilities remains under human review.</p>
+      
+      <p>This operator operates in an advisory capacity only. It surfaces verdicts, tracks audit receipts, and provides traceable records of agent interactions, but it does not execute binding constraints or enforce policy automatically. All enforcement logic remains outside the operator's scope until T1 features are explicitly armed.</p>
+      
+      <p>Advisory verdicts are generated per task and scoped to the agent's current workspace. Receipts capture the verdict, contributing factors, and timestamps, creating an auditable trail for each decision cycle. These records support transparency and retrospective review but do not trigger actions or modify system state.</p>
+    </div>
+    
+    <div class="card-grid card-grid-2">
+      <div class="agent-card">
+        <div class="agent-card-inner">
+          <div class="agent-dot"></div>
+          <div class="agent-role">CURRENT CAPABILITIES</div>
+          <div class="agent-name">What's live now.</div>
+          <div class="agent-details">Advisory verdict generation with structured reasoning traces, receipt logging for audit and transparency, workspace-scoped analysis with no cross-task interference, staging-first deployment model with human-gated promotion.</div>
+        </div>
+      </div>
+      <div class="agent-card">
+        <div class="agent-card-inner">
+          <div class="agent-dot"></div>
+          <div class="agent-role">PLANNED (NOT LIVE)</div>
+          <div class="agent-name">What requires T1.</div>
+          <div class="agent-details">Binding enforcement when T1 is armed, cross-agent verdict propagation, automated policy recommendation with enforcement hooks. These remain under human review and are not yet available.</div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="note-box">
+      <p>The advisory verdict operator is designed for teams exploring multi-agent coordination without committing to binding enforcement. It provides visibility into decision patterns and audit trails while keeping control in human hands. Early access users receive verdicts and receipts as advisory signals; they do not receive automated enforcement or policy execution.</p>
+      <p>For related information, see <a href="/autonomy-tiers">autonomy tiers</a> and <a href="/evidence">receipt evidence</a>.</p>
+    </div>
+  </div>
+</section>
+<section class="scroll-reveal">
   <div class="container">
     <div class="section-label">The review factory</div>
     <h2 class="section-title">The factory floor.</h2>
