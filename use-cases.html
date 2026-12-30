@@ -868,6 +868,7 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
       <li><strong>The consult contract.</strong> Advisory verdicts are recorded, not hidden. Advisory never downgrades: a deterministic REPAIR or REJECT is final; advisory advice cannot clear it. Advisory can escalate: a deterministic CLEAN may be escalated by the advisory layer. Fail-closed stays fail-closed: anything that is not an explicit completed failure keeps its REJECT mapping.</li>
       <li><strong>Evidence.</strong> Source: <code>prismatic/review_factory/spec/shadow_merge_policy_v3.yaml</code> (shadow-v3, enabled) and <code>prismatic/jev/gates.py</code> (advice-combination logic). Cross-checked against <code>prismatic/review_factory/spec/review_decisions_v1.md</code> (frozen v1). See the <a style="color:var(--text-primary);text-decoration:underline;" href="/evidence">Evidence</a> page for the full LIVE claim list.</li>
     </ul>
+    <p class="advisory-consult-summary">The advisory consult layer in Prismatic's review factory: verdicts that inform without blocking. Deterministic verdicts are computed first; the advisory layer sits above and can escalate but never downgrades. Advisory verdicts are recorded in advisory_flags on the decision record, visible in every decision, but not blocking the merge path.</p>
   </div>
 </section>
 <section class="scroll-reveal">
