@@ -12,17 +12,17 @@
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>How It Works &mdash; Prismatic Engine</title>
-<meta name="description" content="How Prismatic Engine verifies agent work: the Guide-Produce-Verify-Solve loop, the verification contract, and signed run and merge receipts.">
+<title>Prismatic verifier output guide existing page &mdash; Prismatic Engine</title>
+<meta name="description" content="Prismatic verifier output guide existing page: how to read verifier results, evidence components, and interpreting outcomes from verification commands.">
 <link rel="canonical" href="https://prismaticengine.com/how-it-works">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Prismatic Engine">
-<meta property="og:title" content="How It Works — Prismatic Engine">
-<meta property="og:description" content="How Prismatic Engine verifies agent work: the Guide-Produce-Verify-Solve loop, the verification contract, and signed run and merge receipts.">
+<meta property="og:title" content="Prismatic verifier output guide existing page — Prismatic Engine">
+<meta property="og:description" content="Prismatic verifier output guide existing page: how to read verifier results, evidence components, and interpreting outcomes from verification commands.">
 <meta property="og:url" content="https://prismaticengine.com/how-it-works">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="How It Works — Prismatic Engine">
-<meta name="twitter:description" content="How Prismatic Engine verifies agent work: the Guide-Produce-Verify-Solve loop, the verification contract, and signed run and merge receipts.">
+<meta name="twitter:title" content="Prismatic verifier output guide existing page — Prismatic Engine">
+<meta name="twitter:description" content="Prismatic verifier output guide existing page: how to read verifier results, evidence components, and interpreting outcomes from verification commands.">
 <meta name="theme-color" content="#080809">
 <script>document.documentElement.classList.add('js');</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -762,7 +762,7 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
 <section class="page-hero">
   <div class="container">
     <div class="hero-label">How it works</div>
-    <h1>Don&rsquo;t trust. Verify.</h1>
+    <h1>Prismatic verifier output guide existing page</h1>
     <p>Prismatic treats everything an agent produces as a proposal. Only verified evidence counts as completion.</p>
   </div>
 </section><section class="scroll-reveal">
@@ -810,6 +810,16 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
     <p class="section-subtitle">In production the loop runs as a review factory &mdash; the <code>prismatic/review_factory</code> package. Work arrives as kanban tasks carrying acceptance criteria. A deterministic verifier runs first, a receipt judge checks the evidence bundle, and verdicts land on the pull request. Merges execute under standing policy, and a learn loop feeds every outcome back into the trust ledger.</p>
     <p style="margin-top:1.5rem;">Judgment, kept advisory. The factory labels what it sees. Deterministic labels record facts. Judgment labels (JEV) call out risk, scope creep, intent drift, and thin tests. A judgment label is metadata, never authorization: it cannot close, merge, revert, or retry anything. Each label class earns the right to act only after a 14-day advisory soak at 90% agreement with human calls, and the judgment path ships off by default until it does.</p>
     <p style="margin-top:1.5rem;"><a href="https://github.com/mbgulden/prismatic-engine/tree/main/prismatic/review_factory" class="btn-ghost">See the review factory package</a></p>
+  </div>
+</section><section class="scroll-reveal">
+  <div class="container">
+    <div class="section-label">Reading output</div>
+    <h2 class="section-title">How to read verifier output.</h2>
+    <p class="section-subtitle">Every verification run produces evidence you can inspect. Exit 0 means pass, exit 1 means rule violation, exit 2 means malformed input. The command output, exit code, artifact paths, and timestamp together tell you what was checked and whether it passed.</p>
+    <p style="margin-top:1.5rem;"><strong>Reading the evidence:</strong> Look at the command that ran (quoted in the report). Check the exit code (0 = pass, 1 = rule violation, 2 = malformed). Read the artifact files if the check involved file content. Review the acceptance criteria checklist for context.</p>
+    <p style="margin-top:1.5rem;"><strong>Current (Shipped):</strong> Verification commands run and report exit codes. Evidence is written to task workspace files. Reports quote the exact command and its output. Completion requires passing verification.</p>
+    <p style="margin-top:1.5rem;"><strong>Future (Roadmap):</strong> Binding gating mechanisms (when armed by Michael). Public-facing verification dashboards. Automated rollback on verification failure. This distinction matters: the current system is advisory. Future gating will be binding, but only when explicitly armed.</p>
+    <p style="margin-top:1.5rem;"><a href="/evidence" class="btn-ghost">See the Evidence page</a></p>
   </div>
 </section><section class="scroll-reveal">
   <div class="container">
