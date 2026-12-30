@@ -12,13 +12,13 @@
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Evidence &mdash; Prismatic Engine</title>
-<meta name="description" content="Auditable Prismatic Engine claims, classified LIVE, ADVISORY, or ROADMAP, with the demo commands that reproduce each one.">
+<title>Prismatic Gate Evidence Retention Guide Existing Page</title>
+<meta name="description" content="How to retain gate evidence in Prismatic Engine: what evidence a gate produces, how long it must be kept, where it lives, and how to prove a gate passed without re-running it.">
 <link rel="canonical" href="https://prismaticengine.com/evidence">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Prismatic Engine">
-<meta property="og:title" content="Evidence — Prismatic Engine">
-<meta property="og:description" content="Every public claim, classified LIVE, ADVISORY, or ROADMAP, with reproduction commands.">
+<meta property="og:title" content="Prismatic Gate Evidence Retention Guide Existing Page">
+<meta property="og:description" content="How to retain gate evidence in Prismatic Engine: what evidence a gate produces, how long it must be kept, where it lives, and how to prove a gate passed.">
 <meta property="og:url" content="https://prismaticengine.com/evidence">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Evidence — Prismatic Engine">
@@ -768,7 +768,7 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
 <section class="page-hero">
   <div class="container">
     <div class="hero-label">Evidence</div>
-    <h1>Evidence</h1>
+    <h1>Prismatic Gate Evidence Retention Guide Existing Page</h1>
     <p>Your agents say they are done. Prove it. Every claim on this site is classified below, and each class means exactly what it says. Claims were exercised first-hand against the code on December 13&ndash;14, 2026, including tamper, wrong-key, and empty-evidence negative cases. Fleet coverage rows below were measured December 14&ndash;15, 2026.</p>
     <p style="margin-top:1.5rem;"><span class="market-badge" style="position:static;">LIVE</span> code exists and was executed successfully. <span class="market-badge" style="position:static;">ADVISORY</span> a real primitive exists; the surrounding system is not claimed. <span class="market-badge" style="position:static;">ROADMAP</span> documented future work; no enforcing code yet.</p>
   </div>
@@ -808,6 +808,42 @@ PYTHONPATH=src python3 -m unittest discover -s tests -v</pre></div>
   </div>
 </section>
 <section class="scroll-reveal">
+
+<section class="scroll-reveal">
+  <div class="container">
+    <div class="section-label">Gate Evidence Retention</div>
+    <h2 class="section-title">What to keep, and for how long</h2>
+<p>Gate evidence is the durable proof behind the Prismatic promotion path. A live-feature claim is only as strong as the evidence retained for it. This section explains what counts as gate evidence, how long it must be kept, and how to prove a gate passed without re-running it.</p>
+
+<h3 style="margin-top:2rem; margin-bottom:1rem; font-size:1.25rem;">What Counts as Gate Evidence</h3>
+<p>Every gate that a promotion passes through must leave behind an evidence artifact. The evidence classes:</p>
+<ul class="rule-list">
+<li><strong>Gate verdict</strong> &mdash; the recorded pass/fail decision for the gate, with the timestamp of the decision.</li>
+<li><strong>Verifier output</strong> &mdash; the exact command that ran, its exit code, and the output it produced. A gate that passed must show the passing run, not a restated claim.</li>
+<li><strong>Artifact identity</strong> &mdash; what was checked (file, build, or surface), identified so the evidence can be re-checked later.</li>
+<li><strong>Provenance</strong> &mdash; who or what ran the gate and when, so the evidence chain is auditable.</li>
+</ul>
+
+<h3 style="margin-top:2rem; margin-bottom:1rem; font-size:1.25rem;">Retention Rules</h3>
+<ul class="rule-list">
+<li><strong>Keep the verdict, not just the result.</strong> Never retain a gate as "green" alone. Retain verdict + command + output together. A bare "passed" is a claim; the verdict with the command that produced it is proof.</li>
+<li><strong>Time-bound every artifact.</strong> Every retained evidence artifact carries the date it was produced. Evidence is time-bound: a receipt from December 20 proves the gate state on December 20.</li>
+<li><strong>Retain through promotion, then archive &mdash; never delete on promotion.</strong> Gate evidence stays reachable for the life of the promotion chain it supported. Promotion moves evidence forward; it does not remove it.</li>
+<li><strong>One evidence set per gate, immutable once written.</strong> Corrections land as a new artifact that supersedes the old one, with both retained. Edited evidence cannot be trusted as a record.</li>
+<li><strong>Retention store is the single lookup.</strong> All retained gate evidence lives in one place the promotion chain can read, not scattered across logs, chats, or temporary workspaces.</li>
+</ul>
+
+<h3 style="margin-top:2rem; margin-bottom:1rem; font-size:1.25rem;">How to Use Retained Evidence as Proof</h3>
+<ul class="rule-list">
+<li><strong>For claims:</strong> When a claim says "gate X passed," point to the retained verdict artifact for gate X. The claim is verified only if the artifact shows the command, the exit code, and the output &mdash; and its timestamp is not older than the claim.</li>
+<li><strong>For verification reports:</strong> Verification reports cite retained evidence by artifact identity, not by restating results. Quote the verifier output from the artifact; do not paraphrase it.</li>
+<li><strong>For consumer wiring:</strong> The publish-path ship leg consumes retained evidence to confirm a candidate is gate-complete before it is placed. A candidate with missing or unretained gate evidence is not shippable.</li>
+</ul>
+
+<p class="section-subtitle" style="margin-top:1.5rem;">Evidence that cannot be retrieved later is not retained evidence. If a gate's proof exists only in a transient log or a chat message, it does not count &mdash; it must land in the retention store.</p>
+  </div>
+</section>
+
   <div class="container">
     <div class="section-label">Advisory</div>
     <h2 class="section-title">Real primitive, system not claimed</h2>
