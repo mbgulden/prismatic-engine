@@ -12,17 +12,17 @@
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Verdict Workflow Planning Guide &mdash; Prismatic Engine</title>
-<meta name="description" content="Prismatic verdict workflow planning guide: use advisory verdicts and receipts to plan decision workflows with clear human decision points. The Guide-Produce-Verify-Solve loop, verification contract, and signed run and merge receipts.">
+<title>Prismatic First Row Checkpoint Guide &mdash; Prismatic Engine</title>
+<meta name="description" content="Prismatic first row checkpoint guide: the first item entering a pool is an advisory checkpoint — source trace check, human disposition, nothing proceeds automatically. Shipped versus roadmap kept distinct.">
 <link rel="canonical" href="https://prismaticengine.com/how-it-works">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Prismatic Engine">
-<meta property="og:title" content="Verdict Workflow Planning Guide — Prismatic Engine">
-<meta property="og:description" content="How Prismatic Engine verifies agent work: the Guide-Produce-Verify-Solve loop, the verification contract, and signed run and merge receipts.">
+<meta property="og:title" content="Prismatic First Row Checkpoint Guide — Prismatic Engine">
+<meta property="og:description" content="Prismatic first row checkpoint guide: the first item entering a pool is an advisory checkpoint — source trace check, human disposition, nothing proceeds automatically.">
 <meta property="og:url" content="https://prismaticengine.com/how-it-works">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="Verdict Workflow Planning Guide — Prismatic Engine">
-<meta name="twitter:description" content="How Prismatic Engine verifies agent work: the Guide-Produce-Verify-Solve loop, the verification contract, and signed run and merge receipts.">
+<meta name="twitter:title" content="Prismatic First Row Checkpoint Guide — Prismatic Engine">
+<meta name="twitter:description" content="Prismatic first row checkpoint guide: the first item entering a pool is an advisory checkpoint — source trace check, human disposition, nothing proceeds automatically.">
 <meta name="theme-color" content="#080809">
 <script>document.documentElement.classList.add('js');</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -761,9 +761,9 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
 <main id="main-content">
 <section class="page-hero">
   <div class="container">
-    <div class="hero-label">Verdict workflow planning</div>
-    <h1>Prismatic verdict workflow planning guide existing page</h1>
-    <p>Prismatic treats everything an agent produces as a proposal. Only verified evidence counts as completion. Use advisory verdicts and receipts to plan verdict workflows with clear human decision points.</p>
+    <div class="hero-label">First row checkpoint guide</div>
+    <h1>Prismatic first row checkpoint guide existing page</h1>
+    <p>The first row in a Prismatic pool is the initial checkpoint: the first item that enters the working set when a pool generation pass produces its output. This guide explains what the first row checkpoint is, how it is evaluated, and what stays advisory.</p>
   </div>
 </section><section class="scroll-reveal">
   <div class="container">
@@ -825,6 +825,15 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
     <h2 class="section-title">The specs live in the repo.</h2>
     <p class="section-subtitle">The site never paraphrases the contract &mdash; the canonical documents are public:</p>
     <p style="margin-top:1.5rem;"><a href="https://github.com/mbgulden/prismatic-engine/tree/main/docs" class="btn-ghost">Read the docs on GitHub</a></p>
+  </div>
+</section><section class="scroll-reveal">
+  <div class="container">
+    <div class="section-label">First row checkpoint</div>
+    <h2 class="section-title">How first row checkpoints work in Prismatic pools.</h2>
+    <p class="section-subtitle">The first row in a Prismatic pool is the initial checkpoint: the first item that enters the working set when a pool generation pass produces its output.</p>
+    <ul class="rule-list"><li><strong>First row generated</strong> &mdash; the first item from a pool generation pass is identified as the first row checkpoint.</li><li><strong>Source trace check</strong> &mdash; the item is checked against its source facts; any claim that cannot be traced to a named source is flagged or dropped.</li><li><strong>Advisory review</strong> &mdash; the first row is presented for review. It is a proposal, not a committed entry.</li><li><strong>Disposition</strong> &mdash; a human or orchestrator accepts, revises, or drops the first row. Nothing proceeds automatically.</li></ul>
+    <p style="margin-top:1.5rem;">This shape keeps the first row auditable and gives a natural review point before the rest of the pool proceeds. Shipped: first row checkpoint documented as advisory review step, source trace check, staging-first placement, human/orchestrator disposition. Roadmap: potential automated gating, enforced checkpoint blocking, or public release &mdash; not yet live and not claimed here.</p>
+    <p style="margin-top:1.5rem;"><a href="/evidence" class="btn-ghost">See the full classification on the Evidence page</a></p>
   </div>
 </section>
 </main>
