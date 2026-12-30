@@ -12,8 +12,8 @@
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Prismatic advisory consult existing page &mdash; Prismatic Engine</title>
-<meta name="description" content="Prismatic advisory consult: how verdicts inform without blocking, the advisory layer in the review factory, and the consult contract that keeps verification honest.">
+<title>Prismatic advisory mode safe adoption existing page &mdash; Prismatic Engine</title>
+<meta name="description" content="Prismatic advisory mode: safe adoption path for automated decision gates. Measure agreement before binding.">
 <link rel="canonical" href="https://prismaticengine.com/use-cases">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Prismatic Engine">
@@ -768,9 +768,23 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
 <section class="page-hero">
   <div class="container">
     <div class="hero-label">Use Cases</div>
-    <h1>Prismatic advisory consult existing page</h1>
+    <h1>Prismatic advisory mode safe adoption existing page</h1>
     <p>Agent work fails in ordinary ways: a confident summary, a dead provider, an edited record, a file nobody can attribute. Each scenario below maps one failure to what Prismatic Engine does about it, and labels the claim exactly as far as the evidence goes.</p>
     <p style="margin-top:1.5rem;"><span class="market-badge" style="position:static;">LIVE</span> code exists and was executed. <span class="market-badge" style="position:static;">ADVISORY</span> a real primitive exists; the surrounding system is not claimed. <span class="market-badge" style="position:static;">ROADMAP</span> documented future work. Full classification on the <a style="color:var(--text-primary);text-decoration:underline;" href="/evidence">Evidence</a> page.</p>
+  </div>
+</section>
+<section class="scroll-reveal" id="safe-adoption">
+  <div class="container">
+    <div class="section-label">Safe Adoption Path &middot; <span class="market-badge" style="position:static;">ADVISORY</span></div>
+    <h2 class="section-title">How advisory mode enables safe adoption</h2>
+    <p>Advisory mode is the first step in Prismatic's adoption path for automated decision gates. The gate decides and signs, but does not bind. Existing behavior is unchanged; the adapter logs decisions but does not enforce them.</p>
+    <ul class="rule-list">
+      <li><strong>The gate decides and signs.</strong> It produces allow/refuse verdicts with closed-enum reasons and Ed25519-signed signals over canonical JSON.</li>
+      <li><strong>The gate does not bind.</strong> <code>binding: false</code> means existing behavior is unchanged; the adapter logs decisions but does not enforce them.</li>
+      <li><strong>The gate produces evidence.</strong> Every decision carries a signed signal with a derived dedupe key, and agreement or disagreement is recorded per decision.</li>
+      <li><strong>Adoption is phased.</strong> Ship disabled → turn on advisory → tally evidence → owner decision on binding. No automated gate stops work until a named human has reviewed the evidence and decided to promote it.</li>
+    </ul>
+    <p style="margin-top:1.5rem;">Advisory mode exists so you can measure whether an automated gate agrees with human judgment before letting it stop work. Nothing here claims the gate currently stops work. Binding mode is ROADMAP: it waits on the owner's decision, taken on adapter-one agreement evidence.</p>
   </div>
 </section>
 <section class="scroll-reveal">
