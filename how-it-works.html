@@ -813,6 +813,16 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
   </div>
 </section><section class="scroll-reveal">
   <div class="container">
+    <div class="section-label">Running cap pool</div>
+    <h2 class="section-title">How Prismatic prevents over-scheduling.</h2>
+    <p class="section-subtitle">The distributed compute governor prevents multiple dispatcher processes from over-scheduling scarce execution agents such as AGY, Jules, and Codex.</p>
+    <p style="margin-top:1.5rem;">Each agent has a default capacity: one concurrent task for Jules and Codex, two for AGY. An agent config can override this with a <code>max_concurrent</code> value.</p>
+    <p style="margin-top:1.5rem;">Before launch, the dispatcher checks the agent&rsquo;s current active allocations. If the agent is at <code>max_concurrent</code> or the same agent/task allocation is already active, the dispatcher defers the task and returns <code>None</code>. The task is not marked as successfully dispatched.</p>
+    <p style="margin-top:1.5rem;">When a subprocess launches, the dispatcher stores its process ID and heartbeats live child processes during dispatch cycles. Allocations release when child processes exit. If a dispatcher crashes, the next cycle prunes stale allocations.</p>
+    <p style="margin-top:1.5rem;">Allocations persist at <code>~/.antigravity/agent_status.json</code> with a sidecar lock file for cross-process write serialization. Focused regression coverage in <code>tests/test_governor.py</code> verifies acquire/release, capacity limits, stale heartbeat pruning, PID-based release, and post-<code>Popen</code> tracking failure cleanup.</p>
+  </div>
+</section><section class="scroll-reveal">
+  <div class="container">
     <div class="section-label">Deep dive</div>
     <h2 class="section-title">The specs live in the repo.</h2>
     <p class="section-subtitle">The site never paraphrases the contract &mdash; the canonical documents are public:</p>
