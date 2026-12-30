@@ -1,0 +1,17 @@
+
+ ⛅️ wrangler 4.177.0
+────────────────────
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mWarning: Your working directory is a git repo and has uncommitted changes[0m
+
+  To silence this warning, pass in --commit-dirty=true
+
+
+Uploading... (3/6)
+Uploading... (4/6)
+Uploading... (5/6)
+Uploading... (6/6)
+✨ Success! Uploaded 3 files (3 already uploaded) (1.14 sec)
+
+🌎 Deploying...
+✨ Deployment complete! Take a peek over at https://3cede2ec.prismatic-engine.pages.dev
+✨ Deployment alias URL: https://master.prismatic-engine.pages.dev
