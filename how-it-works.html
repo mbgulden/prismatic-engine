@@ -12,8 +12,8 @@
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Operator Verdict Planning Guide &mdash; Prismatic Engine</title>
-<meta name="description" content="Prismatic operator verdict planning guide: use advisory verdicts and receipts for planning workflows. The Guide-Produce-Verify-Solve loop, verification contract, and signed run and merge receipts.">
+<title>Pool Generation Trigger &mdash; Prismatic Engine</title>
+<meta name="description" content="Prismatic pool generation trigger explainer guide: advisory dispatch that checks capacity, defers when full, and launches when resources are available.">
 <link rel="canonical" href="https://prismaticengine.com/how-it-works">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Prismatic Engine">
@@ -761,9 +761,9 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
 <main id="main-content">
 <section class="page-hero">
   <div class="container">
-    <div class="hero-label">Operator verdict planning</div>
-    <h1>Prismatic operator verdict planning guide existing page</h1>
-    <p>Prismatic treats everything an agent produces as a proposal. Only verified evidence counts as completion. Use advisory verdicts and receipts to plan workflows with clear human decision points.</p>
+    <div class="hero-label">Pool generation trigger</div>
+    <h1>Prismatic pool generation trigger explainer guide 2 existing page</h1>
+    <p>Prismatic treats everything an agent produces as a proposal. Only verified evidence counts as completion. Pool generation triggers remain advisory until Michael arms them.</p>
   </div>
 </section><section class="scroll-reveal">
   <div class="container">
@@ -810,6 +810,13 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
     <p class="section-subtitle">In production the loop runs as a review factory &mdash; the <code>prismatic/review_factory</code> package. Work arrives as kanban tasks carrying acceptance criteria. A deterministic verifier runs first, a receipt judge checks the evidence bundle, and verdicts land on the pull request. Merges execute under standing policy, and a learn loop feeds every outcome back into the trust ledger.</p>
     <p style="margin-top:1.5rem;">Judgment, kept advisory. The factory labels what it sees. Deterministic labels record facts. Judgment labels (JEV) call out risk, scope creep, intent drift, and thin tests. A judgment label is metadata, never authorization: it cannot close, merge, revert, or retry anything. Each label class earns the right to act only after a 14-day advisory soak at 90% agreement with human calls, and the judgment path ships off by default until it does.</p>
     <p style="margin-top:1.5rem;"><a href="https://github.com/mbgulden/prismatic-engine/tree/main/prismatic/review_factory" class="btn-ghost">See the review factory package</a></p>
+  </div>
+</section><section class="scroll-reveal">
+  <div class="container">
+    <div class="section-label">Pool generation trigger</div>
+    <h2 class="section-title">Advisory until Michael arms.</h2>
+    <p class="section-subtitle">Pool generation triggers remain advisory. The dispatcher checks capacity, defers when full, and launches when resources are available—but never binds or gates without Michael's decision.</p>
+    <p style="margin-top:1.5rem;">Advisory state: Prismatic proposes and authorizes. Binding enforcement, T1 arming, and product gating are roadmap items until Michael flips those switches. No binding gate enforcement exists without his explicit decision.</p>
   </div>
 </section><section class="scroll-reveal">
   <div class="container">
@@ -862,7 +869,7 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
         <a href="/evidence">Evidence</a>
         <a href="https://github.com/mbgulden/prismatic-engine">GitHub</a>
         <a href="https://www.gnu.org/licenses/agpl-3.0.en.html">License</a>
-        <!--email_off--><a href="mailto:michael@prismaticengine.com">Contact</a><!--/email_off-->
+        <a href="mailto:michael@prismaticengine.com">Contact</a>
       </div>
     </div>
     <div class="footer-bottom">&copy; 2026 Prismatic Engine. Don&rsquo;t trust. Verify.</div>
