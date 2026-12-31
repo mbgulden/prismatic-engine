@@ -12,17 +12,17 @@
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>How It Works &mdash; Prismatic Engine</title>
-<meta name="description" content="How Prismatic Engine verifies agent work: the Guide-Produce-Verify-Solve loop, the verification contract, and signed run and merge receipts.">
+<title>Strike Rule Explainer &mdash; Prismatic Engine</title>
+<meta name="description" content="A strike rule is the policy check that marks work as strike-worthy. Every strike claim describes live features only, with advisory labels kept distinct from armed binding gates.">
 <link rel="canonical" href="https://prismaticengine.com/how-it-works">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Prismatic Engine">
-<meta property="og:title" content="How It Works — Prismatic Engine">
-<meta property="og:description" content="How Prismatic Engine verifies agent work: the Guide-Produce-Verify-Solve loop, the verification contract, and signed run and merge receipts.">
+<meta property="og:title" content="Strike Rule Explainer — Prismatic Engine">
+<meta property="og:description" content="A strike rule is the policy check that marks work as strike-worthy. Every strike claim describes live features only, with advisory labels kept distinct from armed binding gates.">
 <meta property="og:url" content="https://prismaticengine.com/how-it-works">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="How It Works — Prismatic Engine">
-<meta name="twitter:description" content="How Prismatic Engine verifies agent work: the Guide-Produce-Verify-Solve loop, the verification contract, and signed run and merge receipts.">
+<meta name="twitter:title" content="Strike Rule Explainer — Prismatic Engine">
+<meta name="twitter:description" content="A strike rule is the policy check that marks work as strike-worthy. Every strike claim describes live features only, with advisory labels kept distinct from armed binding gates.">
 <meta name="theme-color" content="#080809">
 <script>document.documentElement.classList.add('js');</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -761,8 +761,8 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
 <main id="main-content">
 <section class="page-hero">
   <div class="container">
-    <div class="hero-label">How it works</div>
-    <h1>Don&rsquo;t trust. Verify.</h1>
+    <div class="hero-label">Strike rule</div>
+    <h1>Prismatic strike rule explainer existing page</h1>
     <p>Prismatic treats everything an agent produces as a proposal. Only verified evidence counts as completion.</p>
   </div>
 </section><section class="scroll-reveal">
@@ -816,6 +816,16 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
     <div class="section-label">Deep dive</div>
     <h2 class="section-title">The specs live in the repo.</h2>
     <p class="section-subtitle">The site never paraphrases the contract &mdash; the canonical documents are public:</p>
+    <p style="margin-top:1.5rem;"><a href="https://github.com/mbgulden/prismatic-engine/tree/main/docs" class="btn-ghost">Read the docs on GitHub</a></p>
+  </div>
+</section>
+<section class="scroll-reveal">
+  <div class="container">
+    <div class="section-label">Strike rule</div>
+    <h2 class="section-title">A strike rule is the policy check that marks work as strike-worthy: every strike claim describes live features only.</h2>
+    <p class="section-subtitle">Prismatic is a multi-agent orchestration engine. Strike rules govern how the orchestration engine handles policy enforcement. Strike rules coordinate multiple agents and record policy decisions; they do not impose binding restrictions unless a binding gate is explicitly armed. A reader should never have to guess whether a strike label is advisory or armed.</p>
+    <p style="margin-top:1.5rem;">Policy stays advisory until Michael arms binding gates. Until then, advisory policy provides guidance without blocking execution; binding gates enforce hard constraints. Strike rules operate within the advisory framework, so guidance informs rather than blocks.</p>
+    <p style="margin-top:1.5rem;">Current implementation keeps policy advisory: strike rules coordinate multiple agents without imposing binding restrictions unless explicitly armed by Michael. Anything not measured is recorded as NOT MEASURED &mdash; never as zero, never as an assumed baseline.</p>
     <p style="margin-top:1.5rem;"><a href="https://github.com/mbgulden/prismatic-engine/tree/main/docs" class="btn-ghost">Read the docs on GitHub</a></p>
   </div>
 </section>
