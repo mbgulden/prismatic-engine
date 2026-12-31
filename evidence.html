@@ -809,6 +809,20 @@ PYTHONPATH=src python3 -m unittest discover -s tests -v</pre></div>
 </section>
 <section class="scroll-reveal">
   <div class="container">
+    <div class="section-label">Gate Verdict Funnel</div>
+    <h2 class="section-title">How verdicts flow from evidence to receipt</h2>
+    <p>The evidence page shows what shipped. This section shows how verdicts reach you: every claim passes through a gate that derives the verdict from check results, signs the receipt with Ed25519, and records attribution that survives audit.</p>
+    <ul class="rule-list">
+      <li><strong>Step 1: Evidence collection.</strong> Checks run against the code. Each check reports pass/fail with a reason. Zero checks or skipped required checks derive BLOCKED.</li>
+      <li><strong>Step 2: Verdict derivation.</strong> The gate applies fail-closed precedence (REJECT &gt; BLOCKED &gt; ESCALATE &gt; REPAIR &gt; CLEAN). Advisory failures are named but never move the verdict.</li>
+      <li><strong>Step 3: Receipt signing.</strong> The verdict, checks, and attribution (task_id, run_id, profile) are signed over canonical JSON. Signing CLEAN over a failing check is refused at sign time.</li>
+      <li><strong>Step 4: Offline verification.</strong> Anyone with the public key can verify the receipt offline. Tampering with any signed field fails verification.</li>
+    </ul>
+    <p style="margin-top:1.5rem;">This funnel is advisory-only as of December 2026. Binding mode and provider integration are roadmap items. The primitives above are what ship today.</p>
+  </div>
+</section>
+<section class="scroll-reveal">
+  <div class="container">
     <div class="section-label">Advisory</div>
     <h2 class="section-title">Real primitive, system not claimed</h2>
 <ul class="rule-list">
