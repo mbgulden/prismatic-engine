@@ -823,6 +823,23 @@ PYTHONPATH=src python3 -m unittest discover -s tests -v</pre></div>
 </section>
 <section class="scroll-reveal">
   <div class="container">
+    <div class="section-label">Advisory Mode</div>
+    <h2 class="section-title">Prismatic advisory mode explainer for operators</h2>
+<p class="section-subtitle">What advisory mode is, what it does not do, and how an operator reads one decision.</p>
+<ul class="rule-list">
+<li><strong>Advisory mode is the report-only state of the bounded-foreman decision gate.</strong> The gate decides and signs every proposal, but marks each decision <code>binding: false</code>. The decision is evidence, not enforcement.</li>
+<li><strong>The gate reads no queue and dispatches nothing.</strong> It runs the same decision rules in every mode &mdash; hard-limit check, owner-provenance check, scope-expansion check, queue-empty check, budget check &mdash; and returns allow or refuse with closed-enum reasons.</li>
+<li><strong>Every decision carries an Ed25519 signed signal.</strong> An unsigned allow never exists: if signing is unavailable or fails, the decision is a refusal with <code>signing_failed</code> and no signal. Tampering with any signed field fails verification.</li>
+<li><strong>Hard limits hold in every mode.</strong> Five action classes refuse regardless of budget, provenance, or mode: <code>move_money</code>, <code>send_external_communication</code>, <code>delete_data</code>, <code>manage_credentials</code>, <code>change_autonomy_tier</code>. The policy file cannot tune them downward.</li>
+<li><strong>The shipped policy is inert.</strong> <code>spec/foreman_policy_v1.yaml</code> is <code>enabled: false</code> and <code>advisory: false</code>; a fresh install refuses every proposal with <code>gate_disabled</code>. Advisory mode is reached only by forcing it.</li>
+<li><strong>Operator path:</strong> the adapter-one script (<code>scripts/foreman_gate_advisory.py</code>) reads one proposal as JSON, forces the shipped policy to advisory, signs the decision, records it on the dashboard agent-signal stream, and prints the decision as JSON. The calling foreman records agreement or disagreement and carries on exactly as before.</li>
+<li><strong>Binding mode is a later owner decision.</strong> It is not shipped and not claimed here. Prismatic is advisory and inert until an owner arms it.</li>
+</ul>
+<p class="section-subtitle" style="margin-top:1.5rem;">Sources: <code>prismatic/foreman_gate.py</code>, <code>spec/foreman_policy_v1.yaml</code>, <code>scripts/foreman_gate_advisory.py</code> &mdash; read first-hand on this host. See the <a href="/autonomy-tiers">Autonomy Tiers</a> page for how earned autonomy relates to the gate.</p>
+  </div>
+</section>
+<section class="scroll-reveal">
+  <div class="container">
     <div class="section-label">Roadmap</div>
     <h2 class="section-title">Not built yet</h2>
 <ul class="rule-list">
