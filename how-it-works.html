@@ -12,17 +12,17 @@
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>How It Works &mdash; Prismatic Engine</title>
-<meta name="description" content="How Prismatic Engine verifies agent work: the Guide-Produce-Verify-Solve loop, the verification contract, and signed run and merge receipts.">
+<title>Prismatic one owner work item explainer existing page &mdash; Prismatic Engine</title>
+<meta name="description" content="How Prismatic assigns a single named owner to every work item: ownership is structural, visible across views, and closes on evidence.">
 <link rel="canonical" href="https://prismaticengine.com/how-it-works">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Prismatic Engine">
-<meta property="og:title" content="How It Works — Prismatic Engine">
-<meta property="og:description" content="How Prismatic Engine verifies agent work: the Guide-Produce-Verify-Solve loop, the verification contract, and signed run and merge receipts.">
+<meta property="og:title" content="Prismatic one owner work item explainer existing page — Prismatic Engine">
+<meta property="og:description" content="How Prismatic assigns a single named owner to every work item: ownership is structural, visible across views, and closes on evidence.">
 <meta property="og:url" content="https://prismaticengine.com/how-it-works">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="How It Works — Prismatic Engine">
-<meta name="twitter:description" content="How Prismatic Engine verifies agent work: the Guide-Produce-Verify-Solve loop, the verification contract, and signed run and merge receipts.">
+<meta name="twitter:title" content="Prismatic one owner work item explainer existing page — Prismatic Engine">
+<meta name="twitter:description" content="How Prismatic assigns a single named owner to every work item: ownership is structural, visible across views, and closes on evidence.">
 <meta name="theme-color" content="#080809">
 <script>document.documentElement.classList.add('js');</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -762,7 +762,7 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
 <section class="page-hero">
   <div class="container">
     <div class="hero-label">How it works</div>
-    <h1>Don&rsquo;t trust. Verify.</h1>
+    <h1>Prismatic one owner work item explainer existing page</h1>
     <p>Prismatic treats everything an agent produces as a proposal. Only verified evidence counts as completion.</p>
   </div>
 </section><section class="scroll-reveal">
@@ -810,6 +810,36 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
     <p class="section-subtitle">In production the loop runs as a review factory &mdash; the <code>prismatic/review_factory</code> package. Work arrives as kanban tasks carrying acceptance criteria. A deterministic verifier runs first, a receipt judge checks the evidence bundle, and verdicts land on the pull request. Merges execute under standing policy, and a learn loop feeds every outcome back into the trust ledger.</p>
     <p style="margin-top:1.5rem;">Judgment, kept advisory. The factory labels what it sees. Deterministic labels record facts. Judgment labels (JEV) call out risk, scope creep, intent drift, and thin tests. A judgment label is metadata, never authorization: it cannot close, merge, revert, or retry anything. Each label class earns the right to act only after a 14-day advisory soak at 90% agreement with human calls, and the judgment path ships off by default until it does.</p>
     <p style="margin-top:1.5rem;"><a href="https://github.com/mbgulden/prismatic-engine/tree/main/prismatic/review_factory" class="btn-ghost">See the review factory package</a></p>
+  </div>
+</section><section class="scroll-reveal">
+  <div class="container">
+    <div class="section-label">Ownership</div>
+    <h2 class="section-title">One owner per work item.</h2>
+    <p class="section-subtitle">In Prismatic, every work item carries a <strong>single named owner</strong>. The owner is the person or profile accountable for accepting the work, verifying the result, and closing the item with evidence. Ownership is structural: a work item without a named owner does not enter the active queue.</p>
+    <div class="card-grid card-grid-3" style="margin-top:2rem;">
+      <div class="agent-card">
+        <div class="agent-card-inner">
+          <div class="agent-dot"></div>
+          <div class="agent-name">Owner assignment at creation.</div>
+          <div class="agent-details">Every pool item carries an explicit owner field at creation time. No item enters the queue without one.</div>
+        </div>
+      </div>
+      <div class="agent-card">
+        <div class="agent-card-inner">
+          <div class="agent-dot"></div>
+          <div class="agent-name">Ownership is visible.</div>
+          <div class="agent-details">The owner name appears on the work item across all views: board, queue, and scoring output.</div>
+        </div>
+      </div>
+      <div class="agent-card">
+        <div class="agent-card-inner">
+          <div class="agent-dot"></div>
+          <div class="agent-name">Accountability is structural.</div>
+          <div class="agent-details">The owner is the person the consumer can ask "is this done?" The system does not auto-close items; the owner closes them based on evidence.</div>
+        </div>
+      </div>
+    </div>
+    <p style="margin-top:1.5rem;">Prismatic is <strong>advisory and inert policy until Michael arms it</strong>. The system surfaces who owns what, but does not enforce binding gates or block work from proceeding. Binding ownership enforcement is a roadmap capability. No public release or binding gating is claimed.</p>
   </div>
 </section><section class="scroll-reveal">
   <div class="container">
