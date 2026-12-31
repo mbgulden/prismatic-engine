@@ -829,10 +829,22 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
 </section><section class="scroll-reveal">
   <div class="container">
     <div class="section-label">First row checkpoint</div>
-    <h2 class="section-title">How first row checkpoints work in Prismatic pools.</h2>
-    <p class="section-subtitle">The first row in a Prismatic pool is the initial checkpoint: the first item that enters the working set when a pool generation pass produces its output.</p>
-    <ul class="rule-list"><li><strong>First row generated</strong> &mdash; the first item from a pool generation pass is identified as the first row checkpoint.</li><li><strong>Source trace check</strong> &mdash; the item is checked against its source facts; any claim that cannot be traced to a named source is flagged or dropped.</li><li><strong>Advisory review</strong> &mdash; the first row is presented for review. It is a proposal, not a committed entry.</li><li><strong>Disposition</strong> &mdash; a human or orchestrator accepts, revises, or drops the first row. Nothing proceeds automatically.</li></ul>
-    <p style="margin-top:1.5rem;">This shape keeps the first row auditable and gives a natural review point before the rest of the pool proceeds. Shipped: first row checkpoint documented as advisory review step, source trace check, staging-first placement, human/orchestrator disposition. Roadmap: potential automated gating, enforced checkpoint blocking, or public release &mdash; not yet live and not claimed here.</p>
+    <h2 class="section-title">What the first row checkpoint does.</h2>
+    <p class="section-subtitle">The first row is the initial checkpoint in a Prismatic pool — the first item that enters the working set when a pool generation pass produces its output.</p>
+    <ul class="rule-list">
+      <li>Advisory review step, not an enforced gate — the checkpoint informs, it does not block.</li>
+      <li>Source trace check: any claim that cannot be traced is flagged or dropped.</li>
+      <li>Staging-first placement ensures nothing goes straight to production.</li>
+      <li>Human or orchestrator disposition is required — nothing proceeds automatically.</li>
+    </ul>
+    <p style="margin-top:1.5rem; font-weight:600; color:#64d2ff;">Status: Advisory. Policy is advisory/inert, enforcement is not armed, publishing is under human control.</p>
+    <h3 style="margin-top:2rem; margin-bottom:1rem;">What has shipped and what is roadmap.</h3>
+    <div style="margin-top:1.5rem; margin-bottom:0.75rem; font-weight:600; color:#64d2ff;">SHIPPED</div>
+    <p style="margin-bottom:0.5rem;">Advisory review step.</p>
+    <p>The first row checkpoint is documented as an advisory review step. Source trace check flags or drops claims that cannot be traced. Staging-first placement. Human disposition required.</p>
+    <div style="margin-top:1.5rem; margin-bottom:0.75rem; font-weight:600; color:#ff6b9d;">ROADMAP</div>
+    <p style="margin-bottom:0.5rem;">Potential automated gating.</p>
+    <p>Potential automated gating, enforced checkpoint blocking, or public release — not yet live and not claimed here.</p>
     <p style="margin-top:1.5rem;"><a href="/evidence" class="btn-ghost">See the full classification on the Evidence page</a></p>
   </div>
 </section>
