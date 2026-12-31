@@ -12,8 +12,8 @@
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>How It Works &mdash; Prismatic Engine</title>
-<meta name="description" content="How Prismatic Engine verifies agent work: the Guide-Produce-Verify-Solve loop, the verification contract, and signed run and merge receipts.">
+<title>Prismatic lane separation guide existing page</title>
+<meta name="description" content="Prismatic lane separation guide: how the engine maintains clear operational boundaries across independent policy domains while remaining advisory until armed.">
 <link rel="canonical" href="https://prismaticengine.com/how-it-works">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Prismatic Engine">
@@ -761,9 +761,9 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
 <main id="main-content">
 <section class="page-hero">
   <div class="container">
-    <div class="hero-label">How it works</div>
-    <h1>Don&rsquo;t trust. Verify.</h1>
-    <p>Prismatic treats everything an agent produces as a proposal. Only verified evidence counts as completion.</p>
+    <div class="hero-label">Lane separation</div>
+    <h1>Prismatic lane separation guide existing page</h1>
+    <p>Prismatic lane separation guide: how the engine maintains clear operational boundaries across independent policy domains while remaining advisory until armed.</p>
   </div>
 </section><section class="scroll-reveal">
   <div class="container">
@@ -817,6 +817,18 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
     <h2 class="section-title">The specs live in the repo.</h2>
     <p class="section-subtitle">The site never paraphrases the contract &mdash; the canonical documents are public:</p>
     <p style="margin-top:1.5rem;"><a href="https://github.com/mbgulden/prismatic-engine/tree/main/docs" class="btn-ghost">Read the docs on GitHub</a></p>
+  </div>
+</section><section class="scroll-reveal">
+  <div class="container">
+    <div class="section-label">Lane separation</div>
+    <h2 class="section-title">One engine, separate lanes.</h2>
+    <p class="section-subtitle">Prismatic keeps the control plane's authority split across independent policy domains. Each agent declares the lane it may write, and the engine never lets one lane cross into another without an explicit handoff. The boundary is a governance rule, not a hard lock: lanes stay advisory until Michael arms them.</p>
+    <ul class="rule-list">
+      <li><strong>Lane boundaries are declared, not assumed.</strong> Agent write lanes are defined in <code>PRISMATIC_ENGINE.yaml</code>; an out-of-lane file is routed to its owner or blocked, never bypassed.</li>
+      <li><strong>Work arrives as a task with an owner lane.</strong> The dispatcher checks capacity and lane fit before it launches, so a producer only ever acts inside the lane the task assigned it.</li>
+      <li><strong>Advisory until armed.</strong> Lane separation labels what it sees and binds nothing. Binding enforcement, T1 arming, and product gating are roadmap items until Michael flips those switches.</li>
+    </ul>
+    <p style="margin-top:1.5rem;"><a href="/evidence" class="btn-ghost" data-cta="lane-separation">See the evidence classification</a></p>
   </div>
 </section>
 </main>
