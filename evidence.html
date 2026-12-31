@@ -767,8 +767,8 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
 <main id="main-content">
 <section class="page-hero">
   <div class="container">
-    <div class="hero-label">Evidence</div>
-    <h1>Evidence</h1>
+    <div class="hero-label">Receipt Audit Planning</div>
+    <h1>Prismatic receipt audit planning existing page</h1>
     <p>Your agents say they are done. Prove it. Every claim on this site is classified below, and each class means exactly what it says. Claims were exercised first-hand against the code on December 13&ndash;14, 2026, including tamper, wrong-key, and empty-evidence negative cases. Fleet coverage rows below were measured December 14&ndash;15, 2026.</p>
     <p style="margin-top:1.5rem;"><span class="market-badge" style="position:static;">LIVE</span> code exists and was executed successfully. <span class="market-badge" style="position:static;">ADVISORY</span> a real primitive exists; the surrounding system is not claimed. <span class="market-badge" style="position:static;">ROADMAP</span> documented future work; no enforcing code yet.</p>
   </div>
@@ -819,6 +819,21 @@ PYTHONPATH=src python3 -m unittest discover -s tests -v</pre></div>
 <li><strong>Foreman adapter one</strong> reports advisory decisions from the decision gate and logs agreement per run; decisions bind nothing until an owner arms binding mode.</li>
 <li><strong>BLOCKED semantics</strong> are live; no provider integration exists yet to report a provider outage as BLOCKED.</li>
 </ul>
+  </div>
+</section>
+<section class="scroll-reveal">
+  <div class="container">
+    <div class="section-label">Receipt Audit Planning</div>
+    <h2 class="section-title">How to plan a receipt audit</h2>
+<p class="section-subtitle">A visitor guide to matching live claims against receipts and telling verified claims from open questions.</p>
+<ul class="rule-list">
+<li><strong>A receipt is evidence, not an assertion.</strong> It carries the source it was read from and when. A receipt never proves a claim on its own; it proves what was read and when.</li>
+<li><strong>Check the read date before relying on a receipt.</strong> A receipt describes when it was written, not now. Re-read the live source before treating a receipt as current truth.</li>
+<li><strong>Match the claim to the receipt field by field.</strong> If a field is not in the receipt, it is NOT MEASURED &mdash; never inferred, never zero. An open question with a named measuring read is not a missing fact.</li>
+<li><strong>A claim is verified only when a receipt exists, the read is named, and the value matches.</strong> Partial matches stay open questions until every field is grounded.</li>
+<li><strong>Baseline claims are NOT MEASURED until measured.</strong> The organic-session starting point for a target surface is NOT MEASURED unless the analytics surface has been queried for it as of a named date. Never zero, never inferred.</li>
+</ul>
+<p class="section-subtitle" style="margin-top:1.5rem;">Sources: salvage draft <code>/home/ubuntu/work/stocking-1656/pool-prismatic-549/draft.md</code> (receipt audit planning guide, visitor edition) and the LIVE/ADVISORY/ROADMAP classification rules above.</p>
   </div>
 </section>
 <section class="scroll-reveal">
