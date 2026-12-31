@@ -1,0 +1,26 @@
+name: staging-path-gate
+# Michael Dec 30 2026: staging mirrors live at final slug; /staging/
+# paths must never reach the production branch by merge. Exception only
+# via PR label staging-path-exception:<name>. Runs in GitHub CI and in
+# local-ci-gate.py (merge gate, no paid GitHub).
+on:
+  pull_request:
+    branches: [main]
+jobs:
+  staging-path-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reject staging-path dirs in diff vs production branch
+        env:
+          PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+        run: |
+          python3 .github/scripts/staging-path-gate.py --fixtures
+          EXC=$(echo "$PR_LABELS" | tr ',' '\n' | grep '^staging-path-exception:' | head -1 | cut -d: -f2- || true)
+          if [ -n "$EXC" ]; then
+            python3 .github/scripts/staging-path-gate.py --git-diff "origin/main...HEAD" --allow-exception "$EXC"
+          else
+            python3 .github/scripts/staging-path-gate.py --git-diff "origin/main...HEAD"
+          fi
