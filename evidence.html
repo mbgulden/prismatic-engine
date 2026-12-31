@@ -768,7 +768,7 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
 <section class="page-hero">
   <div class="container">
     <div class="hero-label">Evidence</div>
-    <h1>Evidence</h1>
+    <h1>Prismatic failure ledger explainer existing page</h1>
     <p>Your agents say they are done. Prove it. Every claim on this site is classified below, and each class means exactly what it says. Claims were exercised first-hand against the code on December 13&ndash;14, 2026, including tamper, wrong-key, and empty-evidence negative cases. Fleet coverage rows below were measured December 14&ndash;15, 2026.</p>
     <p style="margin-top:1.5rem;"><span class="market-badge" style="position:static;">LIVE</span> code exists and was executed successfully. <span class="market-badge" style="position:static;">ADVISORY</span> a real primitive exists; the surrounding system is not claimed. <span class="market-badge" style="position:static;">ROADMAP</span> documented future work; no enforcing code yet.</p>
   </div>
@@ -819,6 +819,15 @@ PYTHONPATH=src python3 -m unittest discover -s tests -v</pre></div>
 <li><strong>Foreman adapter one</strong> reports advisory decisions from the decision gate and logs agreement per run; decisions bind nothing until an owner arms binding mode.</li>
 <li><strong>BLOCKED semantics</strong> are live; no provider integration exists yet to report a provider outage as BLOCKED.</li>
 </ul>
+  </div>
+</section>
+<section class="scroll-reveal">
+  <div class="container">
+    <div class="section-label">Failure Ledger</div>
+    <h2 class="section-title">Prismatic failure ledger explainer</h2>
+    <p>The failure ledger records every failed run, repair attempt, and blocked disposition with full context: what was attempted, what check failed, what evidence was present, and what the verdict was. Every failure is auditable; every verdict is derived from evidence, never from the claim.</p>
+    <p>When a run fails, the ledger captures the check results, the agent's claimed verdict, and the derived verdict. Mismatches are named but never decide the outcome. The ledger is append-only; entries are never deleted or overwritten.</p>
+    <p>This explainer documents how the ledger works on the existing evidence page. The ledger itself is a LIVE feature: it records failures with SHA-256 content hashes, pre/post state, and full check evidence. Advisory features (trust ledger, foreman adapter) report on ledger data but gate nothing until an owner arms binding mode.</p>
   </div>
 </section>
 <section class="scroll-reveal">
