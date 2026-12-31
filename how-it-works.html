@@ -12,8 +12,8 @@
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>How It Works &mdash; Prismatic Engine</title>
-<meta name="description" content="How Prismatic Engine verifies agent work: the Guide-Produce-Verify-Solve loop, the verification contract, and signed run and merge receipts.">
+<title>Receipt Ledger Explainer &mdash; Prismatic Engine</title>
+<meta name="description" content="Prismatic receipt ledger explainer: the append-only trust-ledger.jsonl mirror, append-only audit trail for merges, tier changes, and autonomy events, with quarantine and reconciliation semantics.">
 <link rel="canonical" href="https://prismaticengine.com/how-it-works">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Prismatic Engine">
@@ -761,9 +761,18 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
 <main id="main-content">
 <section class="page-hero">
   <div class="container">
-    <div class="hero-label">How it works</div>
-    <h1>Don&rsquo;t trust. Verify.</h1>
-    <p>Prismatic treats everything an agent produces as a proposal. Only verified evidence counts as completion.</p>
+    <div class="hero-label">Receipt ledger</div>
+    <h1>Prismatic receipt ledger explainer basics existing page</h1>
+    <p>Prismatic treats everything an agent produces as a proposal. Only verified evidence counts as completion. Pool generation triggers remain advisory until Michael arms them.</p>
+  </div>
+</section><section class="scroll-reveal">
+  <div class="container">
+    <div class="section-label">Receipt ledger</div>
+    <h2 class="section-title">Append-only audit trail.</h2>
+    <p class="section-subtitle">The trust ledger records merge/autonomy events &mdash; merges, tier changes, brake pulls &mdash; not per-agent activity. It is an append-only JSONL mirror (<code>trust-ledger.jsonl</code>) of the SQLite <code>trust_ledger_events</code> table; the DB is authoritative.</p>
+    <p>Prismatic treats everything an agent produces as a proposal, and only verified evidence counts as completion. The receipt ledger is the append-only audit trail behind that rule: every merge, tier change, and autonomy event is recorded as a trust event, and the record is never rewritten after the fact.</p>
+    <p style="margin-top:1.5rem;"><strong>Quarantined rows:</strong> synthetic entries (artifact_id prefix <code>cli-test</code>, or judgment <code>synthetic: true</code>) stay in the ledger for audit but are excluded from streaks, rollback counts, tier folds, and the promotion clock. Quarantine never deletes.</p>
+    <p style="margin-top:1.5rem;"><strong>Reconciliation:</strong> <code>reconcile_mirror()</code> classifies every delta (mirror-only, db-only, duplicates, malformed lines) without writing; <code>rebuild_mirror()</code> backs up the old mirror, then rewrites it deterministically.</p>
   </div>
 </section><section class="scroll-reveal">
   <div class="container">
@@ -810,6 +819,13 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
     <p class="section-subtitle">In production the loop runs as a review factory &mdash; the <code>prismatic/review_factory</code> package. Work arrives as kanban tasks carrying acceptance criteria. A deterministic verifier runs first, a receipt judge checks the evidence bundle, and verdicts land on the pull request. Merges execute under standing policy, and a learn loop feeds every outcome back into the trust ledger.</p>
     <p style="margin-top:1.5rem;">Judgment, kept advisory. The factory labels what it sees. Deterministic labels record facts. Judgment labels (JEV) call out risk, scope creep, intent drift, and thin tests. A judgment label is metadata, never authorization: it cannot close, merge, revert, or retry anything. Each label class earns the right to act only after a 14-day advisory soak at 90% agreement with human calls, and the judgment path ships off by default until it does.</p>
     <p style="margin-top:1.5rem;"><a href="https://github.com/mbgulden/prismatic-engine/tree/main/prismatic/review_factory" class="btn-ghost">See the review factory package</a></p>
+  </div>
+</section><section class="scroll-reveal">
+  <div class="container">
+    <div class="section-label">Pool generation trigger</div>
+    <h2 class="section-title">Advisory until Michael arms.</h2>
+    <p class="section-subtitle">Pool generation triggers remain advisory. The dispatcher checks capacity, defers when full, and launches when resources are available—but never binds or gates without Michael's decision.</p>
+    <p style="margin-top:1.5rem;">Advisory state: Prismatic proposes and authorizes. Binding enforcement, T1 arming, and product gating are roadmap items until Michael flips those switches. No binding gate enforcement exists without his explicit decision.</p>
   </div>
 </section><section class="scroll-reveal">
   <div class="container">
@@ -862,7 +878,7 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
         <a href="/evidence">Evidence</a>
         <a href="https://github.com/mbgulden/prismatic-engine">GitHub</a>
         <a href="https://www.gnu.org/licenses/agpl-3.0.en.html">License</a>
-        <!--email_off--><a href="mailto:michael@prismaticengine.com">Contact</a><!--/email_off-->
+        <a href="mailto:michael@prismaticengine.com">Contact</a>
       </div>
     </div>
     <div class="footer-bottom">&copy; 2026 Prismatic Engine. Don&rsquo;t trust. Verify.</div>
