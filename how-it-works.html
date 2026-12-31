@@ -12,8 +12,8 @@
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Pool Generation Trigger &mdash; Prismatic Engine</title>
-<meta name="description" content="Prismatic pool generation trigger explainer guide: advisory dispatch that checks capacity, defers when full, and launches when resources are available.">
+<title>Receipt Ledger Explainer &mdash; Prismatic Engine</title>
+<meta name="description" content="Prismatic receipt ledger explainer: the append-only trust-ledger.jsonl mirror, append-only audit trail for merges, tier changes, and autonomy events, with quarantine and reconciliation semantics.">
 <link rel="canonical" href="https://prismaticengine.com/how-it-works">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Prismatic Engine">
@@ -761,9 +761,17 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
 <main id="main-content">
 <section class="page-hero">
   <div class="container">
-    <div class="hero-label">Pool generation trigger</div>
-    <h1>Prismatic pool generation trigger explainer guide 2 existing page</h1>
+    <div class="hero-label">Receipt ledger</div>
+    <h1>Prismatic receipt ledger explainer basics existing page</h1>
     <p>Prismatic treats everything an agent produces as a proposal. Only verified evidence counts as completion. Pool generation triggers remain advisory until Michael arms them.</p>
+  </div>
+</section><section class="scroll-reveal">
+  <div class="container">
+    <div class="section-label">Receipt ledger</div>
+    <h2 class="section-title">Append-only audit trail.</h2>
+    <p class="section-subtitle">The trust ledger records merge/autonomy events &mdash; merges, tier changes, brake pulls &mdash; not per-agent activity. It is an append-only JSONL mirror (<code>trust-ledger.jsonl</code>) of the SQLite <code>trust_ledger_events</code> table; the DB is authoritative.</p>
+    <p style="margin-top:1.5rem;"><strong>Quarantined rows:</strong> synthetic entries (artifact_id prefix <code>cli-test</code>, or judgment <code>synthetic: true</code>) stay in the ledger for audit but are excluded from streaks, rollback counts, tier folds, and the promotion clock. Quarantine never deletes.</p>
+    <p style="margin-top:1.5rem;"><strong>Reconciliation:</strong> <code>reconcile_mirror()</code> classifies every delta (mirror-only, db-only, duplicates, malformed lines) without writing; <code>rebuild_mirror()</code> backs up the old mirror, then rewrites it deterministically.</p>
   </div>
 </section><section class="scroll-reveal">
   <div class="container">
