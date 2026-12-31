@@ -12,8 +12,8 @@
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>How It Works &mdash; Prismatic Engine</title>
-<meta name="description" content="How Prismatic Engine verifies agent work: the Guide-Produce-Verify-Solve loop, the verification contract, and signed run and merge receipts.">
+<title>Prismatic epic series task hierarchy explainer existing page &mdash; Prismatic Engine</title>
+<meta name="description" content="How Prismatic organizes work into epic series: task hierarchy, sub-pieces, and consumer wiring for verifiable outcomes.">
 <link rel="canonical" href="https://prismaticengine.com/how-it-works">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Prismatic Engine">
@@ -762,7 +762,7 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
 <section class="page-hero">
   <div class="container">
     <div class="hero-label">How it works</div>
-    <h1>Don&rsquo;t trust. Verify.</h1>
+    <h1>Prismatic epic series task hierarchy explainer existing page</h1>
     <p>Prismatic treats everything an agent produces as a proposal. Only verified evidence counts as completion.</p>
   </div>
 </section><section class="scroll-reveal">
@@ -812,6 +812,34 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
     <p style="margin-top:1.5rem;"><a href="https://github.com/mbgulden/prismatic-engine/tree/main/prismatic/review_factory" class="btn-ghost">See the review factory package</a></p>
   </div>
 </section><section class="scroll-reveal">
+  <div class="container">
+    <div class="section-label">Task hierarchy</div>
+    <h2 class="section-title">How epic series connect.</h2>
+    <p class="section-subtitle">Prismatic organizes work into epic series&mdash;groups of related tasks that build toward a larger goal. Each task in the series contributes a specific piece, and the consumer (the ship leg) combines them into the final deliverable.</p>
+    <div class="card-grid card-grid-3" style="margin-top:2rem;">
+      <div class="agent-card">
+        <div class="agent-card-inner">
+          <div class="agent-dot"></div>
+          <div class="agent-name">Epic goal defines the scope.</div>
+          <div class="agent-details">One outcome the series delivers (e.g., "prismatic-public-and-provable" makes Prismatic features live and verifiable).</div>
+        </div>
+      </div>
+      <div class="agent-card">
+        <div class="agent-card-inner">
+          <div class="agent-dot"></div>
+          <div class="agent-name">Sub-pieces split the work.</div>
+          <div class="agent-details">Each task owns one section or component (e.g., task hierarchy explainer, first-ship explainer, depth ceiling explainer).</div>
+        </div>
+      </div>
+      <div class="agent-card">
+        <div class="agent-card-inner">
+          <div class="agent-dot"></div>
+          <div class="agent-name">Consumer wires them together.</div>
+          <div class="agent-details">The publish-path ship leg places sections on staging surfaces, scores them, and ships when ready.</div>
+        </div>
+      </div>
+    </div>
+  </div></section><section class="scroll-reveal">
   <div class="container">
     <div class="section-label">Deep dive</div>
     <h2 class="section-title">The specs live in the repo.</h2>
