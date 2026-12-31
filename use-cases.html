@@ -768,12 +768,24 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
 <section class="page-hero">
   <div class="container">
     <div class="hero-label">Use Cases</div>
-    <h1>Why verification matters</h1>
+    <h1>Prismatic advisory workflow existing page</h1>
     <p>Agent work fails in ordinary ways: a confident summary, a dead provider, an edited record, a file nobody can attribute. Each scenario below maps one failure to what Prismatic Engine does about it, and labels the claim exactly as far as the evidence goes.</p>
     <p style="margin-top:1.5rem;"><span class="market-badge" style="position:static;">LIVE</span> code exists and was executed. <span class="market-badge" style="position:static;">ADVISORY</span> a real primitive exists; the surrounding system is not claimed. <span class="market-badge" style="position:static;">ROADMAP</span> documented future work. Full classification on the <a style="color:var(--text-primary);text-decoration:underline;" href="/evidence">Evidence</a> page.</p>
   </div>
 </section>
 <section class="scroll-reveal">
+      <div class="container">
+        <div class="section-label">Use case 0 · <span class="market-badge" style="position:static;">ADVISORY</span></div>
+        <h2 class="section-title">The advisory workflow: verdicts, receipts, and operator review</h2>
+        <ul class="rule-list">
+          <li><strong>The problem.</strong> A fleet completes hundreds of tasks. Each completion is a claim. Reviewing all of them by hand does not scale, and sampling misses the failures that matter.</li>
+          <li><strong>Without Prismatic.</strong> You trust the board, or you staff a review queue that grows with the fleet. The audit trail is whatever the workers wrote about themselves.</li>
+          <li><strong>With Prismatic.</strong> Completions carry signed receipts derived from check evidence, so review starts from proof instead of prose. The bounded-foreman gate is a pure <code>decide()</code> function: allow or refuse, closed-enum reasons, fail-closed, hard limits refuse, and every decision is emitted as a signed signal. It ships default-off and inert. Adapter one runs advisory, logging agreement per run; binding mode waits for that evidence and an owner decision.</li>
+          <li><strong>Evidence.</strong> Gate merged Dec 14, 2026 with 16 tests including 7 adversarial cases; tampering with a decision signal fails verification. Receipt signing and verdict re-derivation are live in the core. Coverage status is tracked on the <a style="color:var(--text-primary);text-decoration:underline;" href="/evidence">Evidence</a> page and <a style="color:var(--text-primary);text-decoration:underline;" href="/autonomy-tiers">Autonomy Tiers</a>.</li>
+        </ul>
+      </div>
+    </section>
+    <section class="scroll-reveal">
   <div class="container">
     <div class="section-label">Use case 1 &middot; <span class="market-badge" style="position:static;">LIVE</span></div>
     <h2 class="section-title">The agent says done. It is not.</h2>
@@ -911,7 +923,7 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
         <a href="/evidence">Evidence</a>
         <a href="https://github.com/mbgulden/prismatic-engine">GitHub</a>
         <a href="https://www.gnu.org/licenses/agpl-3.0.en.html">License</a>
-        <!--email_off--><a href="mailto:michael@prismaticengine.com">Contact</a><!--/email_off-->
+        <a href="mailto:michael@prismaticengine.com">Contact</a>
       </div>
     </div>
     <div class="footer-bottom">&copy; 2026 Prismatic Engine. Don&rsquo;t trust. Verify.</div>
@@ -960,5 +972,6 @@ document.addEventListener('DOMContentLoaded', () => {
 <script>
 (function(){var t=document.querySelector('.nav-toggle'),l=document.getElementById('nav-links');if(!t||!l)return;function set(o){l.classList.toggle('open',o);t.setAttribute('aria-expanded',o?'true':'false');t.setAttribute('aria-label',o?'Close menu':'Open menu');}t.addEventListener('click',function(){set(!l.classList.contains('open'));});l.addEventListener('click',function(e){if(e.target.closest('a'))set(false);});document.addEventListener('keydown',function(e){if(e.key==='Escape'&&l.classList.contains('open')){set(false);t.focus();}});document.addEventListener('click',function(e){if(l.classList.contains('open')&&!e.target.closest('nav'))set(false);});})();
 </script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"056d54be419a421ebea0cb1d7f2f14b2","r":1,"spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
