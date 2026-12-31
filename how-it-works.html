@@ -12,8 +12,8 @@
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Receipt Ledger Explainer &mdash; Prismatic Engine</title>
-<meta name="description" content="Prismatic receipt ledger explainer: the append-only trust-ledger.jsonl mirror, append-only audit trail for merges, tier changes, and autonomy events, with quarantine and reconciliation semantics.">
+<title>Advisory Mode Explainer &mdash; Prismatic Engine</title>
+<meta name="description" content="Prismatic advisory mode explainer: the advisory-only operating posture where verdicts inform but never bind, the bounded foreman decision gate in advisory mode, and what stays Michael's explicit call.">
 <link rel="canonical" href="https://prismaticengine.com/how-it-works">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Prismatic Engine">
@@ -761,9 +761,9 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
 <main id="main-content">
 <section class="page-hero">
   <div class="container">
-    <div class="hero-label">Receipt ledger</div>
-    <h1>Prismatic receipt ledger explainer basics existing page</h1>
-    <p>Prismatic treats everything an agent produces as a proposal. Only verified evidence counts as completion. Pool generation triggers remain advisory until Michael arms them.</p>
+    <div class="hero-label">Advisory mode</div>
+    <h1>Prismatic advisory mode explainer basics existing page</h1>
+    <p>Prismatic treats everything an agent produces as a proposal. Only verified evidence counts as completion. Verdicts and decision signals are advisory only until Michael arms binding enforcement.</p>
   </div>
 </section><section class="scroll-reveal">
   <div class="container">
@@ -825,6 +825,14 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
     <h2 class="section-title">Advisory until Michael arms.</h2>
     <p class="section-subtitle">Pool generation triggers remain advisory. The dispatcher checks capacity, defers when full, and launches when resources are available—but never binds or gates without Michael's decision.</p>
     <p style="margin-top:1.5rem;">Advisory state: Prismatic proposes and authorizes. Binding enforcement, T1 arming, and product gating are roadmap items until Michael flips those switches. No binding gate enforcement exists without his explicit decision.</p>
+  </div>
+</section><section class="scroll-reveal">
+  <div class="container">
+    <div class="section-label">Advisory mode</div>
+    <h2 class="section-title">Verdicts inform. They do not bind.</h2>
+    <p class="section-subtitle">Advisory mode is Prismatic's operating posture. The system produces verdicts and signed decision signals, but every verdict is advisory only. Verdicts inform. They do not bind and they do not act. Nothing in advisory mode triggers execution by itself; if a verdict points toward an action, the next step requires a human decision before anything happens.</p>
+    <p style="margin-top:1.5rem;">The bounded foreman decision gate ships in advisory mode. It runs a versioned policy spec (foreman_policy_v1.yaml), default-off and inert in disabled mode. When enabled in advisory mode, it decides and signs every decision with <code>binding: false</code>. The adapter consults the gate and records agreement or disagreement per decision. Binding mode and the Hermes plugin adapter are roadmap items: both wait on the owner's decision, taken on adapter-one agreement evidence.</p>
+    <p style="margin-top:1.5rem;">What stays your call: binding enforcement, T1 arming, product gating, and hard limits remain Michael's explicit decisions. Advisory mode never converts a recommendation into an executed action on its own, and nothing in advisory mode moves you toward a binding outcome unless you explicitly choose to move there yourself. In practical terms: you read the verdict, you decide. The system informs, you commit. That separation is the design of advisory mode, not a limitation waiting to be removed.</p>
   </div>
 </section><section class="scroll-reveal">
   <div class="container">
