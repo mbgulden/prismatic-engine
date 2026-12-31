@@ -823,6 +823,18 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
   </div>
 </section><section class="scroll-reveal">
   <div class="container">
+    <div class="section-label">Engine-harness boundaries</div>
+    <h2 class="section-title">The taxonomy registry: five buckets.</h2>
+    <p class="section-subtitle">Every Prismatic Engine feature belongs to one of five buckets. The taxonomy defines where code lives, what it imports, and how to verify it works:</p>
+    <p style="margin-top:1.5rem;"><strong>Bucket 1: Pure engine-kernel</strong> — Runs as a Prismatic CLI/script with zero harness imports. Pure stdlib or engine-blessed deps only. Lives at <code>$PRISMATIC_HOME/bin/</code>, <code>$PRISMATIC_HOME/specs/</code>, or <code>~/.local/bin/</code>. Acceptance test: works on a fresh VM with no Hermes, OpenClaw, or other harness installed. Examples: <code>prismatic-publish</code>, <code>prismatic-reply</code>, the file-reference-resolution spec.</p>
+    <p style="margin-top:1.25rem;"><strong>Bucket 2: Engine + thin harness shim</strong> — The engine has a canonical CLI; the harness exposes a ≤ 3-line shim under a harness-specific name. The shim is <code>exec prismatic-X "$@"</code>. Removing the shim is safe; the canonical CLI still works. Examples: <code>hermes-publish</code> → <code>prismatic-publish</code>.</p>
+    <p style="margin-top:1.25rem;"><strong>Bucket 3: Harness-only plumbing</strong> — Cron, dashboard widgets, profile isolation, OAuth refresh, alert routing, agent identity, plugin registries. Removing the harness's plumbing stops the harness's scheduling/UI/auth from working, but the engine's feature itself is unaffected. Examples: Hermes dashboard plugin, AGY OAuth auto-refresh, Unified Agent Dispatcher cron.</p>
+    <p style="margin-top:1.25rem;"><strong>Bucket 4: Shared / deferred</strong> — Both engine-kernel and harness-plumbing aspects, boundary not clear yet. Listed with rationale and "migrate when" criteria. Examples: tunnel + DNS + Access deployment (engine documents it; harness deploys it), project-registry structure (engine defines it; harness fills it).</p>
+    <p style="margin-top:1.25rem;"><strong>Bucket 5: Leaves as is</strong> — Explicitly out of scope for the engine. Requires a one-sentence "why." Examples: User API keys for Linear/Telegram/Slack/Google/GitHub/DeepSeek/OpenRouter (belong to whatever deployment wires them); agent identity (Fred, Kai, Ned, AGY — these are Hermes's identity, not the engine's).</p>
+    <p style="margin-top:1.5rem;"><a href="https://github.com/mbgulden/prismatic-engine/blob/main/reports/agy-capability-registry-design.md" class="btn-ghost">Read the full taxonomy design</a></p>
+  </div>
+</section><section class="scroll-reveal">
+  <div class="container">
     <div class="section-label">Deep dive</div>
     <h2 class="section-title">The specs live in the repo.</h2>
     <p class="section-subtitle">The site never paraphrases the contract &mdash; the canonical documents are public:</p>
