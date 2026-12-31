@@ -12,8 +12,8 @@
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>How It Works &mdash; Prismatic Engine</title>
-<meta name="description" content="How Prismatic Engine verifies agent work: the Guide-Produce-Verify-Solve loop, the verification contract, and signed run and merge receipts.">
+<title>Goal Depth Ceiling Explainer &mdash; Prismatic Engine</title>
+<meta name="description" content="Prismatic goal depth ceiling: the maximum scope a single task can occupy before it must be decomposed into child tasks. Advisory by design.">
 <link rel="canonical" href="https://prismaticengine.com/how-it-works">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Prismatic Engine">
@@ -761,8 +761,8 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
 <main id="main-content">
 <section class="page-hero">
   <div class="container">
-    <div class="hero-label">How it works</div>
-    <h1>Don&rsquo;t trust. Verify.</h1>
+    <div class="hero-label">Goal depth ceiling</div>
+    <h1>Prismatic goal depth ceiling explainer existing page</h1>
     <p>Prismatic treats everything an agent produces as a proposal. Only verified evidence counts as completion.</p>
   </div>
 </section><section class="scroll-reveal">
@@ -811,7 +811,17 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
     <p style="margin-top:1.5rem;">Judgment, kept advisory. The factory labels what it sees. Deterministic labels record facts. Judgment labels (JEV) call out risk, scope creep, intent drift, and thin tests. A judgment label is metadata, never authorization: it cannot close, merge, revert, or retry anything. Each label class earns the right to act only after a 14-day advisory soak at 90% agreement with human calls, and the judgment path ships off by default until it does.</p>
     <p style="margin-top:1.5rem;"><a href="https://github.com/mbgulden/prismatic-engine/tree/main/prismatic/review_factory" class="btn-ghost">See the review factory package</a></p>
   </div>
-</section><section class="scroll-reveal">
+<section class="scroll-reveal">
+  <div class="container">
+    <div class="section-label">Goal depth ceiling</div>
+    <h2 class="section-title">When one task is enough.</h2>
+    <p class="section-subtitle">In the Prismatic framework, a <strong>goal depth ceiling</strong> defines the maximum scope a single task can occupy before it must be decomposed into child tasks. It answers a simple question: <em>how deep can one piece of work go before the system says "this needs more than one pass"?</em></p>
+    <p>The ceiling exists to keep work legible. When a task tries to span too many concerns at once, it becomes hard to verify, hard to ship, and easy to lose track of. A depth ceiling sets a practical boundary: solve the named problem, produce a deliverable that stands on its own, and route adjacent work to follow-up tasks rather than expanding scope mid-run.</p>
+    <p style="margin-top:1.5rem;">Scope is named upfront. Each task carries a concrete deliverable and acceptance criteria. The ceiling prevents drift into unbounded exploration. Shipped vs. roadmap stays distinct. If a task touches a roadmap item that isn't live, it describes it as roadmap &mdash; never as a shipped feature.</p>
+    <p style="margin-top:1.5rem;">Decomposition is explicit. When scope grows, child tasks carry the expansion. The parent task completes with its original criteria met. Advisory by default: Prismatic operates as advisory/inert policy until Michael arms it with specific enforcement rules. Until then, depth ceilings guide rather than gate.</p>
+    <p style="margin-top:1.5rem;"><a href="https://github.com/mbgulden/prismatic-engine" class="btn-ghost">See the engine on GitHub</a></p>
+  </div>
+</section></section><section class="scroll-reveal">
   <div class="container">
     <div class="section-label">Deep dive</div>
     <h2 class="section-title">The specs live in the repo.</h2>
