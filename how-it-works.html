@@ -819,6 +819,16 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
     <p style="margin-top:1.5rem;"><a href="https://github.com/mbgulden/prismatic-engine/tree/main/docs" class="btn-ghost">Read the docs on GitHub</a></p>
   </div>
 </section>
+
+<section class="scroll-reveal">
+  <div class="container">
+    <h2>Prismatic pool generation trigger explainer existing page</h2>
+    <p>Prismatic pool generation is the process that produces stocking sections for the prismatic-public-and-provable staging pool. Each generation run is triggered by a pool record — a named unit of work that identifies the topic, target surface, and consumer.</p>
+    <p>Prismatic operates under an advisory/inert policy framework until Michael arms it. Pool generation produces staging sections — they are not shipped to production automatically, and they never claim binding gating or public release.</p>
+    <p>A trigger event (a pool record entering the generation queue) starts the process. The generated section describes only live features named in the source documentation. Shipped features and roadmap items are kept distinct in every generated section.</p>
+    <p>Each generated section follows the same structure: explainer body, placement map, link map, and consumer wiring instructions. The consumer (Prismatic publish-path ship leg) places the section at its target staging surface before any ship or send.</p>
+  </div>
+</section>
 </main>
 <footer>
   <div class="container">
