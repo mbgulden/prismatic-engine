@@ -12,8 +12,8 @@
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Prismatic verdict steward existing page &mdash; Prismatic Engine</title>
-<meta name="description" content="How the verdict steward reviews and advises on verdicts: verdicts stay advisory, not gating. Verdicts are derived from evidence; the steward tracks them, flags patterns, and makes them visible across the fleet.">
+<title>Prismatic verdict record existing page &mdash; Prismatic Engine</title>
+<meta name="description" content="Verdict record: replayable record of a review decision joining deterministic L1 outcome, optional L2 judgment, and mechanical final outcome. Verdicts stay advisory, not gating.">
 <link rel="canonical" href="https://prismaticengine.com/evidence">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Prismatic Engine">
@@ -768,7 +768,7 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
 <section class="page-hero">
   <div class="container">
     <div class="hero-label">Evidence</div>
-    <h1>Prismatic verdict steward existing page</h1>
+    <h1>Prismatic verdict record existing page</h1>
     <p>Your agents say they are done. Prove it. Every claim on this site is classified below, and each class means exactly what it says. Claims were exercised first-hand against the code on December 13&ndash;14, 2026, including tamper, wrong-key, and empty-evidence negative cases. Fleet coverage rows below were measured December 14&ndash;15, 2026.</p>
     <p style="margin-top:1.5rem;"><span class="market-badge" style="position:static;">LIVE</span> code exists and was executed successfully. <span class="market-badge" style="position:static;">ADVISORY</span> a real primitive exists; the surrounding system is not claimed. <span class="market-badge" style="position:static;">ROADMAP</span> documented future work; no enforcing code yet.</p>
   </div>
@@ -819,6 +819,25 @@ PYTHONPATH=src python3 -m unittest discover -s tests -v</pre></div>
 <li><strong>Foreman adapter one</strong> reports advisory decisions from the decision gate and logs agreement per run; decisions bind nothing until an owner arms binding mode.</li>
 <li><strong>BLOCKED semantics</strong> are live; no provider integration exists yet to report a provider outage as BLOCKED.</li>
 </ul>
+  </div>
+</section>
+<section class="scroll-reveal">
+  <div class="container">
+    <div class="section-label">Verdict Record</div>
+    <h2 class="section-title">The replayable record of a review decision</h2>
+<p class="section-subtitle">A verdict record joins the deterministic L1 outcome (authoritative), the optional L2 judgment (recorded, never re-run), and the mechanical final outcome.</p>
+<ul class="rule-list">
+<li><strong>Identity and timing:</strong> <code>schema_version</code> (const <code>verdict-v1</code>), <code>verdict_id</code> (uuid4), <code>artifact_id</code> (join key to the ReviewArtifact), <code>decided_at</code> (UTC ISO timestamp).</li>
+<li><strong>Policy versions in force at decision time:</strong> <code>deterministic</code>, <code>calibration</code>, <code>judge</code>.</li>
+<li><strong>Deterministic layer:</strong> <code>verdict</code> (<code>CLEAN</code> | <code>REPAIR</code> | <code>REJECT</code>) with <code>receipt_ids</code>.</li>
+<li><strong>Optional judgment:</strong> <code>judge</code> (<code>jev</code> | <code>null</code>), <code>decision</code> (<code>CLEAR</code> | <code>PAUSE</code>), <code>confidence</code> (0..1), typed <code>reasons</code> (<code>{question, finding, severity}</code>), and the <code>trace_id</code> of the Jev trace the judgment came from.</li>
+<li><strong>Final outcome:</strong> <code>CLEAN</code> | <code>REPAIR</code> | <code>REJECT</code> | <code>ESCALATE</code>.</li>
+<li><strong>Evidence pointers:</strong> <code>artifacts</code>, <code>receipts</code>, <code>audit_rows</code> into the artifact store, receipt store, and audit logs.</li>
+<li><strong>Judgment bookkeeping:</strong> <code>judgment_skipped</code> (why no judgment ran, e.g. <code>tier-0</code>) and <code>supersedes</code> (the <code>verdict_id</code> this verdict replaces; verdicts are write-once).</li>
+</ul>
+<p class="section-subtitle" style="margin-top:1.5rem;"><strong>The contract:</strong> <strong>Replayability:</strong> <code>verdict.py::replay(verdict_id)</code> re-runs the L1 deterministic layer from the stored artifact and must reproduce <code>deterministic.verdict</code> byte-identically on the canonical JSON form; the recorded judgment is not re-run. <strong>Judgment is pause-only and CLEAN-only:</strong> a non-null <code>judgment</code> on a non-CLEAN deterministic verdict is a validation error (L2 only runs on deterministic-CLEAN). <code>PAUSE</code> on <code>CLEAN</code> escalates <code>final</code> to <code>ESCALATE</code>; judgment can never downgrade or override the deterministic floor.</p>
+<p class="section-subtitle" style="margin-top:1.5rem;"><strong>Supersede, never rewrite:</strong> <code>rejudge()</code> creates a new verdict with <code>supersedes</code> set to the old <code>verdict_id</code>; verdicts are write-once. <strong>Zero-AI path:</strong> with no judge configured, the verdict records <code>judgment: null</code> plus a <code>judgment_skipped</code> reason; the pipeline runs fully on the deterministic floor.</p>
+<p class="section-subtitle" style="margin-top:1.5rem;">Sources: <code>prismatic/review_factory/spec/verdict_v1.md</code> (status: frozen, version v1). Storage: append-only JSONL at <code>~/.prismatic/audit/review-verdicts.jsonl</code>. Versioning: v1 is frozen; v2 is a new file, never an edit; <code>schema_version</code> selects the parser and both versions coexist.</p>
   </div>
 </section>
 <section class="scroll-reveal">
