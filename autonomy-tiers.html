@@ -825,6 +825,19 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
   </div>
 </section><section class="scroll-reveal">
   <div class="container">
+    <div class="section-label">Rollback decision checklist</div>
+    <h2 class="section-title">When a release needs rollback.</h2>
+    <p class="section-subtitle">Use this checklist when a promoted release causes active harm, contradicts live-feature claims, or introduces regressions not caught pre-promotion. All decisions stay human.</p>
+    <ul class="rule-list">
+      <li><strong>Pre-rollback gates.</strong> Confirm incident severity (active data loss, security exposure, or user blockage), identify the last known-good tag from the promotions log, and verify rollback feasibility (no irreversible migrations, no forbidden sidecar changes).</li>
+      <li><strong>Decision matrix.</strong> Critical data loss or security breach: immediate rollback (&lt;15 min). Core functionality broken: expedited rollback (&lt;1 hour). Performance degradation: scheduled window. Non-critical regression: forward fix preferred.</li>
+      <li><strong>Execution path.</strong> Only the promotion script mutates versions, active, and the promotions log. The script handles atomic symlink swaps; never manually swap.</li>
+      <li><strong>Post-rollback verification.</strong> Confirm the active symlink points to the target version, run smoke tests, and record the rollback in the append-only audit trail.</li>
+    </ul>
+    <div class="note-box">This checklist is advisory guidance grounded in Prismatic promotion contract rules. It does not enforce or bind any workflow. Rollback authority stays human. See <a href="/how-it-works">how it works</a> for the verification model and <a href="/evidence">evidence</a> for the classification of live claims.</div>
+  </div>
+</section><section class="scroll-reveal">
+  <div class="container">
     <div class="section-label">Consumer naming checklist</div>
     <h2 class="section-title">How a work item names and wires its consumer.</h2>
     <p class="section-subtitle">The consumer naming checklist turns a build artifact into a ship-ready piece by naming who ships it, what exact artifact they consume, how the KPI is scored, and when. Each step below is grounded in a live POOL-PRISMATIC record.</p>
