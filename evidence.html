@@ -839,21 +839,17 @@ PYTHONPATH=src python3 -m unittest discover -s tests -v</pre></div>
 <section class="scroll-reveal">
   <div class="container">
     <div class="section-label">Advisory Reading Guide</div>
-    <h2 class="section-title">Prismatic semantic gate rejection explainer guide 2</h2>
+    <h2 class="section-title">Understanding semantic gate rejections</h2>
     
-<p>This guide explains how advisory policy checks report semantic rejections during the publish path. Rejection signals are informational. They inform; they do not prevent publication.</p>
+<p>Semantic gate checks report concerns during the publish path. Rejection signals are informational. They inform; they do not prevent publication.</p>
 
-<p>Prismatic is advisory/inert policy until Michael arms it. Shipping decisions remain human-owned. A rejection signal means a check flagged a concern, not that publication is impossible.</p>
+<p>All semantic gate checks are advisory. No semantic gate currently blocks publication. Rejection signals identify concerns raised by the advisory check.</p>
 
-<p>All semantic gate checks are advisory/inert policy until Michael arms binding enforcement. No semantic gate currently blocks publication. Rejection signals inform the human owner; they do not enforce.</p>
+<p>The human owner determines whether to adjust content, acknowledge the signal, or proceed as-is. Rejection signals inform; they do not prevent. Shipping decisions remain human-owned. A rejection signal is a flag, not a gate.</p>
 
-<p>When a semantic gate flags a rejection, the signal identifies a concern raised by the advisory check. Advisory rejections are informational. They do not require remediation unless human judgment determines a fix is needed.</p>
+<p><strong>Shipped:</strong> Advisory policy checks that report semantic rejections. Rejection signals are informational only.</p>
 
-<p>The human owner determines whether to adjust content, acknowledge the signal, or proceed as-is. Rejection signals inform; they do not prevent. Shipping decisions remain human-owned until Michael arms enforcement. A rejection signal is a flag, not a gate.</p>
-
-<p>Shipped: Advisory/inert policy checks that report semantic rejections. Rejection signals are informational only.</p>
-
-<p>Roadmap: Binding enforcement and public release. Not claimed. Not live. Prismatic is advisory/inert policy until Michael arms it.</p>
+<p><strong>Roadmap:</strong> Binding enforcement and public release. Not claimed. Not live. Current policy checks are advisory/inert.</p>
 
 <p><strong>Reading paths:</strong> Start with <a href="/evidence">LIVE claims</a> for verified functionality. Advisory items appear in the <a href="/use-cases">use cases</a> where they solve real problems. Roadmap items signal <a href="/autonomy-tiers">future autonomy tiers</a> without binding promises.</p>
 
