@@ -816,7 +816,38 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
     <div class="section-label">Deep dive</div>
     <h2 class="section-title">The specs live in the repo.</h2>
     <p class="section-subtitle">The site never paraphrases the contract &mdash; the canonical documents are public:</p>
-    <p style="margin-top:1.5rem;"><a href="https://github.com/mbgulden/prismatic-engine/tree/main/docs" class="btn-ghost">Read the docs on GitHub</a></p>
+  </div>
+</section><section class="scroll-reveal">
+  <div class="container">
+    <div class="section-label">PUBLISH GATE</div>
+    <h2 class="section-title">Only CI-green releases publish.</h2>
+    <p class="section-subtitle">Every Prismatic release that reaches the publish path must carry a verified CI green tag. Releases without a green tag are not published, regardless of other readiness signals.</p>
+    
+    <div class="card-grid card-grid-2" style="margin-top: 3rem;">
+      <div class="agent-card">
+        <div class="section-label">TAG FORMAT</div>
+        <h3 style="font-size: 1.25rem; margin-bottom: 1rem;">What "CI green tag" means.</h3>
+        <p style="color: var(--text-muted); line-height: 1.7;">A CI green tag is a verified pass from the continuous integration pipeline. The tag format is <code style="background: var(--bg-charcoal); padding: 0.2rem 0.4rem; border-radius: 3px;">v&lt;MAJOR&gt;.&lt;MINOR&gt;.&lt;PATCH&gt;-&lt;short-sha&gt;</code> where <code style="background: var(--bg-charcoal); padding: 0.2rem 0.4rem; border-radius: 3px;">&lt;short-sha&gt;</code> is 7–12 lowercase hex chars matching the source release tree hash. All pipeline checks must pass. A single failing check blocks publication.</p>
+      </div>
+      
+      <div class="agent-card">
+        <div class="section-label">BLOCKING BEHAVIOR</div>
+        <h3 style="font-size: 1.25rem; margin-bottom: 1rem;">What happens when the tag is not green.</h3>
+        <p style="color: var(--text-muted); line-height: 1.7;">Publication is blocked. The release stays in the staging inbox and does not move to versions/. The audit trail records the block so the gap is visible. The operator fixes the failing check, re-stages with a new tag, and the CI pipeline runs again. The old tag is not reused. There is no "publish anyway" path. A release without a green tag does not ship.</p>
+      </div>
+      
+      <div class="agent-card">
+        <div class="section-label">WHY IT MATTERS</div>
+        <h3 style="font-size: 1.25rem; margin-bottom: 1rem;">Why this rule exists.</h3>
+        <p style="color: var(--text-muted); line-height: 1.7;">Every published release has a verifiable CI pass behind it. A stranger can check the tag, verify the tree hash, and confirm the release was tested. If a change breaks a check, it cannot reach production by bypassing the gate. Prismatic's own publish path follows the same rules it enforces for others. The gate applies to every release, every time.</p>
+      </div>
+      
+      <div class="agent-card">
+        <div class="section-label">ADVISORY STATUS</div>
+        <h3 style="font-size: 1.25rem; margin-bottom: 1rem;">Current implementation status.</h3>
+        <p style="color: var(--text-muted); line-height: 1.7;">Prismatic operates as advisory/inert policy until Michael arms it. This section describes advisory material only. No binding gating or public release is claimed. The gate definition is ready; enforcement is roadmap.</p>
+      </div>
+    </div>
   </div>
 </section>
 </main>
