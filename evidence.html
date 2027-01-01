@@ -807,6 +807,20 @@ PYTHONPATH=src python3 -m unittest discover -s tests -v</pre></div>
 </ul>
   </div>
 </section>
+<section class="scroll-reveal" id="negative-cases">
+  <div class="container">
+    <div class="section-label">Negative cases</div>
+    <h2 class="section-title">Negative cases, checked first-hand</h2>
+    <p>Claims on this page were exercised first-hand against the code on December 13-14, 2026, including tamper, wrong-key, and empty-evidence negative cases.</p>
+    <ul class="rule-list">
+      <li>Tamper with any signed field in a receipt and verify again: verification fails with exit code 1.</li>
+      <li>Verifying against the wrong key fails verification.</li>
+      <li>Empty or incomplete evidence is BLOCKED, never a pass.</li>
+      <li>Zero checks, a skipped required check, or advisory-only evidence all derive BLOCKED. CLEAN is the only passing verdict.</li>
+    </ul>
+    <p>That is the point of the negative cases: a claim that cannot be checked does not become a pass.</p>
+  </div>
+</section>
 <section class="scroll-reveal">
   <div class="container">
     <div class="section-label">Advisory</div>
