@@ -809,6 +809,21 @@ PYTHONPATH=src python3 -m unittest discover -s tests -v</pre></div>
 </section>
 <section class="scroll-reveal">
   <div class="container">
+    <div class="section-label">Hypothesis verdicts</div>
+    <h2 class="section-title">How scoreboard hypothesis verdicts work</h2>
+    <p>Every planned improvement starts as a clear prediction: what should change, by how much, and compared with which starting point. When the work ships, the result is checked against that original prediction, so the verdict shows whether the evidence supports the claim, contradicts it, or is not ready to judge yet.</p>
+    <ul class="rule-list">
+      <li>The prediction stays as written. The expected change and its timeframe are kept in their original wording, so the verdict answers the claim that was actually made, not a looser version of it.</li>
+      <li>The starting point stays visible. The measurement taken before the change is shown with where it came from, and if no starting measurement exists, the verdict says so plainly instead of treating the unknown as zero.</li>
+      <li>Evidence comes before conclusions. Each verdict points to the receipts behind it: the checks that ran, the results they returned, and the measured change, so anyone reading can follow the chain from claim to result.</li>
+      <li>There are three plain outcomes. Supported means the measured result matches the prediction, unsupported means it does not, and not yet scorable means the evidence is still incomplete and the verdict waits.</li>
+      <li>Claims stay in their lane. What is live today, what is guidance, and what is planned for later are labeled separately, so a promising direction is never presented as a finished result.</li>
+    </ul>
+    <p style="margin-top:1.5rem;">When you read an evidence receipt, start with the prediction and its starting point, then follow the checks that were actually run. The verdict at the end should trace back to those checks step by step, with nothing important hidden between the claim and the result.</p>
+  </div>
+</section>
+<section class="scroll-reveal">
+  <div class="container">
     <div class="section-label">Advisory</div>
     <h2 class="section-title">Real primitive, system not claimed</h2>
 <ul class="rule-list">
