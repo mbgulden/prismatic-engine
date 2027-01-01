@@ -819,6 +819,40 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
     <p style="margin-top:1.5rem;"><a href="https://github.com/mbgulden/prismatic-engine/tree/main/docs" class="btn-ghost">Read the docs on GitHub</a></p>
   </div>
 </section>
+
+<section class="scroll-reveal">
+  <div class="container">
+    <div class="section-label">Task packets</div>
+    <h2>What is a task packet manifest?</h2>
+    <p class="audience-line">A Prismatic task packet manifest is the structured description of a unit of work handed to the engine. It names the task, its acceptance criteria, and the facts the worker may use.</p>
+    
+    <p>Think of it as a compact brief that travels with the work from queue to completion. The manifest keeps a task bounded: it states what "done" means before work starts, so a worker does not expand scope or guess at intent.</p>
+    
+    <div class="note-box">
+      <strong>Why manifests matter</strong><br>
+      The manifest also carries the claims a piece of writing may rest on, which keeps published copy traceable. Without a manifest, a task is just a title and a worker fills the gaps with assumptions.
+    </div>
+    
+    <h3>What a manifest typically holds</h3>
+    <ul class="rule-list">
+      <li>The task title and the goal it serves</li>
+      <li>Embedded facts: the only claims the content may use</li>
+      <li>Banned claims: anything not in the embedded set is out of bounds</li>
+      <li>Acceptance criteria the finished piece must satisfy</li>
+      <li>The verifier command that proves the piece meets them</li>
+    </ul>
+    
+    <p>This structure means a reviewer can check a finished section against the manifest alone, without reconstructing the conversation that produced it.</p>
+    
+    <div class="note-box">
+      <strong>Early access discipline</strong><br>
+      Prismatic is an AGPLv3 early-access multi-agent orchestration engine. Verdicts it produces are advisory only. Binding decisions or T1 arming stay Michael's explicit call. Roadmap items and aspirational features are never presented as live. If something is not shipped, copy about it does not exist.
+    </div>
+    
+    <p>This discipline is what makes the manifest format trustworthy: the bounds it sets are the bounds the worker actually works inside.</p>
+  </div>
+</section>
+
 </main>
 <footer>
   <div class="container">
