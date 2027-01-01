@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prismatic POOL-PRISMATIC-413 staging gate manifest explainer</title>
+<meta name="description" content="What the Prismatic staging gate manifest enforces today: CI checks, verdicts, Jimmy review, and red smoke signal controls.">
+<style>
+  :root { --ink: #1a1d21; --muted: #5b6270; --line: #e3e6ea; --bg: #ffffff; --accent: #1f6feb; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 56px 24px 96px; }
+  .brand { font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 40px; }
+  h1 { font-size: 34px; line-height: 1.2; margin: 0 0 20px; letter-spacing: -.01em; }
+  h2 { font-size: 23px; margin: 44px 0 14px; }
+  p { margin: 0 0 18px; }
+  ul { margin: 0 0 18px; padding-left: 22px; }
+  li { margin: 0 0 6px; }
+  details { border-top: 1px solid var(--line); padding: 18px 0; }
+  details:first-of-type { border-top: 0; }
+  summary { cursor: pointer; font-weight: 600; }
+  details p { margin: 12px 0 0; }
+  footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <p class="brand">Prismatic</p>
+
+  <h1>Prismatic POOL-PRISMATIC-413 staging gate manifest explainer</h1>
+
+  <h2>Live Enforcement, Stated Plainly</h2>
+
+  <p>The staging gate manifest is the configuration that Prismatic merges are checked against. Today, merges are gated on CI checks plus Prismatic verdicts where live plus Jimmy review, and no merge goes over a red smoke signal. That is the full picture of live enforcement as of December 19, 2026.</p>
+
+  <p>Four controls stand between a change and a merge: CI checks run first, Prismatic verdicts apply where they are live, Jimmy review covers what the automated checks do not, and the red smoke signal rule stops any merge that trips it.</p>
+
+  <p>Two other pieces of the system exist, and they are not enforcement: the policy layer is inert, and the foreman is advisory. We state this plainly because a manifest that looks like policy does not enforce anything until it is wired in and armed, and readers deserve to know which parts actually run today and which parts are still proposals waiting on a decision.</p>
+
+  <h2>What Is Not Enforcement Yet</h2>
+
+  <p>The policy layer is inert. It declares rules but does not act on them. Advisory behavior is a proposal to discuss, not a gate that blocks a merge. Arming the T1 gate is Michael's decision, and it has not happened. Nobody outside that decision can arm it, and nobody has.</p>
+
+  <p>If you want the manifest to do more, that is a conversation to have, not a switch to flip. We recommend discussing which checks you want live before anyone describes the system as enforcing them. Presenting advisory behavior as enforcement would misstate what protects your merges.</p>
+
+  <h2>FAQ</h2>
+
+  <details>
+    <summary>Q: Does a merge pass if only some checks are in place?</summary>
+    <p>A: As of December 19, 2026, merges are gated on CI checks plus Prismatic verdicts where live plus Jimmy review, and no merge goes over a red smoke signal. A merge cannot proceed over a red smoke signal, and the gate covers every merge, not only some.</p>
+  </details>
+
+  <details>
+    <summary>Q: Is the policy layer active?</summary>
+    <p>A: No. The policy layer is inert, and the foreman is advisory. Arming the T1 gate is Michael's decision and has not happened. Any behavior you see from those pieces today is advisory, not enforcement, and nothing in this section changes that.</p>
+  </details>
+
+  <h2>Next Step</h2>
+
+  <p>Read the manifest against today's live controls: CI checks, Prismatic verdicts where live, Jimmy review, and the red smoke signal rule. Then decide, as a proposal to discuss, which additional checks you want armed and live. Staging first, review before any ship.</p>
+
+  <footer>
+    <p><a href="https://prismaticengine.com/evidence">See the evidence page</a> for live, advisory, and roadmap claims. <a href="https://prismaticengine.com/how-it-works">Read how verification works</a>.</p>
+  </footer>
+</main>
+</body>
+</html>
