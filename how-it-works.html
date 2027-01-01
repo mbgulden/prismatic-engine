@@ -813,6 +813,15 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
   </div>
 </section><section class="scroll-reveal">
   <div class="container">
+    <div class="section-label">Duplicate task guard</div>
+    <h2 class="section-title">Prismatic duplicate task guard explainer.</h2>
+    <p class="section-subtitle">The duplicate task guard is a live feature in Prismatic. It prevents redundant work by detecting when a task has already been claimed or completed, ensuring that the same objective is not pursued in parallel by multiple agents.</p>
+    <p style="margin-top:1.5rem;">When a task is submitted to the queue, the guard checks for existing claims on the same objective before allowing a new claim. If a match is found, the duplicate is rejected and the agent is informed that the task is already in progress or completed. This operates as part of the orchestration layer, maintaining clean task state across multi-agent workflows.</p>
+    <p style="margin-top:1.5rem;">Shipped, advisory, roadmap &mdash; three states, never blended. The duplicate task guard is shipped: detection runs live in current Prismatic deployments. It is not advisory; enforcement is active. Roadmap features are planned but not yet implemented. All Prismatic features follow this same distinction &mdash; public claims describe live features only, keeping the three states clearly separated.</p>
+    <p style="margin-top:1.5rem;"><a href="https://github.com/mbgulden/prismatic-engine/tree/main/prismatic" class="btn-ghost">Read the guard implementation</a></p>
+  </div>
+</section><section class="scroll-reveal">
+  <div class="container">
     <div class="section-label">Deep dive</div>
     <h2 class="section-title">The specs live in the repo.</h2>
     <p class="section-subtitle">The site never paraphrases the contract &mdash; the canonical documents are public:</p>
