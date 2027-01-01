@@ -846,6 +846,22 @@ PYTHONPATH=src python3 -m unittest discover -s tests -v</pre></div>
   </div>
 </section>
 
+<section class="scroll-reveal">
+  <div class="container">
+    <div class="section-label">Advisory checks</div>
+    <h2 class="section-title">The duplicate title guard.</h2>
+    <p>Prismatic is a multi-agent orchestration engine that coordinates agents through structured task flows, handoffs, and verification loops. Each step has a clear owner and a verifiable outcome before passing to the next stage.</p>
+    <p>A duplicate title guard is a content integrity check within the orchestration system. When agents create tasks or staged sections, each item needs a unique identity. The guard detects when two items share the same title and surfaces the collision before it propagates into the task graph or staging surface. This prevents confusion downstream &mdash; the ship leg, the scoreboard, or the review process might otherwise route the same content twice or attribute results to the wrong item.</p>
+    <p>The guard operates as an advisory signal. It informs the orchestrator and human reviewer of potential collisions but does not silently merge, delete, or block items without authorization. Policy in Prismatic stays advisory until Michael arms binding gates. The system recommends actions but does not enforce them. Binding behavior requires explicit arming. Until that happens, the guard flags collisions and leaves resolution to human judgment.</p>
+    <ul class="rule-list">
+<li><strong>Dedupe keys</strong> are derived and stable on re-emission; there is no ingest store that collapses duplicates.</li>
+<li><strong>Foreman gate advisory:</strong> decisions bind nothing until an owner arms binding mode.</li>
+</ul>
+    <p>NOT MEASURED never reads as zero. When a metric has not been measured, it stays NOT MEASURED. It is never reported as zero or treated as if a measurement returned a zero result. A NOT MEASURED value tells you the measurement has not been done. A zero tells you the measurement was done and the result was zero. These are different facts, and Prismatic preserves that difference.</p>
+    <p>For teams using Prismatic, this means work items have unique identities, collisions are surfaced for judgment, and ownership is never assumed. The distinction between advisory and binding is the product.</p>
+  </div>
+</section>
+
 <p class="section-subtitle" style="margin-top:1.5rem;">If a claim anywhere on this site is not backed by the LIVE list above, treat it as roadmap. That distinction is the product.</p>
   </div>
 </section>
