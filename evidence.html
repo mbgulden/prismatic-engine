@@ -835,6 +835,41 @@ PYTHONPATH=src python3 -m unittest discover -s tests -v</pre></div>
 <p class="section-subtitle" style="margin-top:1.5rem;">If a claim anywhere on this site is not backed by the LIVE list above, treat it as roadmap. That distinction is the product.</p>
   </div>
 </section>
+<section class="scroll-reveal">
+  <div class="container">
+    <div class="section-label">Control Discipline</div>
+    <h2 class="section-title">Caps that bound the blast radius</h2>
+    <p class="section-subtitle">Prismatic is a multi-agent orchestration engine. Public claims about Prismatic describe live features only. Shipped features, advisory guidance, and roadmap items are kept distinct — no public claim conflates them. Blast radius caps are one such area where this distinction matters.</p>
+    
+    <div class="card-grid card-grid-2" style="margin-top:3rem;">
+      <div class="agent-card">
+        <div class="agent-dot emerald"></div>
+        <h3 class="agent-name">What a cap is</h3>
+        <p class="agent-details">A blast radius cap defines the boundary of what a single orchestration decision can affect. When work spans multiple agents, files, or system surfaces, caps bound the scope of impact before proceeding. If a step would exceed its cap, the engine does not proceed — the work must be re-scoped into smaller bounded steps.</p>
+      </div>
+      
+      <div class="agent-card">
+        <div class="agent-dot gold"></div>
+        <h3 class="agent-name">Boundaries, not suggestions</h3>
+        <p class="agent-details">Caps are enforced boundaries, not suggestions. Policy that remains advisory until explicitly armed by a decision-maker stays advisory. Binding gates require an explicit decision to activate — they are not default behavior. This three-state distinction (shipped, advisory, roadmap) is structural across all of Prismatic's public claims.</p>
+      </div>
+      
+      <div class="agent-card">
+        <div class="agent-dot sapphire"></div>
+        <h3 class="agent-name">Measurement discipline</h3>
+        <p class="agent-details">NOT MEASURED never reads as zero. A cap that has not been measured is not assumed to be zero or unrestricted — it is recorded as NOT MEASURED with the exact measuring read named. This prevents the common error of treating the absence of data as evidence of absence.</p>
+      </div>
+      
+      <div class="agent-card">
+        <div class="agent-dot red"></div>
+        <h3 class="agent-name">Staging-first workflow</h3>
+        <p class="agent-details">Changes are verified on staging surfaces before they reach production. A cap behavior that has not been verified on staging does not ship to production. The staging environment serves as the proof ground: cap boundaries are exercised, boundary signals are observed, and evidence is captured before any cap becomes binding in a live path.</p>
+      </div>
+    </div>
+    
+    <p class="section-subtitle" style="margin-top:2.5rem;">For teams tracking outcomes through Prismatic, blast radius caps contribute to measurable reliability. Each bounded step reduces the risk of unintended propagation across agents. The evidence attached to cap decisions — what was attempted, where the boundary was reached, how work was re-scoped — feeds the Monday scoreboard and KPI tracking without requiring live-site access or production queries.</p>
+  </div>
+</section>
 </main>
 <footer>
   <div class="container">
