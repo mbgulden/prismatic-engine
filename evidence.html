@@ -835,6 +835,44 @@ PYTHONPATH=src python3 -m unittest discover -s tests -v</pre></div>
 <p class="section-subtitle" style="margin-top:1.5rem;">If a claim anywhere on this site is not backed by the LIVE list above, treat it as roadmap. That distinction is the product.</p>
   </div>
 </section>
+
+<section class="scroll-reveal">
+  <div class="container">
+    <div class="section-label">Testing</div>
+    <h2 class="section-title">Known-bad fixtures</h2>
+    <p class="section-subtitle">Test scenarios deliberately designed to fail, used to verify that the system catches problems rather than silently passing them through.</p>
+    
+    <div style="margin-top:2rem;">
+      <h3 style="font-family:var(--font-sans);font-weight:600;font-size:1.25rem;margin-bottom:1rem;color:var(--text-primary);">What a known-bad fixture is</h3>
+      <p style="color:var(--text-muted);line-height:1.7;margin-bottom:1.5rem;">
+        A known-bad fixture is not a bug report. It is a controlled test case with an expected failure mode. When a fixture is marked known-bad, it means the system is supposed to detect, flag, or reject it — not ignore it. These fixtures serve as guardrails: they prove that orchestration logic can distinguish valid states from invalid ones, and that failure paths are exercised, not just documented.
+      </p>
+      
+      <h3 style="font-family:var(--font-sans);font-weight:600;font-size:1.25rem;margin-bottom:1rem;margin-top:2rem;color:var(--text-primary);">Why it matters</h3>
+      <p style="color:var(--text-muted);line-height:1.7;margin-bottom:1.5rem;">
+        An orchestration engine that only handles happy paths is an orchestration engine with blind spots. Known-bad fixtures surface those blind spots before they reach production. They let us verify that error handling, validation gates, and fallback logic actually work under real failure conditions.
+      </p>
+      
+      <h3 style="font-family:var(--font-sans);font-weight:600;font-size:1.25rem;margin-bottom:1rem;margin-top:2rem;color:var(--text-primary);">Current classification</h3>
+      <p style="color:var(--text-muted);line-height:1.7;margin-bottom:1rem;">
+        <span class="market-badge" style="position:static;">ADVISORY</span> Known-bad fixture coverage exists as test material. The system detects and flags known-bad inputs, but binding enforcement is not yet armed. Binding mode for the foreman gate is gated on owner decision and adapter evidence (see Roadmap above).
+      </p>
+      <p style="color:var(--text-muted);line-height:1.7;margin-bottom:1.5rem;">
+        <span class="market-badge" style="position:static;">LIVE</span> The fixtures themselves exist and are exercised. When a fixture is marked known-bad, the system is expected to detect it. This is verified by execution, not just documented.
+      </p>
+    </div>
+    
+    <div style="margin-top:2.5rem;padding-top:2rem;border-top:1px solid var(--border-steel);">
+      <h3 style="font-family:var(--font-sans);font-weight:600;font-size:1.15rem;margin-bottom:1rem;color:var(--text-primary);">Related pages</h3>
+      <ul class="rule-list" style="margin-top:1rem;">
+        <li><a href="/evidence" style="color:var(--text-muted);text-decoration:none;border-bottom:1px solid var(--border-steel);">Evidence</a> — full claim classification (LIVE, ADVISORY, ROADMAP)</li>
+        <li><a href="/use-cases" style="color:var(--text-muted);text-decoration:none;border-bottom:1px solid var(--border-steel);">Use cases</a> — how the engine is applied</li>
+        <li><a href="/how-it-works" style="color:var(--text-muted);text-decoration:none;border-bottom:1px solid var(--border-steel);">How it works</a> — architecture and primitives</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
 </main>
 <footer>
   <div class="container">
