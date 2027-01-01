@@ -813,6 +813,31 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
   </div>
 </section><section class="scroll-reveal">
   <div class="container">
+    <div class="section-label">Verification packets</div>
+    <h2 class="section-title">Receipts quote the verifier output.</h2>
+    <p class="section-subtitle">A receipt is a record of checks, not a claim of completion. It carries the exact SHAs, digests, commands, and exit codes behind the verdict, so a reader can see what was checked and what the check returned.</p>
+    <div class="card-grid card-grid-2">
+<div class="agent-card">
+        <div class="agent-card-inner">
+          <div class="agent-dot"></div>
+          <div class="agent-role">QUOTED EVIDENCE</div>
+          <div class="agent-name">The check ran, and here is what it said.</div>
+          <div class="agent-details">Commands and exit codes travel with the receipt. The verdict is derived from those checks, never from the agent&rsquo;s word that the work is done.</div>
+        </div>
+      </div>
+<div class="agent-card">
+        <div class="agent-card-inner">
+          <div class="agent-dot"></div>
+          <div class="agent-role">RE-DERIVED VERDICTS</div>
+          <div class="agent-name">Signing cannot overrule a failing check.</div>
+          <div class="agent-details">Signing and verification both re-derive the verdict from the checks embedded in the receipt. A receipt cannot assert a verdict the checks contradict.</div>
+        </div>
+      </div>
+</div>
+    <p style="margin-top:1.5rem;">Advisory status: verdicts described on this page are advisory. Binding enforcement stays an explicit human decision, and nothing here claims production enforcement.</p>
+  </div>
+</section><section class="scroll-reveal">
+  <div class="container">
     <div class="section-label">Deep dive</div>
     <h2 class="section-title">The specs live in the repo.</h2>
     <p class="section-subtitle">The site never paraphrases the contract &mdash; the canonical documents are public:</p>
