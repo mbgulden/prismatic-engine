@@ -819,6 +819,14 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
     <p style="margin-top:1.5rem;"><a href="https://github.com/mbgulden/prismatic-engine/tree/main/docs" class="btn-ghost">Read the docs on GitHub</a></p>
   </div>
 </section>
+<section class="scroll-reveal">
+  <div class="container">
+    <div class="section-label">Timeout handling</div>
+    <h2 class="section-title">What happens when a run exceeds its time limit?</h2>
+    <p class="section-subtitle">Every kanban task carries a runtime cap. When a run hits that cap without completing, the dispatcher sends a SIGTERM, the task re-queues with outcome timed_out, and no merge authorization occurs. Partial work is not promoted to done. The timeout report explains what was measured, what remains unmeasured, and why the task did not advance.</p>
+    <ul class="rule-list"><li>A timed-out run never produces a merge receipt.</li><li>Timeout state is terminal for that run; a new run must be spawned to retry.</li><li>The timeout report quotes the acceptance criteria, names what passed, and names what was blocked.</li></ul>
+  </div>
+</section>
 </main>
 <footer>
   <div class="container">
