@@ -819,6 +819,21 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
     <p style="margin-top:1.5rem;"><a href="https://github.com/mbgulden/prismatic-engine/tree/main/docs" class="btn-ghost">Read the docs on GitHub</a></p>
   </div>
 </section>
+
+<section class="scroll-reveal">
+  <div class="container">
+    <div class="section-label">Advisory Reporting</div>
+    <h2 class="section-title">The goal depth queue</h2>
+    <p class="section-subtitle">Prismatic Engine tracks how deeply each goal is being worked through the orchestration stack. This reporting is advisory only—no binding enforcement, no T1 classification, no public flips.</p>
+    <ul class="rule-list">
+      <li><strong>Goal depth signals.</strong> Each goal accumulates check evidence: tests passed, validation gates cleared, security scans completed. The depth metric reflects how many independent checks have contributed evidence toward accepting the run.</li>
+      <li><strong>Receipt history.</strong> Ed25519-signed run and merge receipts record the state of goal depth at acceptance time. Receipts are verifiable offline; tampering fails signature validation.</li>
+      <li><strong>Advisory gates.</strong> The bounded-foreman gate and other advisory checks surface depth metrics without blocking execution. Blocking mode is ROADMAP and requires Michael's explicit approval to enable.</li>
+      <li><strong>Live claims only.</strong> This reporting shows what has shipped: LIVE claims are deployed and verified, ADVISORY claims are wired but non-binding, ROADMAP claims are documented but not yet implemented.</li>
+    </ul>
+    <p style="margin-top:1.5rem;"><a href="/evidence" class="btn-ghost">See verification evidence</a></p>
+  </div>
+</section>
 </main>
 <footer>
   <div class="container">
