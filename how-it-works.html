@@ -831,6 +831,16 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
     <p style="margin-top:1.5rem;"><a href="https://github.com/mbgulden/prismatic-engine/tree/main/docs" class="btn-ghost">Read the docs on GitHub</a></p>
   </div>
 </section>
+<section class="scroll-reveal receipt-explainer" aria-labelledby="receipt-explainer-heading">
+  <div class="container">
+    <h2 id="receipt-explainer-heading">How receipts work</h2>
+    <p class="section-subtitle">Receipts document what was verified, what evidence supports the result, and how it traces to live state.</p>
+    <p>Each receipt records the checks that ran, the evidence produced, and the verdict. Receipts trace to what was actually verified—not to what was planned or hoped. The evidence exists and can be pointed to.</p>
+    <p>The merge gate enforces discipline through CI checks plus evidenced review verdicts. The gate never merges over failing checks. Verdicts advise but do not gate completions. Policy decisions remain with the operator, not automated gates.</p>
+    <p>Receipts connect to the publish path. The publish path takes a draft through review to live surface. Review happens before publication. Staging-first means changes are tested before they reach customers. Each step produces evidence. Evidence traces to source facts—the system states what is live and true.</p>
+    <p>Receipts provide publish-path visibility. You can see what shipped, when it shipped, and how it was verified. The record is complete when every claim traces to a source fact. The record is trustworthy when evidence supports every stated result.</p>
+  </div>
+</section>
 </main>
 <footer>
   <div class="container">
@@ -925,15 +935,3 @@ document.addEventListener('DOMContentLoaded', () => {
 </script>
 </body>
 </html>
-<!-- POOL-PRISMATIC-309: Receipt Explainer Section -->
-<section class="receipt-explainer" aria-labelledby="receipt-explainer-heading">
-  <h2 id="receipt-explainer-heading">Receipts: the evidence record</h2>
-  
-  <p>Prismatic publishes receipts as evidence records. Each receipt documents what was checked, what passed, and what evidence supports the result. Receipts trace to live state—not to what was planned or hoped.</p>
-  
-  <p>The merge gate enforces discipline through CI checks plus evidenced review verdicts. The gate never merges over red smoke. Verdicts advise but do not gate completions. Policy inert and T1 arming remain decisions for the operator, not automated gates.</p>
-  
-  <p>Receipts connect to the publish path. The publish path takes a draft through review to live surface. Review happens before publication. Staging-first means changes are tested before they reach customers. Each step in the publish path produces evidence. Evidence traces to source. Source facts are what the system states as live and true.</p>
-  
-  <p>Receipts serve the publish-path visibility goal. Visibility means knowing what shipped, when it shipped, and how it was verified. Receipts provide that visibility. The record is complete when every claim traces to source fact. The record is trustworthy when evidence supports every stated result.</p>
-</section>
