@@ -12,8 +12,8 @@
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Prismatic verdict gate explainer basics existing page</title>
-<meta name="description" content="Prismatic verdict gate explainer basics existing page">
+<title>Prismatic scoreboard hypothesis verdict explainer existing page</title>
+<meta name="description" content="Prismatic scoreboard hypothesis verdict explainer existing page">
 <link rel="canonical" href="https://prismaticengine.com/evidence">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Prismatic Engine">
@@ -768,7 +768,7 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
 <section class="page-hero">
   <div class="container">
     <div class="hero-label">Evidence</div>
-    <h1>Prismatic verdict gate explainer basics existing page</h1>
+    <h1>Prismatic scoreboard hypothesis verdict explainer existing page</h1>
     <p>Your agents say they are done. Prove it. Every claim on this site is classified below, and each class means exactly what it says. Claims were exercised first-hand against the code on December 13&ndash;14, 2026, including tamper, wrong-key, and empty-evidence negative cases. Fleet coverage rows below were measured December 14&ndash;15, 2026.</p>
     <p style="margin-top:1.5rem;"><span class="market-badge" style="position:static;">LIVE</span> code exists and was executed successfully. <span class="market-badge" style="position:static;">ADVISORY</span> a real primitive exists; the surrounding system is not claimed. <span class="market-badge" style="position:static;">ROADMAP</span> documented future work; no enforcing code yet.</p>
   </div>
@@ -820,6 +820,21 @@ PYTHONPATH=src python3 -m unittest discover -s tests -v</pre></div>
       <li><strong>Offline verification:</strong> Anyone with the public key can verify the receipt offline. Tampering with any signed field, or verifying against the wrong key, fails verification.</li>
     </ul>
     <p style="margin-top:1.5rem;">This explainer is advisory-only as of December 2026. Binding mode and provider integration are roadmap items. The primitives above are what ship today. See the <a href="/evidence">verified working section</a> for live claims and the <a href="/how-it-works">how it works page</a> for the full pipeline.</p>
+  </div>
+</section>
+<section class="scroll-reveal">
+  <div class="container">
+    <div class="section-label">Scoreboard hypothesis verdicts</div>
+    <h2 class="section-title">How scoreboard hypothesis verdicts work</h2>
+    <p>Every outcome leg ships with a quantified hypothesis: a claimed delta, a named baseline, and a scoring date. The scoreboard records whether that hypothesis was supported. Verdicts derive from evidence only: receipts, measured deltas, or NOT MEASURED with the read named. No claim is accepted without its measurement source quoted.</p>
+    <ul class="rule-list">
+      <li><strong>Hypothesis as written.</strong> The lane's claimed delta + timeframe are preserved verbatim in the verdict row. Nothing is restated loosely; the verdict speaks against the original wording.</li>
+      <li><strong>Starting point recorded.</strong> The baseline before shipping is cited with its source (file path, command output, dashboard). Where the baseline was NOT MEASURED, the verdict says so and names the measuring read&mdash;never substitutes zero.</li>
+      <li><strong>Evidence chain in every claim.</strong> Load-bearing claims cite their source: a commit SHA, test run, preview URL, screenshot dimensions. Unverified claims are marked unverified, not dropped.</li>
+      <li><strong>Verdict = supported / unsupported / not yet scorable.</strong> Plain statements with reasoning attached. Advisory only: the verdict informs the human scorer, it does not decide for them.</li>
+      <li><strong>Live feature claims only.</strong> Shipped, advisory, and roadmap states stay distinct and labeled. Nothing aspirational is presented as working, binding, or enforced.</li>
+    </ul>
+    <p style="margin-top:1.5rem;">This explainer is advisory-only. Scoring lands on the Monday scoreboard read named in the Consumer line (Prismatic staging/batch/scoreboard Jan4). No new URL created; this section lives in place on /evidence.</p>
   </div>
 </section>
 <section class="scroll-reveal">
