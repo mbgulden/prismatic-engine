@@ -835,7 +835,49 @@ PYTHONPATH=src python3 -m unittest discover -s tests -v</pre></div>
 <p class="section-subtitle" style="margin-top:1.5rem;">If a claim anywhere on this site is not backed by the LIVE list above, treat it as roadmap. That distinction is the product.</p>
   </div>
 </section>
-</main>
+<section class="scroll-reveal">
+  <div class="container">
+    <div class="section-label">Verification</div>
+    <h2 class="section-title">Prismatic known-bad fixture proof explainer</h2>
+    <p>Prismatic validates its error detection capability against predefined failure scenarios. This section explains how the system demonstrates it can correctly identify known failure cases — and why that verification matters.</p>
+    <p>The validation process is live and shipped. It demonstrates that when Prismatic encounters a test scenario designed to fail, the system detects that failure condition. Results are recorded for review.</p>
+    <h3>How the proof works</h3>
+    <p>The known-bad fixture approach establishes verifiable error detection through documented test scenarios:</p>
+    <ul>
+      <li>A test scenario with documented expected failure is processed by the system</li>
+      <li>The system checks whether it correctly identified the failure</li>
+      <li>Results are recorded for review</li>
+    </ul>
+    <p>When detection matches the expected failure, Prismatic has demonstrated error detection capability for that class of scenario. When detection does not match, the proof fails and flags the gap for review.</p>
+    <p>This approach ensures that Prismatic's error detection is verifiable against known failure cases rather than claimed without evidence.</p>
+    <h3>What "known-bad" means</h3>
+    <p>A known-bad fixture is a test case with a documented, expected failure condition. The system is told what failure should occur. When it encounters that scenario, it must detect the failure correctly.</p>
+    <p>This creates a verifiable baseline: the system either identifies the expected failure, or it does not. There is no ambiguity about what "correct detection" means for that scenario — the documented expectation defines it.</p>
+    <h3>Public claims policy</h3>
+    <p>Public claims describe live features only. Shipped capabilities, advisory features, and roadmap items are kept distinct in all documentation. No capability is claimed as shipped unless it is currently operational and verified.</p>
+    <p>The known-bad fixture proof mechanism is shipped. It is not advisory or roadmap — it is a live capability that Prismatic exercises to demonstrate verifiable error detection.</p>
+    <h3>Why verification matters</h3>
+    <p>Error detection is only useful if the system can reliably identify errors. Without verification, claims about detection capability are unproven. The known-bad fixture approach closes that gap: it demonstrates detection against documented failure scenarios.</p>
+    <p>This matters for anyone relying on automated analysis. A system that can be shown to detect known failure cases is a system whose detection capability has been tested against evidence, not just asserted.</p>
+    <h3>Frequently asked questions</h3>
+    <details>
+      <summary>Is the known-bad fixture proof live?</summary>
+      <p>Yes. This is a shipped capability. Prismatic currently validates its error detection against predefined failure scenarios and records results for review.</p>
+    </details>
+    <details>
+      <summary>What happens if detection fails?</summary>
+      <p>When detection does not match the expected failure, the proof fails and flags the gap for review. The failure itself becomes actionable: it shows where detection needs improvement.</p>
+    </details>
+    <details>
+      <summary>Can this approach verify all error classes?</summary>
+      <p>The known-bad fixture approach verifies detection against the documented scenarios it tests. Each scenario has its own expected failure condition, and the system must match that expectation to pass the proof.</p>
+    </details>
+    <details>
+      <summary>Is policy enforcement live?</summary>
+      <p>No. Policy remains advisory until binding gates are armed. This section describes only the current shipped capability: verification of error detection against known-bad test cases. No policy enforcement is claimed as live.</p>
+    </details>
+  </div>
+</section></main>
 <footer>
   <div class="container">
     <div class="footer-grid">
