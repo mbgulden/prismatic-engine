@@ -823,14 +823,46 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
 </section>
 <section class="scroll-reveal">
   <div class="container">
-    <div class="section-label">Use case 5 &middot; <span class="market-badge" style="position:static;">ADVISORY</span></div>
-    <h2 class="section-title">The foreman should say no</h2>
-    <ul class="rule-list">
-      <li><strong>The problem.</strong> An automated supervisor queues the next action: out of scope, over budget, or against a hard limit. Speed is the whole point of the fleet, so the bad action starts immediately.</li>
-      <li><strong>Without Prismatic.</strong> Guardrails live in prompts and good intentions. When they fail, they fail silently and at machine speed.</li>
-      <li><strong>With Prismatic.</strong> The bounded-foreman gate is a pure <code>decide()</code> function: allow or refuse, closed-enum reasons, fail-closed, hard limits refuse, and every decision is emitted as a signed signal. It ships default-off and inert. Adapter one runs advisory, logging agreement per run; binding mode waits for that evidence and an owner decision.</li>
-      <li><strong>Evidence.</strong> Gate merged Dec 14, 2026 with 16 tests including 7 adversarial cases; tampering with a decision signal fails verification. See <a style="color:var(--text-primary);text-decoration:underline;" href="/evidence">Evidence</a> and <a style="color:var(--text-primary);text-decoration:underline;" href="/autonomy-tiers">Autonomy Tiers</a>.</li>
-    </ul>
+    <div class="section-label">FAQ &middot; <span class="market-badge" style="position:static;">LIVE</span></div>
+    <h2 class="section-title">Foreman advisory FAQ</h2>
+    <div class="rule-list">
+      <div style="margin-bottom: 2rem;">
+        <h3 style="font-size: 1.1rem; margin-bottom: 0.5rem;">What is Foreman Advisory Mode? <span class="market-badge" style="position:static;">LIVE</span></h3>
+        <p style="color:var(--text-muted); line-height:1.6;">Foreman advisory mode is a live feature in Prismatic's bounded-foreman decision gate. The gate runs a pure <code>decide()</code> function that evaluates proposed actions and logs agreement or disagreement per run. It ships default-off and inert: the shipped policy refuses with <code>gate_disabled</code> until an owner enables it. The foreman observes, records its advisory verdict, and waits. It does not block merges in advisory mode. Gate merged December 14, 2026 with 16 tests including 7 adversarial cases.</p>
+      </div>
+      <div style="margin-bottom: 2rem;">
+        <h3 style="font-size: 1.1rem; margin-bottom: 0.5rem;">How does the gate verify decisions? <span class="market-badge" style="position:static;">LIVE</span></h3>
+        <p style="color:var(--text-muted); line-height:1.6;">Every decision emitted by the bounded-foreman gate carries an Ed25519 signature. Tampering with a decision signal fails verification. The gate is fail-closed: when inputs are missing or ambiguous, it refuses rather than guessing. Hard limits refuse regardless of context.</p>
+      </div>
+      <div style="margin-bottom: 2rem;">
+        <h3 style="font-size: 1.1rem; margin-bottom: 0.5rem;">When does binding mode activate? <span class="market-badge" style="position:static;">ROADMAP</span></h3>
+        <p style="color:var(--text-muted); line-height:1.6;">Binding mode does not activate automatically. The gate ships in advisory mode. Binding requires two conditions: adapter evidence showing the gate's decisions were correct, and an owner decision to arm binding mode. Until both conditions are met, the foreman's advice stays advisory.</p>
+      </div>
+      <div style="margin-bottom: 2rem;">
+        <h3 style="font-size: 1.1rem; margin-bottom: 0.5rem;">What is T1 arming? <span class="market-badge" style="position:static;">OWNER DECISION</span></h3>
+        <p style="color:var(--text-muted); line-height:1.6;">T1 arming is the owner's decision to transition advisory signals into active enforcement. The system does not arm T1 automatically. Arming requires explicit human judgment about whether advisory signals should block actions. This governance decision belongs to the owner alone.</p>
+      </div>
+      <div style="margin-bottom: 2rem;">
+        <h3 style="font-size: 1.1rem; margin-bottom: 0.5rem;">How does the merge gate interact with foreman advisory? <span class="market-badge" style="position:static;">LIVE</span></h3>
+        <p style="color:var(--text-muted); line-height:1.6;">The merge gate combines CI checks with live and evidenced verdicts. One rule is absolute: never merge over a red smoke. If CI reports a failure, the merge does not proceed. The foreman gate's advisory verdicts are part of the evidence picture, but they do not override CI results.</p>
+      </div>
+      <div style="margin-bottom: 2rem;">
+        <h3 style="font-size: 1.1rem; margin-bottom: 0.5rem;">What evidence does the gate produce? <span class="market-badge" style="position:static;">LIVE</span></h3>
+        <p style="color:var(--text-muted); line-height:1.6;">The bounded-foreman gate emits decisions as signed signals. Each signal contains the decision (allow or refuse), the reason (from a closed enum), and the inputs evaluated. These signals are tamper-evident and can be verified offline. The evidence page tracks gate status, test coverage, and classification.</p>
+      </div>
+      <div style="margin-bottom: 2rem;">
+        <h3 style="font-size: 1.1rem; margin-bottom: 0.5rem;">Is any of this aspirational? <span class="market-badge" style="position:static;">LIVE</span></h3>
+        <p style="color:var(--text-muted); line-height:1.6;">No. Foreman advisory mode, decision signing, and the merge gate's CI handling are live today. Binding mode and earned-autonomy tiers are roadmap. Prismatic does not present aspirational features as working. Everything marked LIVE exists in the current system.</p>
+      </div>
+      <div style="margin-bottom: 2rem;">
+        <h3 style="font-size: 1.1rem; margin-bottom: 0.5rem;">Who decides what happens next? <span class="market-badge" style="position:static;">OWNER DECISION</span></h3>
+        <p style="color:var(--text-muted); line-height:1.6;">Advisory signals stay advisory until the owner decides to arm binding mode. The owner reviews the advisory picture: CI results, live and evidenced verdicts, and foreman agreement logs. Enforcement decisions require owner judgment. Prismatic ships on the advisory picture alone, and the merge gate's one hard rule stands: never merge over a red smoke.</p>
+      </div>
+    </div>
+    <div class="hero-actions" style="justify-content:center;margin-top:2rem;">
+      <a href="/evidence" class="btn-primary">See the evidence</a>
+      <a href="/autonomy-tiers" class="btn-ghost">Autonomy tiers</a>
+    </div>
   </div>
 </section>
 <section class="scroll-reveal">
@@ -962,4 +994,3 @@ document.addEventListener('DOMContentLoaded', () => {
 </script>
 </body>
 </html>
-<!-- POOL-PRISMATIC-354 finish2 verified -->
