@@ -835,6 +835,36 @@ PYTHONPATH=src python3 -m unittest discover -s tests -v</pre></div>
 <p class="section-subtitle" style="margin-top:1.5rem;">If a claim anywhere on this site is not backed by the LIVE list above, treat it as roadmap. That distinction is the product.</p>
   </div>
 </section>
+<section class="scroll-reveal">
+  <div class="container">
+    <div class="section-label">Merge Gate</div>
+    <h2 class="section-title">Prismatic merge gate explainer</h2>
+    <p class="section-subtitle">How code quality is verified before merges land</p>
+    
+    <h3>The Gate Structure</h3>
+    <p>Every merge passes through multiple checkpoints before it becomes live. Quality issues are caught early through layered verification: no single check, but a chain of evidence-based decisions that prevent risky changes from slipping through.</p>
+    
+    <h3>What Triggers a Merge Approval</h3>
+    <p>A merge proceeds only when all three conditions are met:</p>
+    <ul class="rule-list">
+      <li><strong>CI checks pass.</strong> Automated tests run against the proposed change. These checks validate that the code compiles, passes unit tests, and meets baseline quality standards. If CI fails, the merge stops.</li>
+      <li><strong>Prismatic verdicts (where live).</strong> For changes that touch Prismatic systems, explicit sign-off from the Prismatic review process is required. This ensures the change fits the broader system architecture and doesn't introduce regressions.</li>
+      <li><strong>Jimmy review.</strong> A human reviewer examines the change for correctness, safety, and alignment with project goals. This step catches issues that automated tools miss: edge cases, ambiguous logic, or changes that technically work but violate intent.</li>
+    </ul>
+    
+    <h3>The Red Smoke Signal</h3>
+    <p>No merge goes over a red smoke signal. If any monitoring or telemetry system flags a problem—elevated error rates, failed health checks, resource exhaustion—the merge pipeline halts. This isn't advisory. It's a hard stop. We don't proceed with a change while the system is telling us something is wrong.</p>
+    
+    <h3>What's Not Enforced (And Why That Matters)</h3>
+    <p>The policy layer is currently inert. That means certain governance rules exist on paper but don't actively block merges. The foreman role is advisory, not authoritative. Advisors can flag concerns, but they don't have unilateral power to stop a merge.</p>
+    <p>Arming the T1 gate—a stricter enforcement layer—is Michael's decision, and it hasn't happened yet. Until that decision is made, the gate relies on CI, Prismatic verdicts, Jimmy review, and the red smoke signal to catch issues. This is intentional. We're not running enforcement we haven't validated.</p>
+    
+    <h3>Why This Structure Works</h3>
+    <p>Layered gates mean no single point of failure. If one check misses something, another catches it. The red smoke signal provides a safety net even if all approvals pass. And by keeping the policy layer inert until Michael arms it, we avoid false confidence—systems only block when they're ready to block.</p>
+    <p><strong>The result:</strong> merges that pass the gate are merges we've verified, not merges we hope are correct.</p>
+  </div>
+</section>
+
 </main>
 <footer>
   <div class="container">
