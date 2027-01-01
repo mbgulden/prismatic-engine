@@ -813,6 +813,21 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
   </div>
 </section><section class="scroll-reveal">
   <div class="container">
+    <div class="section-label">Smaller retry shape</div>
+    <h2 class="section-title">A retry should be as small as the failure.</h2>
+    <p class="section-subtitle">Prismatic is a multi-agent orchestration engine. It coordinates several agents so each one does a bounded piece of the work and the whole run produces one result you can check. When a run fails or stalls, the shape of what happens next matters more than most people expect.</p>
+    <p class="section-subtitle" style="margin-top:1.5rem;">The smaller retry shape means: when a step fails, Prismatic does not throw away the entire run. The work is broken into small pieces, and only the piece that failed is retried. The rest of the run stays where it was. The completed pieces are not re-run; they keep their results and their evidence, and the engine picks the failed piece back up and attempts it again on its own.</p>
+    <p class="section-subtitle" style="margin-top:1.5rem;">Why does a small retry shape matter for an orchestration engine? Because large retries cost a lot. If every failure re-runs the whole pipeline, you pay for every successful step again, and you lose progress on work that was already done. Small retries keep the cost of a failure proportional to the failure itself.</p>
+    <ul class="rule-list">
+      <li>Progress survives a failure &mdash; completed pieces keep their results and evidence.</li>
+      <li>The cost of a failure stays proportional to the failure, not the whole pipeline.</li>
+      <li>The run stays provable: each piece has a place to point to, verified by evidence, not assumed.</li>
+    </ul>
+    <p class="section-subtitle" style="margin-top:1.5rem;">A smaller retry shape is a design of how the engine behaves when something goes wrong; it is not a guarantee that failures will not happen. Prismatic is built so that failures are expected and handled in small pieces. Public claims describe live features only; shipped, advisory, and roadmap states are kept distinct. If a behavior is not measured, it reads as NOT MEASURED, never as zero.</p>
+    <p style="margin-top:1.5rem;"><a href="/evidence" class="btn-ghost">See how evidence is verified</a></p>
+  </div>
+</section><section class="scroll-reveal">
+  <div class="container">
     <div class="section-label">Deep dive</div>
     <h2 class="section-title">The specs live in the repo.</h2>
     <p class="section-subtitle">The site never paraphrases the contract &mdash; the canonical documents are public:</p>
