@@ -842,6 +842,37 @@ PYTHONPATH=src python3 -m unittest discover -s tests -v</pre></div>
   <p>This explainer describes the replayable audit trail as a feature of the Prismatic orchestration engine. Public claims describe live features only. Shipped, advisory, and roadmap features are kept distinct.</p>
   <p class="status"><strong>Status:</strong> Advisory. This explainer describes a feature; it does not add a gate, a public release, a price, or an offer.</p>
 </section>
+<section class="content-section" id="what-you-can-verify-today">
+  <h2>What you can verify today</h2>
+  <p>Every claim on this page is classified LIVE, ADVISORY, or ROADMAP. Here is what you can check yourself right now.</p>
+  
+  <h3 style="margin-top:2rem;font-size:1.1rem;">LIVE: Verdicts come from evidence, not claims.</h3>
+  <p>Prismatic derives verdicts (CLEAN / REPAIR / REJECT / ESCALATE / BLOCKED) from check results. The agent's claimed verdict is recorded, and a mismatch is named, but the claim never decides the outcome. Empty or incomplete evidence is BLOCKED, never a pass. CLEAN is the only passing verdict.</p>
+  
+  <h3 style="margin-top:1.5rem;font-size:1.1rem;">LIVE: Receipts are signed and verifiable offline.</h3>
+  <p>Run and merge receipts use Ed25519 signatures over canonical JSON (sorted keys, no whitespace, UTF-8). You can verify a receipt offline against a public key. Signing CLEAN over a failing check is refused at sign time.</p>
+  
+  <h3 style="margin-top:1.5rem;font-size:1.1rem;">LIVE: File-access coverage measured.</h3>
+  <p>File-access reason+hash per edit: 5/8 routes wired (62.5%), measured December 14, 2026, up from 0/8. The Hermes file-tools plugin is installed on the fleet box and canary-verified.</p>
+  
+  <h3 style="margin-top:1.5rem;font-size:1.1rem;">LIVE: Receipt coverage on fleet completions.</h3>
+  <p>Receipt on every fleet completion: 100% eligible, measured December 15, 2026 — 2001/2001 over 7 days and 4458/4458 over 30 days after backfill.</p>
+  
+  <h3 style="margin-top:2rem;font-size:1.1rem;">ADVISORY: File-access reason+hash wiring.</h3>
+  <p>The 5/8 routes are advisory. The remaining 3 routes have callable emitters but are not yet auto-wired. This stays ADVISORY until all routes are verified in production.</p>
+  
+  <h3 style="margin-top:1.5rem;font-size:1.1rem;">ROADMAP: Provider adapters and binding mode.</h3>
+  <p>Provider adapters (including GitHub/local-git) and harness adapters behind a JSON envelope. Binding mode for the foreman gate, and a Hermes plugin wrapping the gate core, both gated on owner decision and adapter evidence.</p>
+  
+  <p class="section-subtitle" style="margin-top:2rem;"><strong>Reproduce these claims yourself:</strong> From a clone of the repository, with no dependencies beyond Python 3.10+.</p>
+  <pre style="background:rgba(0,0,0,0.4);border:1px solid var(--border-steel);border-radius:6px;padding:1rem;overflow-x:auto;font-family:var(--font-mono);font-size:0.85rem;color:var(--text-muted);margin-top:1rem;"><code>PYTHONPATH=src python3 -m prismatic_engine demo --out-dir /tmp/prismatic-demo
+PYTHONPATH=src python3 -m prismatic_engine verify /tmp/prismatic-demo/run-receipt.json \
+  --pubkey "$(cat /tmp/prismatic-demo/public-key.txt)"
+PYTHONPATH=src python3 -m prismatic_engine verify /tmp/prismatic-demo/merge-receipt.json \
+  --pubkey "$(cat /tmp/prismatic-demo/public-key.txt)"</code></pre>
+  
+  <p class="status" style="margin-top:2rem;"><strong>Status:</strong> These are live features verified against the code. No binding gating or public release is claimed. Advisory and roadmap states are labeled and kept distinct.</p>
+</section>
 </main>
 <footer>
   <div class="container">
