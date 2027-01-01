@@ -809,6 +809,18 @@ PYTHONPATH=src python3 -m unittest discover -s tests -v</pre></div>
 </section>
 <section class="scroll-reveal">
   <div class="container">
+    <div class="section-label">Baseline honesty</div>
+    <h2 class="section-title">How the system measures honesty</h2>
+    <p class="section-subtitle">A measurement system that reports zero when it has observed nothing is lying by omission. Prismatic distinguishes "no data" from "measured zero."</p>
+    <ul class="rule-list">
+<li><strong>Unknown, not zero.</strong> When a rate has no observations in its window, the feed returns <code>None</code> &mdash; unknown, not zero. When a metric is missing from a snapshot, the watchdog treats it as unknown: logged in monitor-only mode, tripping in enforcing mode. The system cannot prove clear on unknown input.</li>
+<li><strong>Baseline honesty.</strong> The starting state is acknowledged, not invented. Empty or incomplete evidence is BLOCKED, never a pass. Zero checks, a skipped required check, or advisory-only evidence all derive BLOCKED.</li>
+<li><strong>Fail-closed on missing data.</strong> Not measured is never zero. The watchdog and metrics feed treat absence of observation as a gap to close, not a condition to pass.</li>
+    </ul>
+  </div>
+</section>
+<section class="scroll-reveal">
+  <div class="container">
     <div class="section-label">Advisory</div>
     <h2 class="section-title">Real primitive, system not claimed</h2>
 <ul class="rule-list">
