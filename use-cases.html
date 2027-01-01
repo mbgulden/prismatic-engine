@@ -859,6 +859,17 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
 </section>
 <section class="scroll-reveal">
   <div class="container">
+    <div class="section-label">How to read a verdict</div>
+    <h2 class="section-title">What advisory verdicts mean</h2>
+    <p>A verdict is the system's answer to a question about work it has checked. It is not the answer the agent gave about itself. When Prismatic reviews something, it compares what the work actually did with the checks it ran, and picks the verdict from that evidence rather than from the claim.</p>
+    <p>The verdict set is CLEAN, REPAIR, REJECT, and ESCALATE. CLEAN means the checks passed. REPAIR means the work is close but needs fixing. REJECT means it should not be used as it stands. ESCALATE is the upward move: a clean result can be escalated so a human can look at it.</p>
+    <p>BLOCKED is not a verdict. It is what the system returns when there is no evidence to decide from, so missing or incomplete checks produce BLOCKED and never a clean pass. No result is invented to fill a gap.</p>
+    <p>ADVISORY is a label on a case, not a verdict. On this site it marks where a real primitive exists but the surrounding system that would act on it is not claimed. An advisory verdict is an assessment, not an enforcement: it tells you what the system found and how strongly it reads it. It does not block, merge, or stop anything by itself.</p>
+    <p>Keep the two apart when you read a review. A verdict tells you what to look at next. Only a binding rule decides what happens automatically, and this page does not claim that one is live.</p>
+  </div>
+</section>
+<section class="scroll-reveal">
+  <div class="container">
     <div class="section-label">Start here</div>
     <h2 class="section-title">Check the claims, then run the demo</h2>
     <p class="section-subtitle">Every scenario above links to its classification. If a claim anywhere on this site is not backed by the LIVE list, treat it as roadmap. That distinction is the product.</p>
