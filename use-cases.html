@@ -859,6 +859,39 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
 </section>
 <section class="scroll-reveal">
   <div class="container">
+    <div class="section-label">Advisory verdicts</div>
+    <h2 class="section-title">Prismatic advisory verdict reading guide</h2>
+    <p class="section-subtitle">When Prismatic Engine evaluates work through its review pipeline, it produces advisory verdicts derived from check evidence. This guide explains what a verdict is, the five verdict types it can take, and how to read one correctly.</p>
+    
+    <h3 style="margin-top:2rem;font-size:1.1rem;">What a verdict is for</h3>
+    <p style="color:var(--text-muted);line-height:1.7;margin-top:0.75rem;">These verdicts appear in the review stage of task execution and carry specific meaning based on the check evidence. A verdict is advisory: it tells you what the system derived from the checks, and you decide how to act on it. Binding enforcement is not live.</p>
+    
+    <h3 style="margin-top:2rem;font-size:1.1rem;">The five verdict types</h3>
+    <ul class="rule-list" style="margin-top:1rem;">
+      <li><strong>CLEAN</strong> means all required checks passed and the evidence is complete. CLEAN is the only passing verdict.</li>
+      <li><strong>REPAIR</strong> means specific checks failed and actionable corrections are needed.</li>
+      <li><strong>REJECT</strong> means a required check failed and the work cannot proceed without rework.</li>
+      <li><strong>ESCALATE</strong> means human review is required before the work can advance.</li>
+      <li><strong>BLOCKED</strong> means missing credentials, peer output needed first, or a capability gap prevents completion — empty or incomplete evidence always derives BLOCKED, never a pass.</li>
+    </ul>
+    
+    <h3 style="margin-top:2rem;font-size:1.1rem;">Where verdicts appear</h3>
+    <p style="color:var(--text-muted);line-height:1.7;margin-top:0.75rem;">Verdicts surface in two places. First, in task reviews: when a task reaches review, the verdict appears in the task's event log and is derived from the checks embedded in the work. Second, at consumer gates: automated consumers read verdict status before taking action.</p>
+    
+    <h3 style="margin-top:2rem;font-size:1.1rem;">Reading a verdict correctly</h3>
+    <p style="color:var(--text-muted);line-height:1.7;margin-top:0.75rem;">Every advisory verdict includes the verdict type, the reason for the judgment, and — for REPAIR — the itemized changes the implementer must make. The verdict is derived from check evidence, never from the agent's claimed verdict. Read the verdict alongside the check results and review the evidence yourself. A CLEAN verdict means the checks passed; a REPAIR verdict means concrete next actions are required; a REJECT verdict means the work cannot proceed without rework; an ESCALATE verdict means human judgment is needed; a BLOCKED verdict means an external condition must clear first.</p>
+    
+    <h3 style="margin-top:2rem;font-size:1.1rem;">What is planned is not live</h3>
+    <p style="color:var(--text-muted);line-height:1.7;margin-top:0.75rem;">Prismatic Engine is a multi-agent orchestration engine in early access. Today it produces advisory verdicts derived from check evidence and Ed25519-signed receipts. Binding enforcement is not live. Anything described as planned is work the team intends to do, not work you can rely on yet. Read the wording closely: what is described as available is available now, and what is described as planned is not.</p>
+    
+    <h3 style="margin-top:2rem;font-size:1.1rem;">Keeping records</h3>
+    <p style="color:var(--text-muted);line-height:1.7;margin-top:0.75rem;">Keep a verdict with the work it accompanies, and file it where the people who need it will look. A record you cannot find later is hard to use, and a record without context invites misreading. Label it clearly enough that a future reader knows what it is and what it is not.</p>
+    
+    <p style="color:var(--text-muted);line-height:1.7;margin-top:1.5rem;">That is the whole guide: an advisory verdict with its type, reason, and required changes, derived from check evidence, enforcement still off the table, and planned work still only planned. Read them that way, and a verdict stays what it is — a record of what the checks derived, useful for review, never a substitute for your own judgment.</p>
+  </div>
+</section>
+<section class="scroll-reveal">
+  <div class="container">
     <div class="section-label">Start here</div>
     <h2 class="section-title">Check the claims, then run the demo</h2>
     <p class="section-subtitle">Every scenario above links to its classification. If a claim anywhere on this site is not backed by the LIVE list, treat it as roadmap. That distinction is the product.</p>
