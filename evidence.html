@@ -835,6 +835,32 @@ PYTHONPATH=src python3 -m unittest discover -s tests -v</pre></div>
 <p class="section-subtitle" style="margin-top:1.5rem;">If a claim anywhere on this site is not backed by the LIVE list above, treat it as roadmap. That distinction is the product.</p>
   </div>
 </section>
+<section class="scroll-reveal">
+  <div class="container">
+    <div class="section-label">Scoreboard</div>
+    <h2 class="section-title">What is the Monday scoreboard verdict?</h2>
+    <p>Every Monday, Prismatic scores the week&rsquo;s shipped work into a single verdict. The scoreboard reads the same evidence the engine already produces &mdash; run receipts, merge receipts, and per-check results &mdash; and reduces them to one word per work item. This explainer is <span class="market-badge" style="position:static;">ADVISORY</span>: it reports what the evidence says. It does not block, arm, or flip anything, and no binding gate reads it.</p>
+
+    <h3 style="margin-top:2rem;">How the verdict is derived</h3>
+    <ol class="rule-list">
+      <li><strong>Baseline.</strong> Each work item starts from the checks that ran on it, with the evidence attached.</li>
+      <li><strong>Hypothesis.</strong> A named, quantified expectation is recorded (delta plus timeframe), not a vague goal.</li>
+      <li><strong>Weekly scoring.</strong> The Monday run reads the trailing week of receipts and derives a verdict per item using the same fail-closed precedence as the engine: REJECT &gt; BLOCKED &gt; ESCALATE &gt; REPAIR &gt; CLEAN.</li>
+      <li><strong>Verdict output.</strong> The result is one verdict word per item, plus the reasons drawn from the checks. An item with no evidence scores BLOCKED, never a pass.</li>
+      <li><strong>Iteration.</strong> Items that do not earn a CLEAN verdict are named for repair or retirement on the following Monday.</li>
+    </ol>
+
+    <h3 style="margin-top:2rem;">Shipped today versus roadmap</h3>
+    <ul class="rule-list">
+      <li><strong>Shipped:</strong> verdicts are derived from evidence, empty evidence is BLOCKED, and the fail-closed precedence above is real code that runs today.</li>
+      <li><strong>Roadmap:</strong> a public dashboard, an armed binding gate that reads the scoreboard, and automatic enforcement are documented future work. None of those exist yet, and nothing on this page claims otherwise.</li>
+    </ul>
+
+    <h3 style="margin-top:2rem;">Why it matters</h3>
+    <p>The scoreboard closes the accountability loop. Work is not &ldquo;done&rdquo; because an agent said so; it is done when the evidence on Monday says so. That is the same discipline this page applies to every claim, applied to the work itself.</p>
+    <p style="margin-top:1.5rem;">Read how the loop works end to end on the <a href="/how-it-works">How It Works</a> page, or see the underlying receipts and checks on the <a href="/evidence">Evidence</a> page above.</p>
+  </div>
+</section>
 </main>
 <footer>
   <div class="container">
