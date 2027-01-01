@@ -803,6 +803,38 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
     <h2 class="section-title">Evidence, not vibes.</h2>
     <p class="section-subtitle">Every merge outcome and rollback is recorded, append-only. Tiers are earned on this evidence &mdash; never on vibes. Promotion between tiers stays a human decision, always.</p>
     
+    <div class="audit-section">
+      <h3>Operator override audit trail</h3>
+      <p>Prismatic records operator override decisions in the promotion-decision audit trail. Every human decision &mdash; approve, reject, or defer &mdash; lands in a durable JSON state file with a deterministic policy gate.</p>
+      
+      <div class="audit-details">
+        <div class="audit-item">
+          <strong>Three operator decisions:</strong>
+          <ul class="rule-list">
+            <li><strong>Reject</strong> &rarr; policy gate: blocked. No execution possible.</li>
+            <li><strong>Defer</strong> &rarr; policy gate: manual_review. Requires manual review.</li>
+            <li><strong>Approve</strong> &rarr; policy gate: pass only if all conditions met (decision_ready, recommendation matches, native authorization valid).</li>
+          </ul>
+        </div>
+        
+        <div class="audit-item">
+          <strong>Dry-run execution previews:</strong>
+          <p>Every approval record includes an execution_preview with <code>dry_run_only: True</code>. The module never creates GitHub PRs, posts Linear comments, enables auto-merge, dispatches agents, or deploys production. This is a hard invariant, not a configuration flag.</p>
+        </div>
+        
+        <div class="audit-item">
+          <strong>Native authorization and receipt validation:</strong>
+          <p>When an operator approves <code>open_or_update_pr</code>, the policy gate checks native authorization: a provider-neutral receipt with <code>acceptance_authority: "native_provider_neutral_receipt"</code>, native acceptance status <code>accepted</code> and <code>authoritative: True</code>, and <code>merge_authorized: True</code>. All binding fields (receipt_id, receipt_sha256, repository_id, task_id, base_sha, candidate_sha, tree_sha, checkout_clean_state) must be format-valid and match the authoritative receipt in the VerificationReceiptStore.</p>
+        </div>
+        
+        <div class="audit-item">
+          <strong>Revalidation on read-back:</strong>
+          <p>When an approval record is read back, the engine revalidates the policy gate against the current promotion-decision state. An approval recorded when a receipt was valid does not stay <code>pass</code> if the receipt later becomes invalid or missing.</p>
+        </div>
+      </div>
+      
+      <p class="audit-note">Prismatic is advisory/inert policy until Michael arms it. Nothing here claims binding gating or public release. T1 stays inert; no public flip; no pricing or offer change.</p>
+    </div>
   </div>
 </section><section class="scroll-reveal">
   <div class="container">
