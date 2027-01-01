@@ -778,6 +778,8 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
     <h2 class="section-title">The verification contract.</h2>
     <p class="section-subtitle">Results arrive as proof-carrying bundles: exact SHAs, digests, commands, exit codes, policy decisions, rollback plans, signatures. Acceptance is mechanical:</p>
     <ul class="rule-list"><li>The producer cannot self-authorize a merge.</li><li>A revision change invalidates approval.</li><li>Irreversible actions require human authorization.</li></ul>
+    <h3 class="section-title" style="margin-top:2rem;">Prismatic verifier output reading explainer</h3>
+    <p class="section-subtitle" style="margin-top:1rem;">Reading verifier output correctly separates provable claims from unprovable ones. Every check that gates progress produces structured verifier output: what was observed, whether the step passed or failed, and with what authority. The first rule is to separate the three statuses it carries: Shipped means the feature is live and the output was produced against it; Advisory means the check runs and reports but nothing is gated on it; Roadmap means the check is planned but not yet operating. These categories never merge in a public description. The second rule is that unmeasured never reads as zero: a verifier that could not run reports NOT MEASURED, which is not a failing result or a zero count. The third rule is that policy stays advisory until armed: a policy written down but not armed into a binding gate behaves as advice, not enforcement.</p>
   </div>
 </section><section class="scroll-reveal">
   <div class="container">
