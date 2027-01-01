@@ -811,7 +811,7 @@ PYTHONPATH=src python3 -m unittest discover -s tests -v</pre></div>
   <div class="container">
     <div class="section-label">Baseline honesty</div>
     <h2 class="section-title">How the system measures honesty</h2>
-    <p class="section-subtitle">A measurement system that reports zero when it has observed nothing is lying by omission. Prismatic distinguishes "no data" from "measured zero." When a rate has no observations in its window, the feed returns <code>None</code> &mdash; unknown, not zero. When a metric is missing from a snapshot, the watchdog treats it as unknown: logged in monitor-only mode, tripping in enforcing mode. The system cannot prove clear on unknown input. This is baseline honesty. The starting state is acknowledged, not invented. Empty or incomplete evidence is BLOCKED, never a pass. Zero checks, a skipped required check, or advisory-only evidence all derive BLOCKED. Not measured is never zero.</p>
+    <p class="section-subtitle">A measurement system that reports zero when it has observed nothing is lying by omission. Prismatic distinguishes "no data" from "measured zero." When a rate has no observations in its window, the feed returns None — unknown, not zero. When a metric is missing from a snapshot, the watchdog treats it as unknown: logged in monitor-only mode, tripping in enforcing mode. The system cannot prove clear on unknown input. This is baseline honesty. The starting state is acknowledged, not invented. Empty or incomplete evidence is BLOCKED, never a pass. Zero checks, a skipped required check, or advisory-only evidence all derive BLOCKED. Not measured is never zero.</p>
   </div>
 </section>
 <section class="scroll-reveal">
