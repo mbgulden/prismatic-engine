@@ -813,6 +813,16 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
   </div>
 </section><section class="scroll-reveal">
   <div class="container">
+    <div class="section-label">Packet row limits</div>
+    <h2 class="section-title">How do packet row limits work?</h2>
+    <p class="section-subtitle">A packet is a bounded bundle of rows. One row is one record inside that bundle. A row limit caps how many rows a packet may carry. This section explains the rules that apply to a row limit: what it bounds, how it is documented, and how it stays distinct from a roadmap target.</p>
+    <p style="margin-top:1.5rem;">A limit bounds rows, not contents. A limit is a documented fact. A limit is not a gate by itself. A limit is not a promise about scale. Shipped capabilities and roadmap items are kept distinct.</p>
+    <div class="note-box">
+      <strong>Advisory status:</strong> Prismatic operates as advisory/inert policy. Row limits are metadata, never authorization gates.
+    </div>
+  </div>
+</section><section class="scroll-reveal">
+  <div class="container">
     <div class="section-label">Deep dive</div>
     <h2 class="section-title">The specs live in the repo.</h2>
     <p class="section-subtitle">The site never paraphrases the contract &mdash; the canonical documents are public:</p>
