@@ -809,6 +809,19 @@ PYTHONPATH=src python3 -m unittest discover -s tests -v</pre></div>
 </section>
 <section class="scroll-reveal">
   <div class="container">
+    <div class="section-label">Claims explainer</div>
+    <h2 class="section-title">How claims are classified</h2>
+    <p>Every claim on this site is classified into one of three categories. The classification is deliberate: shipped features work today, advisory features require your explicit action to become active, and roadmap features are planned but not yet available. This page explains what each category means so you know exactly what you are reading.</p>
+    <ul class="rule-list">
+      <li><strong>LIVE</strong> code exists and was executed successfully. Every LIVE claim below was exercised first-hand against the code, including tamper, wrong-key, and empty-evidence negative cases. CLEAN is the only passing verdict; the other four verdict classes (REPAIR, REJECT, ESCALATE, BLOCKED) are non-pass outcomes with distinct meanings.</li>
+      <li><strong>ADVISORY</strong> a real primitive exists; the surrounding system is not claimed. Advisory verdicts inform decisions but do not force execution. Binding gates require explicit arming: advisory verdicts become binding only when an owner arms binding mode. Until then, the system reports what it observes and leaves execution decisions to the operator.</li>
+      <li><strong>ROADMAP</strong> documented future work; no enforcing code yet. Nothing aspirational is presented as working, binding, or enforced. Public claims describe live features only.</li>
+    </ul>
+    <p style="margin-top:1.5rem;">This explainer is advisory-only. No binding mode, provider integration, or public release is implied. See the <a href="/evidence">verified working section</a> for live claims and the <a href="/how-it-works">how it works page</a> for the full pipeline.</p>
+  </div>
+</section>
+<section class="scroll-reveal">
+  <div class="container">
     <div class="section-label">Verdict gate explainer basics</div>
     <h2 class="section-title">How the verdict gate derives each result</h2>
     <p>The verdict gate explains what each verdict means and why it was derived. Every verdict comes from check evidence, never from the agent's claimed result. The gate applies fail-closed precedence, signs the receipt, and records attribution that survives audit.</p>
