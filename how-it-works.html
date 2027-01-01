@@ -12,17 +12,17 @@
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>How It Works &mdash; Prismatic Engine</title>
-<meta name="description" content="How Prismatic Engine verifies agent work: the Guide-Produce-Verify-Solve loop, the verification contract, and signed run and merge receipts.">
+<title>When a run shrinks its successor &mdash; Prismatic Engine</title>
+<meta name="description" content="When a run shrinks its successor, the handoff carries only what is left. Smaller scope, smaller cap, fewer rows. The shrink stays recorded and auditable.">
 <link rel="canonical" href="https://prismaticengine.com/how-it-works">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Prismatic Engine">
-<meta property="og:title" content="How It Works — Prismatic Engine">
-<meta property="og:description" content="How Prismatic Engine verifies agent work: the Guide-Produce-Verify-Solve loop, the verification contract, and signed run and merge receipts.">
+<meta property="og:title" content="When a run shrinks its successor — Prismatic Engine">
+<meta property="og:description" content="When a run shrinks its successor, the handoff carries only what is left. Smaller scope, smaller cap, fewer rows. The shrink stays recorded and auditable.">
 <meta property="og:url" content="https://prismaticengine.com/how-it-works">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="How It Works — Prismatic Engine">
-<meta name="twitter:description" content="How Prismatic Engine verifies agent work: the Guide-Produce-Verify-Solve loop, the verification contract, and signed run and merge receipts.">
+<meta name="twitter:title" content="When a run shrinks its successor — Prismatic Engine">
+<meta name="twitter:description" content="When a run shrinks its successor, the handoff carries only what is left. Smaller scope, smaller cap, fewer rows. The shrink stays recorded and auditable.">
 <meta name="theme-color" content="#080809">
 <script>document.documentElement.classList.add('js');</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -762,8 +762,8 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
 <section class="page-hero">
   <div class="container">
     <div class="hero-label">How it works</div>
-    <h1>Don&rsquo;t trust. Verify.</h1>
-    <p>Prismatic treats everything an agent produces as a proposal. Only verified evidence counts as completion.</p>
+    <h1>When a run shrinks its successor.</h1>
+    <p>When a run shrinks its successor, the handoff carries only what is left. Smaller scope, smaller cap, fewer rows. The shrink stays recorded and auditable.</p>
   </div>
 </section><section class="scroll-reveal">
   <div class="container">
@@ -817,6 +817,15 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
     <h2 class="section-title">The specs live in the repo.</h2>
     <p class="section-subtitle">The site never paraphrases the contract &mdash; the canonical documents are public:</p>
     <p style="margin-top:1.5rem;"><a href="https://github.com/mbgulden/prismatic-engine/tree/main/docs" class="btn-ghost">Read the docs on GitHub</a></p>
+  </div>
+</section>
+<section class="scroll-reveal">
+  <div class="container">
+    <div class="section-label">Smaller successors</div>
+    <h2 class="section-title">What a shrunk successor is.</h2>
+    <p class="section-subtitle">This is how we handle scope changes without losing the thread of what matters.</p>
+    <p style="margin-top:1.5rem;">A shrunken successor cannot claim the full scope it did not do. It is judged against the smaller deliverable it actually carries, and anything still unshipped stays distinct from what is live.</p>
+    <p style="margin-top:1.5rem;">Judgment labels stay advisory. They record what a run did; they do not authorize a merge on their own.</p>
   </div>
 </section>
 </main>
