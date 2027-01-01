@@ -819,6 +819,15 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
     <p style="margin-top:1.5rem;"><a href="https://github.com/mbgulden/prismatic-engine/tree/main/docs" class="btn-ghost">Read the docs on GitHub</a></p>
   </div>
 </section>
+<section class="scroll-reveal">
+  <div class="container">
+    <div class="section-label">Embedded facts</div>
+    <h2 class="section-title">Autonomy promotion and rollback.</h2>
+    <p class="section-subtitle">Each autonomous tier in Prismatic carries its own rollback path. Promotion moves an agent from advisory to binding only after a named approval gate; rollback returns it to advisory without waiting for the next deploy window. The approval gate names who approved, when, and under which standing policy. Every promotion and rollback event lands in the trust ledger with the same signed evidence bundle that ships on every merge.</p>
+    <p style="margin-top:1.5rem;">Promotion is not automatic. An agent that ships off by default stays off until a human names the tier, the gate, and the rollback target. The gate reads the current advisory soak, the last 14 days of judgment labels, and the agreement rate. If any of those fall below threshold, promotion stops and the agent stays advisory. Rollback executes immediately on a named trigger—no deploy window, no batch, no waiting.</p>
+    <p style="margin-top:1.5rem;"><a href="https://github.com/mbgulden/prismatic-engine/tree/main/docs" class="btn-ghost">Read the autonomy tiers in the docs</a></p>
+  </div>
+</section>
 </main>
 <footer>
   <div class="container">
