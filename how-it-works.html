@@ -813,6 +813,21 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
   </div>
 </section><section class="scroll-reveal">
   <div class="container">
+    <div class="section-label">Deliverable first</div>
+    <h2 class="section-title">The first rule: artifact before action.</h2>
+    <p class="section-subtitle">Every Prismatic task starts with the deliverable file created at its durable path. The report is the work at every moment &mdash; not a summary written after the fact. This is the deliverable-first rule: create the skeleton first, write findings as they emerge, run the verifier before completing.</p>
+    <p class="section-subtitle" style="margin-top:1.5rem;">Why it matters: a run interrupted at timeout with nothing written is a failed run. Without deliverable-first discipline, progress vanishes, reviewers see silence until the end, and KPI scoring has no artifact to measure. With it, evidence accumulates in the deliverable itself, incomplete runs state exactly what the next attempt must do first, and the final report is a completion of the skeleton, not a cold start.</p>
+    <ul class="rule-list">
+      <li>Create the skeleton at the target path as the first action, with task metadata, baseline, target, AC checklist, and verifier command quoted.</li>
+      <li>Write findings directly into the deliverable as each acceptance criterion is verified. Quote tool outputs, command results, file contents. Never hand-count; use script output and quote it.</li>
+      <li>Run the verifier before marking complete. Paste its output into the report. Quote the exit code. Complete only when the verifier exits 0.</li>
+      <li>By 80% of the runtime cap, write the full report state (done or incomplete) and post a summary comment. If incomplete, state exactly what the next attempt must do first.</li>
+    </ul>
+    <p class="section-subtitle" style="margin-top:1.5rem;">This rule applies to all Prismatic tasks, especially long-running builds, verifications, and documentation work where intermediate progress must survive unexpected termination. Advisory only: no binding gate reads this rule; it is workflow guidance, not enforcement.</p>
+    <p style="margin-top:1.5rem;"><a href="/evidence" class="btn-ghost">See how verdicts are derived from evidence</a></p>
+  </div>
+</section><section class="scroll-reveal">
+  <div class="container">
     <div class="section-label">Deep dive</div>
     <h2 class="section-title">The specs live in the repo.</h2>
     <p class="section-subtitle">The site never paraphrases the contract &mdash; the canonical documents are public:</p>
