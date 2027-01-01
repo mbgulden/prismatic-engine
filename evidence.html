@@ -847,6 +847,74 @@ PYTHONPATH=src python3 -m unittest discover -s tests -v</pre></div>
 <p class="section-subtitle" style="margin-top:1.5rem;">If a claim anywhere on this site is not backed by the LIVE list above, treat it as roadmap. That distinction is the product.</p>
   </div>
 </section>
+
+<!-- POOL-PRISMATIC-730: First Ship Explainer Section -->
+<section class="claim-section" id="first-ship-explainer">
+  <div class="container">
+    <h2>First Ship Explainer</h2>
+    <p class="claim-subtitle">What Prismatic is today, and what comes next.</p>
+    
+    <div class="claim-card advisory">
+      <h3>Prismatic Governance System</h3>
+      <p><strong>Status:</strong> Advisory/inert policy</p>
+      <p>Prismatic is a governance system for coordinating multiple AI agents working on shared code repositories. It establishes conventions for how agents collaborate without stepping on each other's work.</p>
+      
+      <p>Prismatic operates as a set of conventions and governance files (like <code>PRISMATIC_ENGINE.yaml</code>) that define:</p>
+      <ul>
+        <li>Which agent owns which directories</li>
+        <li>Branch naming conventions</li>
+        <li>Commit message attribution</li>
+        <li>File locking coordination</li>
+      </ul>
+      
+      <p><strong>Important:</strong> Prismatic does not enforce binding gating or public release workflows. It is currently advisory—providing structure and conventions that agents follow when working together.</p>
+    </div>
+    
+    <div class="claim-card advisory">
+      <h3>How Prismatic Works</h3>
+      <p>Prismatic establishes a multi-layer coordination system:</p>
+      
+      <p><strong>Lane Assignment:</strong> Each agent is assigned ownership of specific directories (e.g., <code>src/</code>, <code>content/</code>, <code>docs/</code>) and works within branch prefixes matching their role.</p>
+      
+      <p><strong>File Claim System:</strong> Before editing files, agents claim them via a lock registry. This prevents concurrent edits and makes collaboration state visible.</p>
+      
+      <p><strong>Branch Governance:</strong> Agents work in role-specific branches (e.g., <code>content/*</code> for content writers, <code>feature/*</code> for infrastructure work). Staging merges are governed by designated agents.</p>
+      
+      <p><strong>Agent Attribution:</strong> Every commit carries agent attribution through commit message prefixes and git configuration, making collaboration history traceable.</p>
+    </div>
+    
+    <div class="claim-card advisory">
+      <h3>Production Durability Standard</h3>
+      <p>For production-facing Prismatic projects, the durability standard requires:</p>
+      
+      <ul>
+        <li><strong>Durable production sources:</strong> Production services run from immutable release artifacts, dedicated production checkouts, or container images—not mutable development worktrees.</li>
+        <li><strong>Local-first verification:</strong> Proof happens locally before public proof. Minimum local proof includes health checks, route verification, and path-safety checks.</li>
+        <li><strong>Public verification:</strong> After intentional deploy, public/authenticated proof confirms the route renders correctly with browser evidence.</li>
+        <li><strong>Rollback posture:</strong> Every production change has a documented rollback path.</li>
+      </ul>
+      
+      <p><strong>Verification is not optional.</strong> A production-facing Prismatic route is not production-ready until code, checkout, runtime, deployment, public route, browser render, and rollback posture are all verifiable.</p>
+    </div>
+    
+    <div class="claim-card roadmap">
+      <h3>What's Next</h3>
+      <p>Prismatic continues evolving through implementation phases:</p>
+      
+      <ul>
+        <li><strong>Phase 1 (Convention):</strong> Lane assignments, branch discipline, commit prefixes</li>
+        <li><strong>Phase 2 (Pre-push Hooks):</strong> Automated validation of lane ownership and branch naming</li>
+        <li><strong>Phase 3 (Lock Integration):</strong> Heartbeat pings and stale lock cleanup</li>
+        <li><strong>Phase 4 (Conflict Predictor):</strong> Pre-push diff analysis and conflict reports</li>
+        <li><strong>Phase 5 (Dashboard):</strong> Realtime swarm visualization and governance dashboard</li>
+      </ul>
+      
+      <p><strong>Current implementation:</strong> Phase 1 conventions are documented and in use. Later phases are roadmap items pending review and arming.</p>
+    </div>
+    
+    <p class="claim-subtitle" style="margin-top:1.5rem;">Source: Architecture spec v1 (Kai, 2026-06-07) and Production Durability Standard (canonical standard). Prismatic remains advisory until owner decision arms enforcement.</p>
+  </div>
+</section>
 </main>
 <footer>
   <div class="container">
