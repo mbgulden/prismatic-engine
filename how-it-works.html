@@ -12,17 +12,17 @@
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>How It Works &mdash; Prismatic Engine</title>
-<meta name="description" content="How Prismatic Engine verifies agent work: the Guide-Produce-Verify-Solve loop, the verification contract, and signed run and merge receipts.">
+<title>Shrunk Successor Shape Explainer &mdash; Prismatic Engine</title>
+<meta name="description" content="What a shrunk successor is: a smaller handoff that carries only what is left, with a smaller scope, cap, and row count. A same-shape retry is banned, and the shrink stays recorded and auditable.">
 <link rel="canonical" href="https://prismaticengine.com/how-it-works">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Prismatic Engine">
-<meta property="og:title" content="How It Works — Prismatic Engine">
-<meta property="og:description" content="How Prismatic Engine verifies agent work: the Guide-Produce-Verify-Solve loop, the verification contract, and signed run and merge receipts.">
+<meta property="og:title" content="Shrunk Successor Shape Explainer — Prismatic Engine">
+<meta property="og:description" content="What a shrunk successor is: a smaller handoff that carries only what is left, with a smaller scope, cap, and row count. A same-shape retry is banned, and the shrink stays recorded and auditable.">
 <meta property="og:url" content="https://prismaticengine.com/how-it-works">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="How It Works — Prismatic Engine">
-<meta name="twitter:description" content="How Prismatic Engine verifies agent work: the Guide-Produce-Verify-Solve loop, the verification contract, and signed run and merge receipts.">
+<meta name="twitter:title" content="Shrunk Successor Shape Explainer — Prismatic Engine">
+<meta name="twitter:description" content="What a shrunk successor is: a smaller handoff that carries only what is left, with a smaller scope, cap, and row count. A same-shape retry is banned, and the shrink stays recorded and auditable.">
 <meta name="theme-color" content="#080809">
 <script>document.documentElement.classList.add('js');</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -761,8 +761,8 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
 <main id="main-content">
 <section class="page-hero">
   <div class="container">
-    <div class="hero-label">How it works</div>
-    <h1>Don&rsquo;t trust. Verify.</h1>
+    <div class="hero-label">Shrunk successor shape</div>
+    <h1>Prismatic shrunk successor shape explainer existing page</h1>
     <p>Prismatic treats everything an agent produces as a proposal. Only verified evidence counts as completion.</p>
   </div>
 </section><section class="scroll-reveal">
@@ -817,6 +817,16 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
     <h2 class="section-title">The specs live in the repo.</h2>
     <p class="section-subtitle">The site never paraphrases the contract &mdash; the canonical documents are public:</p>
     <p style="margin-top:1.5rem;"><a href="https://github.com/mbgulden/prismatic-engine/tree/main/docs" class="btn-ghost">Read the docs on GitHub</a></p>
+  </div>
+</section>
+<section class="scroll-reveal">
+  <div class="container">
+    <div class="section-label">Shrunk successor shape</div>
+    <h2 class="section-title">What a shrunk successor is.</h2>
+    <p class="section-subtitle">A shrunk successor is what a run gets when it cannot finish at its original shape: a successor that carries only what is left, with a smaller scope, a smaller time cap, and fewer rows. The lane's task-shape rule is explicit &mdash; timeout successors carry a Shrunk shape line and a same-shape retry is banned. The shrink is not a restart; it is a handoff to a smaller, named deliverable.</p>
+    <p style="margin-top:1.5rem;">The shrink changes three things. Scope shrinks from the whole task to the remaining piece. The cap shrinks, for example from 7200 seconds to 3600 seconds. The row count shrinks, for example from 9+ rows to 4. The successor records the shrink in its own line so the next reader can see exactly what was cut. That record is the difference between an honest smaller attempt and a silent replay of work that was never finished.</p>
+    <p style="margin-top:1.5rem;">Why this matters: a shrunken successor cannot claim the full scope it did not do, cannot loop on the same shape, and can be judged against a smaller, measurable deliverable. The handoff stays auditable because the shrink is visible. It also protects the lane's claim discipline: a completed piece is verified on its own terms, while anything still unshipped remains distinct from what is live.</p>
+    <p class="section-subtitle" style="margin-top:1.5rem;">Sources: task shape rules in epics.md (Michael, Dec 18, 2026), charter.md positioning rules, and the shrink record on this task's own board line. Boundaries: this is a task-shape rule, not a product gate &mdash; Prismatic remains advisory until Michael arms binding policy, and nothing here claims binding gating or public release.</p>
   </div>
 </section>
 </main>
