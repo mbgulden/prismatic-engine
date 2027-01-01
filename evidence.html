@@ -835,6 +835,27 @@ PYTHONPATH=src python3 -m unittest discover -s tests -v</pre></div>
 <p class="section-subtitle" style="margin-top:1.5rem;">If a claim anywhere on this site is not backed by the LIVE list above, treat it as roadmap. That distinction is the product.</p>
   </div>
 </section>
+<section class="scroll-reveal">
+  <div class="container">
+    <div class="section-label">Smoke Gate FAQ</div>
+    <h2 class="section-title">Prismatic smoke gate FAQ: merge readiness explained</h2>
+    <p>Common questions about the merge gate, smoke test policy, and evidence-backed review. Every answer traces to the Dec 18 2026 Prismatic live claims. This FAQ explains what is shipped and in force today, not aspirational features.</p>
+    <ul class="rule-list">
+      <li><strong>What is the merge gate for smoke tests?</strong> The merge gate combines CI checks with verdicts that are live and backed by evidenced review. This is how we know a change is ready to merge.</li>
+      <li><strong>Can I merge if smoke tests fail?</strong> No. We never merge over red smoke. A failing smoke test means the change is not ready. Red smoke blocks the merge.</li>
+      <li><strong>What role does the foreman play?</strong> The foreman provides advisory input on changes. This guidance helps reviewers understand what to check, but the final decision rests with the review process itself.</li>
+      <li><strong>Who decides when T1 is armed?</strong> Policy remains inert until Michael makes the decision to arm T1. This decision is his to make, not automatic.</li>
+      <li><strong>How do we handle aspirational features?</strong> We do not present any aspirational feature as working until it is live and evidenced. Claims about features must match what actually exists in the system today.</li>
+      <li><strong>What evidence does a review need?</strong> A review requires evidence that supports the verdict. The verdict must be live, meaning it reflects current state, not historical or planned state. Evidence ties the review to what is actually happening in the system now.</li>
+      <li><strong>Why can't we merge over failing smoke tests?</strong> Red smoke signals a problem. Merging anyway hides the problem. We keep the gate strict so issues surface early, before they reach users.</li>
+      <li><strong>Who owns the smoke gate decision?</strong> The combination of CI checks and evidenced review owns the gate. The foreman advises, but the verdict comes from evidence-backed review.</li>
+      <li><strong>How do we know when a feature is live?</strong> A feature is live when it is evidenced in the system. Evidence means we can point to the feature working as it exists today. If a feature is aspirational, it is not live.</li>
+      <li><strong>What does "evidenced review" mean?</strong> Evidenced review means the verdict is backed by evidence, not assumption. The evidence shows the feature works as described. The verdict must be live, reflecting current state.</li>
+    </ul>
+    <p style="margin-top:1.5rem;">This explainer is advisory-only. Every claim traces to the Dec 18 2026 Prismatic live claims. See the <a href="/evidence">verified working section</a> for live claims and the <a href="/how-it-works">how it works page</a> for the full pipeline.</p>
+  </div>
+</section>
+
 </main>
 <footer>
   <div class="container">
