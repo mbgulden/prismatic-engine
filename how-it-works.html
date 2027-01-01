@@ -853,6 +853,36 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
   </div>
 </section>
 
+<section class="scroll-reveal">
+  <div class="container">
+    <div class="section-label">Packet row limits</div>
+    <h2>How do packet row limits work?</h2>
+    <p class="audience-line">A packet is a bounded bundle of rows. One row is one record inside that bundle. A row limit caps how many rows a packet may carry.</p>
+    
+    <p>This section explains the rules that apply to a row limit: what it bounds, how it is documented, and how it stays distinct from a roadmap target.</p>
+    
+    <h3>Row limit rules</h3>
+    <ul class="rule-list">
+      <li><strong>A limit bounds rows, not contents.</strong> A row limit governs how many rows a packet may carry. It does not assert anything about what a row contains.</li>
+      <li><strong>A limit is a documented fact.</strong> A row limit is stated where the packet is defined. A limit that is not documented is not a limit in force.</li>
+      <li><strong>A limit is not a gate by itself.</strong> A row limit describes a bound on a packet. It is not a claim that anything is blocked, gated, or restricted in production.</li>
+      <li><strong>A limit is not a promise about scale.</strong> Stating a row limit does not promise that a system will hold that many rows, or that it will accept more.</li>
+    </ul>
+    
+    <div class="note-box">
+      <strong>Shipped vs roadmap</strong><br>
+      Shipped capabilities and roadmap items are kept distinct. A row limit that describes a shipped packet is described as shipped. A row limit that is planned or proposed is described as roadmap and is not described as available or in force.
+    </div>
+    
+    <div class="note-box">
+      <strong>Advisory status</strong><br>
+      Prismatic operates as advisory/inert policy until Michael arms it. This section describes advisory material only. No binding gating or public release is claimed.
+    </div>
+    
+    <p>It explains the model for any packet; it does not state the numeric limit for any specific packet, because those values are defined in the Source docs and are restated by the consumer from them.</p>
+  </div>
+</section>
+
 </main>
 <footer>
   <div class="container">
