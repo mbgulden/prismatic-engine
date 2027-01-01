@@ -12,17 +12,17 @@
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>How It Works &mdash; Prismatic Engine</title>
-<meta name="description" content="How Prismatic Engine verifies agent work: the Guide-Produce-Verify-Solve loop, the verification contract, and signed run and merge receipts.">
+<title>Prismatic baseline not measured explainer existing page &mdash; Prismatic Engine</title>
+<meta name="description" content="Prismatic baseline not measured explainer existing page: what measurement status means, why NOT MEASURED is not zero, and what ships today versus what stays advisory.">
 <link rel="canonical" href="https://prismaticengine.com/how-it-works">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Prismatic Engine">
-<meta property="og:title" content="How It Works — Prismatic Engine">
-<meta property="og:description" content="How Prismatic Engine verifies agent work: the Guide-Produce-Verify-Solve loop, the verification contract, and signed run and merge receipts.">
+<meta property="og:title" content="Prismatic baseline not measured explainer existing page — Prismatic Engine">
+<meta property="og:description" content="Prismatic baseline not measured explainer existing page: what measurement status means, why NOT MEASURED is not zero, and what ships today versus what stays advisory.">
 <meta property="og:url" content="https://prismaticengine.com/how-it-works">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="How It Works — Prismatic Engine">
-<meta name="twitter:description" content="How Prismatic Engine verifies agent work: the Guide-Produce-Verify-Solve loop, the verification contract, and signed run and merge receipts.">
+<meta name="twitter:title" content="Prismatic baseline not measured explainer existing page — Prismatic Engine">
+<meta name="twitter:description" content="Prismatic baseline not measured explainer existing page: what measurement status means, why NOT MEASURED is not zero, and what ships today versus what stays advisory.">
 <meta name="theme-color" content="#080809">
 <script>document.documentElement.classList.add('js');</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -762,7 +762,7 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
 <section class="page-hero">
   <div class="container">
     <div class="hero-label">How it works</div>
-    <h1>Don&rsquo;t trust. Verify.</h1>
+    <h1>Prismatic baseline not measured explainer existing page</h1>
     <p>Prismatic treats everything an agent produces as a proposal. Only verified evidence counts as completion.</p>
   </div>
 </section><section class="scroll-reveal">
@@ -818,7 +818,34 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
     <p class="section-subtitle">The site never paraphrases the contract &mdash; the canonical documents are public:</p>
     <p style="margin-top:1.5rem;"><a href="https://github.com/mbgulden/prismatic-engine/tree/main/docs" class="btn-ghost">Read the docs on GitHub</a></p>
   </div>
-</section>
+</section><section class="scroll-reveal">
+  <div class="container">
+    <div class="section-label">Measurement</div>
+    <h2 class="section-title">Baseline not measured.</h2>
+    <p class="section-subtitle">What measurement status means, why NOT MEASURED is not zero, and what ships today versus what stays advisory.</p>
+    <p>Measurement status tells you what the system knows and what it does not yet know. When a metric has not been measured, the scoreboard says NOT MEASURED &mdash; never zero, never an estimate. A stated NOT MEASURED is an honest answer and stays visible rather than being replaced with a guess.</p>
+    <p>This matters for advisory work. Prismatic treats everything an agent produces as a proposal. Only verified evidence counts as completion. When a baseline is recorded, you know what metric you are measuring against and when the measurement first happened. When a baseline is NOT MEASURED, you know the measurement has not happened yet, and the source for that measurement is named so you can check when it becomes available.</p>
+    <div class="card-grid card-grid-2" style="margin-top:2rem;">
+      <div class="agent-card">
+        <div class="agent-card-inner">
+          <div class="agent-dot"></div>
+          <div class="agent-role">SHIPPED</div>
+          <div class="agent-name">Receipts and verdicts.</div>
+          <div class="agent-details">The review factory works kanban tasks that carry acceptance criteria: a deterministic verifier runs first, a receipt judge checks the evidence bundle, and verdicts land on the pull request. Merges execute under standing policy, and each merge carries a signed receipt recording the tier and approvals. Receipts are signed and verifiable with a public key.</div>
+        </div>
+      </div>
+      <div class="agent-card">
+        <div class="agent-card-inner">
+          <div class="agent-dot"></div>
+          <div class="agent-role">ADVISORY</div>
+          <div class="agent-name">Baseline measurement.</div>
+          <div class="agent-details">Baselines are recorded as NOT MEASURED until a measurement source is named and the measurement is taken. Coverage on gated paths, verdict and receipt rates, installs and user counts remain NOT MEASURED. These values stay visible rather than being replaced with estimates.</div>
+        </div>
+      </div>
+    </div>
+    <p style="margin-top:1.5rem;">Policy stays advisory until binding gates are armed. Until then, policy language is guidance, not an enforced control. Shipped features and roadmap features remain distinct in all documentation. Nothing aspirational is presented as working, binding, or enforced.</p>
+    <p style="margin-top:1.5rem;"><a href="/evidence" class="btn-ghost">Read the evidence</a> &nbsp; <a href="/changelog" class="btn-ghost">Read the notes</a></p>
+  </div>
 </main>
 <footer>
   <div class="container">
