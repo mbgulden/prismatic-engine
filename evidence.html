@@ -12,17 +12,17 @@
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Evidence &mdash; Prismatic Engine</title>
-<meta name="description" content="Auditable Prismatic Engine claims, classified LIVE, ADVISORY, or ROADMAP, with the demo commands that reproduce each one.">
+<title>Prismatic verdict strike successor explainer existing page &mdash; Prismatic Engine</title>
+<meta name="description" content="How the verdict strike successor explainer works on the existing evidence page: verdicts stay advisory, not gating. Strike rules coordinate agents; successor claims describe live features only. Advisory and binding states stay distinct.">
 <link rel="canonical" href="https://prismaticengine.com/evidence">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Prismatic Engine">
-<meta property="og:title" content="Evidence — Prismatic Engine">
-<meta property="og:description" content="Every public claim, classified LIVE, ADVISORY, or ROADMAP, with reproduction commands.">
+<meta property="og:title" content="Prismatic verdict strike successor explainer existing page — Prismatic Engine">
+<meta property="og:description" content="How the verdict strike successor explainer works on the existing evidence page: verdicts stay advisory, not gating. Strike rules coordinate agents; successor claims describe live features only. Advisory and binding states stay distinct.">
 <meta property="og:url" content="https://prismaticengine.com/evidence">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="Evidence — Prismatic Engine">
-<meta name="twitter:description" content="Every public claim, classified LIVE, ADVISORY, or ROADMAP, with reproduction commands.">
+<meta name="twitter:title" content="Prismatic verdict strike successor explainer existing page — Prismatic Engine">
+<meta name="twitter:description" content="How the verdict strike successor explainer works on the existing evidence page: verdicts stay advisory, not gating. Strike rules coordinate agents; successor claims describe live features only. Advisory and binding states stay distinct.">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
 {"@type":"Organization","name":"Prismatic Engine","url":"https://prismaticengine.com/","logo":"https://prismaticengine.com/prismatic_logo.svg"},
@@ -768,7 +768,7 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
 <section class="page-hero">
   <div class="container">
     <div class="hero-label">Evidence</div>
-    <h1>Evidence</h1>
+    <h1>Prismatic verdict strike successor explainer existing page</h1>
     <p>Your agents say they are done. Prove it. Every claim on this site is classified below, and each class means exactly what it says. Claims were exercised first-hand against the code on December 13&ndash;14, 2026, including tamper, wrong-key, and empty-evidence negative cases. Fleet coverage rows below were measured December 14&ndash;15, 2026.</p>
     <p style="margin-top:1.5rem;"><span class="market-badge" style="position:static;">LIVE</span> code exists and was executed successfully. <span class="market-badge" style="position:static;">ADVISORY</span> a real primitive exists; the surrounding system is not claimed. <span class="market-badge" style="position:static;">ROADMAP</span> documented future work; no enforcing code yet.</p>
   </div>
@@ -819,6 +819,22 @@ PYTHONPATH=src python3 -m unittest discover -s tests -v</pre></div>
 <li><strong>Foreman adapter one</strong> reports advisory decisions from the decision gate and logs agreement per run; decisions bind nothing until an owner arms binding mode.</li>
 <li><strong>BLOCKED semantics</strong> are live; no provider integration exists yet to report a provider outage as BLOCKED.</li>
 </ul>
+  </div>
+</section>
+<section class="scroll-reveal">
+  <div class="container">
+    <div class="section-label">Verdict Strike Successor</div>
+    <h2 class="section-title">What the verdict strike successor explainer describes</h2>
+<p class="section-subtitle">The verdict strike successor explainer covers how strike rules coordinate agents and how successor claims describe live features only. Verdicts stay advisory, not gating. Advisory and binding states stay distinct.</p>
+<ul class="rule-list">
+<li><strong>Strike rules are policy checks that mark work as strike-worthy.</strong> A strike rule is the policy check that marks work as strike-worthy: every strike claim describes live features only, with advisory labels kept distinct from armed binding gates.</li>
+<li><strong>Verdicts are derived from evidence, never from the claim.</strong> CLEAN / REPAIR / REJECT / ESCALATE / BLOCKED are derived from check results. The claimed verdict is recorded and a mismatch is named, but it never decides the outcome.</li>
+<li><strong>The successor explainer describes the advisory state.</strong> Strike rules coordinate multiple agents and record policy decisions; they do not impose binding restrictions unless a binding gate is explicitly armed by Michael. Advisory policy provides guidance without blocking execution.</li>
+<li><strong>Every verdict is a replayable record.</strong> A verdict joins the deterministic outcome, the optional judgment (recorded, never re-run), and the mechanical final outcome. Replaying the deterministic layer from the stored artifact must reproduce the verdict byte-identically; a fresh judgment is a new verdict, linked via supersedes, never a silent overwrite.</li>
+<li><strong>Trust is earned, not pre-granted.</strong> The trust ledger is an append-only record of merge outcomes, rollbacks, pause resolutions, tier changes, and brake pulls. It is data only: nothing in it changes merge behavior. Promotion proposals are returned, and promotion itself stays a named human decision.</li>
+<li><strong>What this means for your work:</strong> strike rules advise and record; verdicts derive from evidence; successors are inspectable records. Not just done, but demonstrably done, with advisory and binding states kept distinct.</li>
+</ul>
+<p class="section-subtitle" style="margin-top:1.5rem;">Sources: prismatic/review_factory/verdict.py (verdict-v1 schema, replayability), prismatic/review_factory/trust.py (append-only trust ledger, promotion proposals only), spec/foreman_policy_v1.yaml (shipped inert; advisory and binding states), and the LIVE/ADVISORY lists on this page. Distinct from roadmap: binding mode for strike rules, automated verdict-based blocking, and gate sequences beyond the advisory/gate distinction.</p>
   </div>
 </section>
 <section class="scroll-reveal">
