@@ -813,6 +813,15 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
   </div>
 </section><section class="scroll-reveal">
   <div class="container">
+    <div class="section-label">Semantic gates</div>
+    <h2 class="section-title">Gates that evaluate. Not block.</h2>
+    <p class="section-subtitle">Semantic gates check content quality and constraint satisfaction before a workflow continues. Unlike control-flow gates that inspect exit codes or boolean flags, semantic gates analyze what was produced &mdash; whether the output meets the stated criteria, whether constraints are satisfied, whether the result is ready to advance.</p>
+    <p style="margin-top:1.5rem;">Advisory by default. Every semantic gate operates in advisory mode unless an operator explicitly enables binding enforcement. In advisory mode, gates evaluate and report findings but do not block execution. Gate results are visible to orchestrators and logged for review, but workflows proceed without interruption. This design allows teams to observe gate behavior, establish quality standards, and refine policy without creating immediate operational risk.</p>
+    <p style="margin-top:1.5rem;">Shipped, advisory, roadmap &mdash; three states, never blended. A shipped feature runs live with full enforcement. An advisory feature evaluates and reports but does not block. A roadmap feature is planned but not yet implemented; it appears in configuration with no execution effect. Semantic gates currently exist in the advisory state. All Prismatic features follow this same distinction &mdash; public claims describe live features only, keeping the three states clearly separated.</p>
+    <p style="margin-top:1.5rem;"><a href="https://github.com/mbgulden/prismatic-engine/tree/main/prismatic" class="btn-ghost">Read the gate implementation</a></p>
+  </div>
+</section><section class="scroll-reveal">
+  <div class="container">
     <div class="section-label">Deep dive</div>
     <h2 class="section-title">The specs live in the repo.</h2>
     <p class="section-subtitle">The site never paraphrases the contract &mdash; the canonical documents are public:</p>
