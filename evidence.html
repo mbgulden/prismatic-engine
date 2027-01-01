@@ -809,6 +809,19 @@ PYTHONPATH=src python3 -m unittest discover -s tests -v</pre></div>
 </section>
 <section class="scroll-reveal">
   <div class="container">
+    <div class="section-label">Gate verdicts</div>
+    <h2 class="section-title">What a gate verdict means</h2>
+    <p>A gate verdict is derived from check results, not from an agent saying the work is done. The claimed verdict is recorded, and a mismatch is named, but the claim never decides the outcome.</p>
+    <ul class="rule-list">
+      <li><strong>CLEAN</strong> means the checks passed. It is the only passing verdict.</li>
+      <li><strong>REPAIR, REJECT, and ESCALATE</strong> are not passes. Each one names a different reason the work cannot be accepted yet.</li>
+      <li><strong>BLOCKED</strong> means the evidence is empty or incomplete: zero checks, a skipped required check, or advisory-only evidence. Missing evidence never becomes a pass.</li>
+    </ul>
+    <p style="margin-top:1.5rem;">Advisory check failures are named in the reasons and never move the verdict. Verdicts advise; binding enforcement is not claimed here, and a person decides what happens next. <a href="/how-it-works">See how it works</a> or read about <a href="/autonomy-tiers">autonomy tiers</a>.</p>
+  </div>
+</section>
+<section class="scroll-reveal">
+  <div class="container">
     <div class="section-label">Advisory</div>
     <h2 class="section-title">Real primitive, system not claimed</h2>
 <ul class="rule-list">
