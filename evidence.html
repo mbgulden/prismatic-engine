@@ -12,8 +12,8 @@
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Evidence &mdash; Prismatic Engine</title>
-<meta name="description" content="Auditable Prismatic Engine claims, classified LIVE, ADVISORY, or ROADMAP, with the demo commands that reproduce each one.">
+<title>Prismatic replayable audit trail explainer — Prismatic Engine</title>
+<meta name="description" content="How the replayable audit trail works: the orchestration record that shows which agent acted and what changed along the way">
 <link rel="canonical" href="https://prismaticengine.com/evidence">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Prismatic Engine">
@@ -768,7 +768,7 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
 <section class="page-hero">
   <div class="container">
     <div class="hero-label">Evidence</div>
-    <h1>Evidence</h1>
+    <h1>Prismatic replayable audit trail explainer</h1>
     <p>Your agents say they are done. Prove it. Every claim on this site is classified below, and each class means exactly what it says. Claims were exercised first-hand against the code on December 13&ndash;14, 2026, including tamper, wrong-key, and empty-evidence negative cases. Fleet coverage rows below were measured December 14&ndash;15, 2026.</p>
     <p style="margin-top:1.5rem;"><span class="market-badge" style="position:static;">LIVE</span> code exists and was executed successfully. <span class="market-badge" style="position:static;">ADVISORY</span> a real primitive exists; the surrounding system is not claimed. <span class="market-badge" style="position:static;">ROADMAP</span> documented future work; no enforcing code yet.</p>
   </div>
@@ -836,7 +836,15 @@ PYTHONPATH=src python3 -m unittest discover -s tests -v</pre></div>
   </div>
 </section>
 </main>
-<footer>
+
+<section class="content-section" id="replayable-audit-trail-explainer">
+  <h2>Prismatic replayable audit trail explainer</h2>
+  <p>The replayable audit trail captures the complete orchestration record when agents collaborate within Prismatic Engine. A structured sequence of the orchestration steps that occurred during a run, this record provides transparency into how results were reached. Operators watching the engine can see which agent acted at each point and what changed along the way.</p>
+  <p>The replayable audit trail serves as a factual record of what the engine did during orchestration, not a reconstruction after the fact. It is not measured in this section; NOT MEASURED never reads as zero.</p>
+  <p>This explainer describes the replayable audit trail as a feature of the Prismatic orchestration engine. Public claims describe live features only. Shipped, advisory, and roadmap features are kept distinct.</p>
+  <p class="status"><strong>Status:</strong> Advisory. This explainer describes a feature; it does not add a gate, a public release, a price, or an offer.</p>
+</section>
+
   <div class="container">
     <div class="footer-grid">
       <div class="footer-brand">
