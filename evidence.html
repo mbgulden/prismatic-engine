@@ -835,6 +835,56 @@ PYTHONPATH=src python3 -m unittest discover -s tests -v</pre></div>
 <p class="section-subtitle" style="margin-top:1.5rem;">If a claim anywhere on this site is not backed by the LIVE list above, treat it as roadmap. That distinction is the product.</p>
   </div>
 </section>
+<section class="scroll-reveal">
+  <div class="container">
+    <div class="section-label">Timeout Successor</div>
+    <h2 class="section-title">Timeout Successor Shrinking Guide</h2>
+    
+<p style="color: var(--text-muted); font-size: 1.05rem; line-height: 1.7; margin-bottom: 2rem;">When tasks hit runtime limits, the timeout successor shrinking approach helps you ship what you can with clear deliverables, scoped work, and honest reporting. This guide is advisory content for staging use—no binding enforcement, no public release claims.</p>
+
+<h3 style="font-family: var(--font-sans); font-weight: 600; font-size: 1.5rem; line-height: 1.3; margin-bottom: 1rem; margin-top: 2.5rem;">The Approach</h3>
+
+<ol style="list-style: none; margin-left: 0; padding-left: 0;">
+<li style="padding: 1.25rem; border: 1px solid var(--border-steel); border-radius: 6px; margin-bottom: 1rem; background: var(--bg-chassis);">
+<strong style="color: var(--color-bolt);">1. Deliverable-first</strong><br>
+Create the artifact skeleton at its durable path before exploring. The file is the report at every moment—a run reaped at the cap with nothing written is a failed run.
+</li>
+
+<li style="padding: 1.25rem; border: 1px solid var(--border-steel); border-radius: 6px; margin-bottom: 1rem; background: var(--bg-chassis);">
+<strong style="color: var(--color-bolt);">2. Scoped shape</strong><br>
+Shrink whole-section scope to piece-only (one section), reduce row counts, cap runtime to fit the task budget. Smaller, verifiable chunks ship more reliably.
+</li>
+
+<li style="padding: 1.25rem; border: 1px solid var(--border-steel); border-radius: 6px; margin-bottom: 1rem; background: var(--bg-chassis);">
+<strong style="color: var(--color-bolt);">3. Verify incrementally</strong><br>
+Run the verifier against the final file state; quote exit code and output. Every "done" needs the check that proves it—a test run, a live fetch, a file that exists.
+</li>
+
+<li style="padding: 1.25rem; border: 1px solid var(--border-steel); border-radius: 6px; margin-bottom: 1rem; background: var(--bg-chassis);">
+<strong style="color: var(--color-bolt);">4. Report before timeout</strong><br>
+Write the full report by 80% of the runtime cap, done or not. INCOMPLETE reports state what the next attempt must do first. Progress is visible, not hidden.
+</li>
+
+<li style="padding: 1.25rem; border: 1px solid var(--border-steel); border-radius: 6px; margin-bottom: 1rem; background: var(--bg-chassis);">
+<strong style="color: var(--color-bolt);">5. Ship through consumer legs</strong><br>
+Staging-first; production deployment is a separate consumer leg with human review. Build and test in staging environments first; never deploy straight to production.
+</li>
+</ol>
+
+<h3 style="font-family: var(--font-sans); font-weight: 600; font-size: 1.5rem; line-height: 1.3; margin-bottom: 1rem; margin-top: 2.5rem;">Key Principles</h3>
+
+<ul class="rule-list">
+<li><strong>No invented claims.</strong> Only document live features named in source docs; keep shipped vs roadmap distinct.</li>
+<li><strong>Advisory only.</strong> This section provides guidance but never claims binding gating or public release authority.</li>
+<li><strong>Grounded evidence.</strong> All assertions backed by source documents or measured results; NOT MEASURED for baseline when no prior data exists.</li>
+<li><strong>Staging before production.</strong> Every public-facing change runs through preview, review, then production—never a direct flip.</li>
+</ul>
+
+<p class="section-subtitle" style="margin-top:2rem; font-size:0.95rem; color:var(--text-muted); line-height:1.6;">This guide reflects the timeout successor shrinking approach used across Prismatic tasks. It is advisory content for staging environments; binding enforcement and public release remain owner decisions.</p>
+
+  </div>
+</section>
+
 </main>
 <footer>
   <div class="container">
