@@ -823,6 +823,17 @@ PYTHONPATH=src python3 -m unittest discover -s tests -v</pre></div>
 </section>
 <section class="scroll-reveal">
   <div class="container">
+    <div class="section-label">Advisory</div>
+    <h2 class="section-title">What advisory-only verdict meaning means</h2>
+<p>Verdicts are advisory-only by policy. Prismatic verdicts inform decisions but do not force execution. This is the shipped design: the decision gate produces advisory recommendations, not binding commands.</p>
+<p>Binding gates require explicit arming. Advisory verdicts become binding only when an owner arms binding mode. Until then, the system reports what it observes and leaves execution decisions to the operator.</p>
+<p>Decisions bind nothing until armed. The foreman adapter reports advisory decisions from the decision gate and logs agreement per run. Binding mode is a roadmap item gated on owner decision and adapter evidence.</p>
+<p>Shipped, advisory, and roadmap states stay distinct. Nothing aspirational is presented as working, binding, or enforced. Public claims describe live features only.</p>
+<p>This explainer is advisory-only. No binding mode, provider integration, or public release is implied. See the verified working section for live claims and the how it works page for the full pipeline.</p>
+  </div>
+</section>
+<section class="scroll-reveal">
+  <div class="container">
     <div class="section-label">Roadmap</div>
     <h2 class="section-title">Not built yet</h2>
 <ul class="rule-list">
