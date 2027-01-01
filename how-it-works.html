@@ -783,9 +783,9 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
   <div class="container">
     <div class="section-label">Naming discipline</div>
     <h2 class="section-title">Rollback naming keeps claims honest.</h2>
-    <p class="section-subtitle">A name must say which category the thing belongs to. A shipped live feature, an advisory policy, and a roadmap item are three different things, and they should not share a name that reads as one.</p>
-    <p style="margin-top:1.5rem;">Policy stays advisory until binding gates are armed. A rollback of a policy is described as a change in advisory status, not as enforcement and not as a new guarantee. The name should not imply that a gate is armed when it is not.</p>
-    <p style="margin-top:1.5rem;">When a check has no measured value, the record says NOT MEASURED. NOT MEASURED never reads as zero. An absence of a number is not a number; writing zero would invent a result. Any rollback summary that includes a metric uses NOT MEASURED where no measurement exists.</p>
+    <p class="section-subtitle">A production fix is not ready until the code, checkout, runtime, deployment, public route, browser render, and rollback posture are all verifiable. Each of these states must be named distinctly — a route is not production-ready because code merged; it is production-ready because the full chain is verified.</p>
+    <p style="margin-top:1.5rem;">Every production-facing change must state its rollback target, rollback command, rollback verification, and data migration risk before it deploys. Rollback is not optional when the route is user-facing.</p>
+    <p style="margin-top:1.5rem;">Agents must distinguish four states: merged (code is in the repository), deployed (production source intentionally updated), verified public (route proof passes), and visual-proofed (screenshot attached). A name that collapses these into one claim hides which state the work actually reached.</p>
     <p style="margin-top:1.5rem;"><a href="https://github.com/mbgulden/prismatic-engine/blob/main/docs/prismatic-production-durability-standard.md" class="btn-ghost">Read the production durability standard</a></p>
   </div>
 </section><section class="scroll-reveal">
