@@ -819,6 +819,28 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
     <p style="margin-top:1.5rem;"><a href="https://github.com/mbgulden/prismatic-engine/tree/main/docs" class="btn-ghost">Read the docs on GitHub</a></p>
   </div>
 </section>
+
+<section class="scroll-reveal">
+  <div class="container">
+    <div class="section-label">Verification</div>
+    <h2 class="section-title">When verification breaks.</h2>
+    <p class="section-subtitle">The publish path is staging first, then verification and fixes, then production, never straight to production. Merges are gated on CI checks plus verdicts where live plus evidenced review.</p>
+    
+    <div class="card-grid card-grid-2" style="margin-top: 3rem;">
+      <div class="agent-card">
+        <div class="section-label">Failure Handling</div>
+        <h3 style="font-size: 1.25rem; margin-bottom: 1rem;">No merging over a red signal.</h3>
+        <p style="color: var(--text-muted); line-height: 1.7;">If verification itself is broken, fix verification first or note the override in the merge. Public claims describe current live features only. The staging surface records what was blocked, why it was blocked, and what evidence stands behind each decision.</p>
+      </div>
+      
+      <div class="agent-card">
+        <div class="section-label">Recovery Path</div>
+        <h3 style="font-size: 1.25rem; margin-bottom: 1rem;">The audit trail keeps the gap visible.</h3>
+        <p style="color: var(--text-muted); line-height: 1.7;">When recovery is needed, the operator fixes the failing check, re-stages with a new tag, and the CI pipeline runs again. The old tag is not reused. There is no "publish anyway" path. A release without a green tag does not ship.</p>
+      </div>
+    </div>
+  </div>
+</section>
 </main>
 <footer>
   <div class="container">
