@@ -12,17 +12,17 @@
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Evidence &mdash; Prismatic Engine</title>
-<meta name="description" content="Auditable Prismatic Engine claims, classified LIVE, ADVISORY, or ROADMAP, with the demo commands that reproduce each one.">
+<title>How verdict receipts work — Prismatic Engine</title>
+<meta name="description" content="How verdict receipts work: your agents say they are done. Prove it. Every claim is classified LIVE, ADVISORY, or ROADMAP, with the evidence that derives each verdict.">
 <link rel="canonical" href="https://prismaticengine.com/evidence">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Prismatic Engine">
-<meta property="og:title" content="Evidence — Prismatic Engine">
-<meta property="og:description" content="Every public claim, classified LIVE, ADVISORY, or ROADMAP, with reproduction commands.">
+<meta property="og:title" content="How verdict receipts work — Prismatic Engine">
+<meta property="og:description" content="How verdict receipts work: your agents say they are done. Prove it. Every claim is classified LIVE, ADVISORY, or ROADMAP, with the evidence that derives each verdict.">
 <meta property="og:url" content="https://prismaticengine.com/evidence">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="Evidence — Prismatic Engine">
-<meta name="twitter:description" content="Every public claim, classified LIVE, ADVISORY, or ROADMAP, with reproduction commands.">
+<meta name="twitter:title" content="How verdict receipts work — Prismatic Engine">
+<meta name="twitter:description" content="How verdict receipts work: your agents say they are done. Prove it. Every claim is classified LIVE, ADVISORY, or ROADMAP, with the evidence that derives each verdict.">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
 {"@type":"Organization","name":"Prismatic Engine","url":"https://prismaticengine.com/","logo":"https://prismaticengine.com/prismatic_logo.svg"},
@@ -768,7 +768,7 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
 <section class="page-hero">
   <div class="container">
     <div class="hero-label">Evidence</div>
-    <h1>Evidence</h1>
+    <h1>How verdict receipts work</h1>
     <p>Your agents say they are done. Prove it. Every claim on this site is classified below, and each class means exactly what it says. Claims were exercised first-hand against the code on December 13&ndash;14, 2026, including tamper, wrong-key, and empty-evidence negative cases. Fleet coverage rows below were measured December 14&ndash;15, 2026.</p>
     <p style="margin-top:1.5rem;"><span class="market-badge" style="position:static;">LIVE</span> code exists and was executed successfully. <span class="market-badge" style="position:static;">ADVISORY</span> a real primitive exists; the surrounding system is not claimed. <span class="market-badge" style="position:static;">ROADMAP</span> documented future work; no enforcing code yet.</p>
   </div>
@@ -807,6 +807,18 @@ PYTHONPATH=src python3 -m unittest discover -s tests -v</pre></div>
 </ul>
   </div>
 </section>
+
+<section class="scroll-reveal">
+  <div class="container">
+    <div class="section-label">Guide</div>
+    <h2 class="section-title">How to read verdict evidence</h2>
+    <p>Verdict evidence is the record behind a verdict, not the claim that produced it. Each verdict is derived from check results. The five classes are CLEAN, REPAIR, REJECT, ESCALATE, and BLOCKED. If an agent's claimed verdict differs from the derived one, the mismatch is named, but it never decides the outcome.</p>
+    <p>Read a verdict from the bottom up. Start with the checks, then the reasons, then the verdict. Empty or incomplete evidence is BLOCKED, never a pass: zero checks, a skipped required check, or advisory-only evidence all derive BLOCKED. CLEAN is the only passing verdict. Fail-closed precedence runs REJECT &gt; BLOCKED &gt; ESCALATE &gt; REPAIR &gt; CLEAN. Advisory check failures are named in the reasons without moving the verdict.</p>
+    <p>Read the status label with the verdict. LIVE means code exists and was executed successfully. ADVISORY means a real primitive exists but the surrounding system is not claimed. ROADMAP means documented future work with no enforcing code yet. Advisory-only verdicts are recommendations, not gates; decisions bind nothing until an owner arms binding mode.</p>
+    <p>This guide explains how to read the evidence that already ships. It does not add a gate, a public release, a price, or an offer.</p>
+  </div>
+</section>
+
 <section class="scroll-reveal">
   <div class="container">
     <div class="section-label">Advisory</div>
