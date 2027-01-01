@@ -809,6 +809,22 @@ PYTHONPATH=src python3 -m unittest discover -s tests -v</pre></div>
 </section>
 <section class="scroll-reveal">
   <div class="container">
+    <div class="section-label">Advisory verdict glossary</div>
+    <h2 class="section-title">Advisory verdict glossary</h2>
+    <p class="section-subtitle">Terms used in Prismatic advisory workflows. All verdicts are advisory and inform decisions; they do not bind or enforce.</p>
+    <ul class="rule-list">
+      <li>CLEAN: The advisory verdict confirms the claim meets the stated criteria with evidence. The consumer may proceed to the next leg. CLEAN is the only passing verdict.</li>
+      <li>REPAIR: The advisory verdict identifies gaps that must be resolved before the claim can pass. The consumer must address the repair items before proceeding.</li>
+      <li>REJECT: The advisory verdict confirms the claim does not meet the stated criteria. The consumer must revise the claim or provide different evidence.</li>
+      <li>ESCALATE: The advisory verdict requires human review before a final verdict can be derived. The consumer must route the claim to the named escalation path.</li>
+      <li>BLOCKED: The advisory verdict identifies a blocker preventing completion. Empty or incomplete evidence all derive BLOCKED. The consumer must resolve the blocker before proceeding.</li>
+    </ul>
+    <p class="section-subtitle" style="margin-top:1.5rem;">Fail-closed precedence: REJECT &gt; BLOCKED &gt; ESCALATE &gt; REPAIR &gt; CLEAN. Advisory check failures are named in the reasons and never move the verdict. Prismatic is advisory/inert policy until Michael arms it.</p>
+  </div>
+</section>
+
+<section class="scroll-reveal">
+  <div class="container">
     <div class="section-label">Advisory</div>
     <h2 class="section-title">Real primitive, system not claimed</h2>
 <ul class="rule-list">
