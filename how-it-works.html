@@ -831,6 +831,14 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
     <p style="margin-top:1.5rem;"><a href="https://github.com/mbgulden/prismatic-engine/tree/main/docs" class="btn-ghost">Read the docs on GitHub</a></p>
   </div>
 </section>
+<section class="scroll-reveal">
+    <div class="section-label">Autonomy promotion rollback</div>
+    <h2 class="section-title">Embedded-facts correction only.</h2>
+    <p class="section-subtitle">When a Prismatic autonomy promotion fails verification or degrades a live feature, rollback is a governed operation &mdash; not an ad-hoc symlink flip. The rollback follows the same audit trail as promotion.</p>
+    <p style="margin-top:1.5rem;">Rollback triggers: a promoted version fails its post-promotion verification gate (checksum mismatch, broken read path, failing smoke check), a live-feature claim depending on the promoted version is no longer verifiable, a promotion modified sidecar state (admissions, agy-runs, config), or the promotions.log shows a non-monotonic entry.</p>
+    <p style="margin-top:1.5rem;">The procedure: identify the last-known-good version from promotions.log, confirm the target is intact by checking its SHA256SUMS, swap the read path atomically using the same mv-based pattern as promotion, record the rollback in promotions.log with timestamp and reason, freeze the failed version (never delete &mdash; versions are append-only), and re-verify the read path with post-rollback smoke checks.</p>
+    <p style="margin-top:1.5rem;">What rollback does not do: it does not delete versions, does not rewrite history, and does not touch sidecar state. If the defect was a sidecar violation, that is a separate incident owned by the host, not by any release.</p>
+</section>
 </main>
 <footer>
   <div class="container">
