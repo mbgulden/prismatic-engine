@@ -833,6 +833,23 @@ PYTHONPATH=src python3 -m unittest discover -s tests -v</pre></div>
 <p class="section-subtitle" style="margin-top:1.5rem;">If a claim anywhere on this site is not backed by the LIVE list above, treat it as roadmap. That distinction is the product.</p>
   </div>
 </section>
+
+<section class="scroll-reveal">
+  <div class="container">
+    <div class="section-label">Merge Gate</div>
+    <h2 class="section-title">How the evidence reader works</h2>
+
+<p>The merge gate reads evidence, not vibes. Every change that enters your codebase passes through a three-layer verification stack before it ships: CI checks, Prismatic verdicts against the task's acceptance criteria, and a second-witness review. A merge executes only when the full stack is green, with the evidence attached to the pull request.</p>
+
+<p><strong>What the evidence reader reads:</strong> Signed merge receipts carry repository, base/head/merge SHAs, named checks, and the derived verdict in the same Ed25519-signed envelope. The verdict is derived from check results—the agent's claimed verdict is recorded and a mismatch is named, but it never decides the outcome. Empty or incomplete evidence is BLOCKED, never a pass.</p>
+
+<p><strong>What blocks a merge:</strong> Red smoke signals block merges entirely. Zero checks, a skipped required check, or advisory-only evidence all derive BLOCKED. Fail-closed precedence: REJECT &gt; BLOCKED &gt; ESCALATE &gt; REPAIR &gt; CLEAN. Advisory check failures are named in the reasons and never move the verdict.</p>
+
+<p><strong>What teams adapt:</strong> The workflow is automatic. When you submit a change, the merge gate runs. CI checks execute. Review verdicts come in. If everything passes, the merge proceeds. If anything fails, the gate stays red and the merge is blocked. You fix the issue, the gate turns green, and the merge goes through. Organizations may adapt the evidence attachment workflow to their specific tooling and review processes while maintaining the core requirement: green stack plus evidence equals merge eligibility.</p>
+
+<p class="note-box">The evidence reader does not merge code over red smoke—no exceptions, no overrides, no manual force-merges. This is the hard rule built into the system.</p>
+  </div>
+</section>
 </main>
 <footer>
   <div class="container">
