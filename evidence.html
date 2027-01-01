@@ -12,8 +12,8 @@
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Evidence &mdash; Prismatic Engine</title>
-<meta name="description" content="Auditable Prismatic Engine claims, classified LIVE, ADVISORY, or ROADMAP, with the demo commands that reproduce each one.">
+<title>Prismatic verdict gate explainer basics existing page</title>
+<meta name="description" content="Prismatic verdict gate explainer basics existing page">
 <link rel="canonical" href="https://prismaticengine.com/evidence">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Prismatic Engine">
@@ -768,7 +768,7 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
 <section class="page-hero">
   <div class="container">
     <div class="hero-label">Evidence</div>
-    <h1>Evidence</h1>
+    <h1>Prismatic verdict gate explainer basics existing page</h1>
     <p>Your agents say they are done. Prove it. Every claim on this site is classified below, and each class means exactly what it says. Claims were exercised first-hand against the code on December 13&ndash;14, 2026, including tamper, wrong-key, and empty-evidence negative cases. Fleet coverage rows below were measured December 14&ndash;15, 2026.</p>
     <p style="margin-top:1.5rem;"><span class="market-badge" style="position:static;">LIVE</span> code exists and was executed successfully. <span class="market-badge" style="position:static;">ADVISORY</span> a real primitive exists; the surrounding system is not claimed. <span class="market-badge" style="position:static;">ROADMAP</span> documented future work; no enforcing code yet.</p>
   </div>
@@ -805,6 +805,21 @@ PYTHONPATH=src python3 -m unittest discover -s tests -v</pre></div>
 <li><strong>CLI:</strong> <code>demo</code>, <code>verify</code>, <code>validate</code>, <code>keygen-test</code> (test keys only, refuses to overwrite). Zero required dependencies: bare Python stdlib with a pure-Python Ed25519 fallback.</li>
 <li><strong>Repo guard</strong> fails on planted secrets, personal paths, and business leakage, and passes on a clean tree.</li>
 </ul>
+  </div>
+</section>
+<section class="scroll-reveal">
+  <div class="container">
+    <div class="section-label">Verdict gate explainer basics</div>
+    <h2 class="section-title">How the verdict gate derives each result</h2>
+    <p>The verdict gate explains what each verdict means and why it was derived. Every verdict comes from check evidence, never from the agent's claimed result. The gate applies fail-closed precedence, signs the receipt, and records attribution that survives audit.</p>
+    <ul class="rule-list">
+      <li><strong>Five verdict classes:</strong> CLEAN, REPAIR, REJECT, ESCALATE, BLOCKED. CLEAN is the only passing verdict. The other four are non-pass outcomes, each with a distinct meaning.</li>
+      <li><strong>Derivation from evidence:</strong> The gate inspects check results, not claimed verdicts. Zero checks, a skipped required check, or advisory-only evidence all derive BLOCKED. The agent's claimed verdict is recorded; a mismatch is named but never decides the outcome.</li>
+      <li><strong>Fail-closed precedence:</strong> REJECT &gt; BLOCKED &gt; ESCALATE &gt; REPAIR &gt; CLEAN. If any check fails, the gate picks the highest-precedence non-pass verdict. Advisory check failures are named in the reasons and never move the verdict.</li>
+      <li><strong>Receipt signing:</strong> The derived verdict, checks, and attribution (task_id, run_id, profile) are signed over canonical JSON with Ed25519. Signing CLEAN over a failing check is refused at sign time.</li>
+      <li><strong>Offline verification:</strong> Anyone with the public key can verify the receipt offline. Tampering with any signed field, or verifying against the wrong key, fails verification.</li>
+    </ul>
+    <p style="margin-top:1.5rem;">This explainer is advisory-only as of December 2026. Binding mode and provider integration are roadmap items. The primitives above are what ship today. See the <a href="/evidence">verified working section</a> for live claims and the <a href="/how-it-works">how it works page</a> for the full pipeline.</p>
   </div>
 </section>
 <section class="scroll-reveal">
