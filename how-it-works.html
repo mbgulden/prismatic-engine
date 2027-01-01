@@ -805,6 +805,48 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
   </div>
 </section><section class="scroll-reveal">
   <div class="container">
+<section class="scroll-reveal">
+  <div class="container">
+    <div class="section-label">What ships</div>
+    <h2 class="section-title">Verdicts advise. Nothing binds until you arm it.</h2>
+    <p class="section-subtitle">Read the status label with the verdict. LIVE means the feature is shipped and the output was produced against it; ADVISORY means the check runs and reports but nothing is gated on it; ROADMAP means the check is planned but not yet operating. These categories never merge in a public description. Unmeasured never reads as zero: a verifier that could not run reports NOT MEASURED, not a failing result. The advisory decisions the factory reports bind nothing until an owner arms binding mode, and earned-autonomy tiers remain a human decision &mdash; T1 stays defined, approved, and inert behind a twofold brake until a human arms it.</p>
+  </div>
+</section>
+
+<section class="scroll-reveal">
+  <div class="container">
+    <div class="section-label">Verification packets</div>
+    <h2 class="section-title">Receipts quote the verifier output.</h2>
+    <p class="section-subtitle">A completion receipt is not a promise &mdash; it is a quoted record. Every acceptance criterion is marked done with the command that proved it, and the verifier&rsquo;s own output is quoted verbatim: the command, the result, and the exit code. No paraphrasing, no inference.</p>
+
+    <div class="card-grid card-grid-2">
+      <div class="agent-card">
+        <div class="agent-card-inner">
+          <div class="agent-dot"></div>
+          <div class="agent-role">QUOTED EVIDENCE</div>
+          <div class="agent-name">The check ran, and here is what it said.</div>
+          <div class="agent-details">Selftest commands, completion gates, and deterministic checkers run before the verdict. Their output lands in the receipt exactly as printed &mdash; command, result, exit code &mdash; so any reader can re-run it and compare.</div>
+        </div>
+      </div>
+      <div class="agent-card">
+        <div class="agent-card-inner">
+          <div class="agent-dot"></div>
+          <div class="agent-role">CHECKLIST MARKS</div>
+          <div class="agent-name">Every criterion, marked with its proof.</div>
+          <div class="agent-details">Each acceptance criterion carries a done mark and a pointer to the source that proves it. Partial completion is not done &mdash; the checklist stays open until every line is verified, and the packet records which evidence closed each one.</div>
+        </div>
+      </div>
+    </div>
+
+    <p style="margin-top:1.5rem;">The packet is the auditable trail: acceptance criteria, verifier output, and consumer wiring, recorded before any merge executes. It is how a claim about a live feature gets checked &mdash; not by trusting the summary, but by re-running the check the receipt quotes.</p>
+
+    <div class="note-box">
+      <strong>Advisory status</strong><br>
+      Prismatic is an AGPLv3 early-access engine. Verdicts it produces are advisory only. Binding decisions and T1 arming stay an explicit human call; nothing on this page claims production enforcement or a public release.
+    </div>
+  </div>
+</section>
+<section class="scroll-reveal">
     <div class="section-label">The review factory</div>
     <h2 class="section-title">The factory floor.</h2>
     <p class="section-subtitle">In production the loop runs as a review factory &mdash; the <code>prismatic/review_factory</code> package. Work arrives as kanban tasks carrying acceptance criteria. A deterministic verifier runs first, a receipt judge checks the evidence bundle, and verdicts land on the pull request. Merges execute under standing policy, and a learn loop feeds every outcome back into the trust ledger.</p>
