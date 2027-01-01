@@ -889,6 +889,29 @@ PYTHONPATH=src python3 -m unittest discover -s tests -v</pre></div>
     </div>
   </div>
 </section>
+
+<section class="scroll-reveal">
+  <div class="container">
+    <h2 class="section-title">Prismatic Merge-Path Wiring: Every Merge, Tracked and Governed</h2>
+    <div style="max-width: 800px; margin-top: 2rem; color: var(--text-muted); line-height: 1.7;">
+      <p style="margin-bottom: 1.5rem;">The Prismatic merge pipeline tracks every merge from state through dashboard to governed promotion. No merges slip through untracked. No dashboard claims run on fake data.</p>
+      <p style="margin-bottom: 1.5rem;">The merge pipeline is the system's record of what merged, when, and whether it passed checks. Every merge event lands in the merge-pipeline state file — a JSON document recording the commit, files changed, and timestamp. The dashboard reads that state through a live API endpoint. The API returns normalized counts: pending, merged, mergeable, blocked, conflict, and checks passed/failed/unknown. No mock data. No fake terminal output. The dashboard renders what the state file says, because the state file is the source of truth.</p>
+      <p style="margin-bottom: 1.5rem;">The merge pipeline is governed, not just observed. The dashboard exposes a control endpoint with three safe actions: refresh, promote, and hold. Unknown actions return HTTP 400 with the allowed actions listed. Each control action emits a timeline event, persists operator intent, and optionally publishes an EventBus event. The endpoint never shells out, never runs git, never merges PRs, and never mutates branches from a browser request. It records intent. The system executes the rest.</p>
+      <p style="margin-bottom: 1.5rem;">Staging governance sits on top. Protected staging branches are promotion lanes, not worker branches. A staging branch does not need to match a worker prefix like feature/ or ned/. It must be governed by an explicit staging-governor rule. The current governor is fred. A pre-push hook evaluates staging-governor permission before normal branch-prefix validation. Non-governor pushes to staging are blocked with an explicit message. Direct main pushes are always blocked — production is manual-only.</p>
+      <p style="margin-bottom: 1.5rem;">Merges happen through governed lanes. The state file records what happened. The dashboard shows what is happening. The control endpoint lets operators act on what they see. Every layer has receipts. Every claim about the pipeline traces to a state file entry, a timeline event, or a live API response.</p>
+      <p style="margin-bottom: 1.5rem;">This is not a dashboard that looks like it works. It is a dashboard that works because the evidence is underneath it.</p>
+      <h3 style="font-size: 1.5rem; margin: 2.5rem 0 1rem;">Frequently asked questions</h3>
+      <details style="margin: 1.5rem 0;">
+        <summary style="cursor: pointer; font-weight: 600; color: var(--text-primary);">Can the dashboard auto-merge PRs?</summary>
+        <p style="margin: 1rem 0 0; color: var(--text-muted);">No. The control endpoint records operator intent — refresh, promote, hold — and emits timeline events. It never shells out, runs git, merges PRs, or mutates branches from a browser request. The system records what you asked for. The rest happens through governed lanes with receipts.</p>
+      </details>
+      <details style="margin: 1.5rem 0;">
+        <summary style="cursor: pointer; font-weight: 600; color: var(--text-primary);">What happens if a non-governor tries to push to staging?</summary>
+        <p style="margin: 1rem 0 0; color: var(--text-muted);">The pre-push hook blocks it with an explicit message. Staging is a promotion lane governed by an explicit staging-governor rule. Only the configured governor can push. Direct main pushes are always blocked — production is manual-only.</p>
+      </details>
+    </div>
+  </div>
+</section>
 </main>
 <footer>
   <div class="container">
