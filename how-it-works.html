@@ -813,6 +813,16 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
   </div>
 </section><section class="scroll-reveal">
   <div class="container">
+    <div class="section-label">Merge gate evidence</div>
+    <h2 class="section-title">The merge gate checklist keeps the record auditable.</h2>
+    <p class="section-subtitle">A multi-agent orchestration engine can change a lot at once, and when it changes something users can reach, the merge gate needs a record, not a recollection. A checklist makes that record auditable: it says what was claimed, what state the claim is in, and what evidence stands behind it.</p>
+    <p style="margin-top:1.5rem;">Three states, never blurred. Each entry names one of three states: shipped, advisory, or roadmap. Shipped means the feature is live and the public description matches what actually runs. Advisory means it is published for guidance, not as a guarantee of behavior. Roadmap means it is planned and not available. Mixing the three lets a reader hear a plan as a promise, which is the exact failure a public claim about live features is meant to prevent.</p>
+    <p style="margin-top:1.5rem;">What evidence looks like. A row records what was checked, where the evidence lives, and who confirmed it. What counts as evidence is a check that was run, a record that was produced, or a confirmation from whoever owns the change; what matters is that it exists and can be pointed to. A row without evidence is not a pass; it is an open question.</p>
+    <p style="margin-top:1.5rem;">Policy stays advisory until binding gates are armed. That is the line between guidance and enforcement. While a gate is unarmed, a policy statement describes intent, and the checklist should say plainly that it is guidance rather than dressing intent up as a commitment.</p>
+    <p style="margin-top:1.5rem;">When a number is not measured, the entry says NOT MEASURED. It never reads as zero. Zero says nothing happened; NOT MEASURED says we do not know yet, and a reader relying on the page needs that difference to stay visible.</p>
+  </div>
+</section><section class="scroll-reveal">
+  <div class="container">
     <div class="section-label">Deep dive</div>
     <h2 class="section-title">The specs live in the repo.</h2>
     <p class="section-subtitle">The site never paraphrases the contract &mdash; the canonical documents are public:</p>
