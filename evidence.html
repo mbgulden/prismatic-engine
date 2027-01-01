@@ -12,8 +12,8 @@
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Prismatic advisory-only verdict meaning explainer existing page</title>
-<meta name="description" content="What an advisory-only verdict means: verdicts inform decisions but do not force execution. Binding gates require explicit owner arming.">
+<title>Prismatic successor task explainer existing page</title>
+<meta name="description" content="What a successor task explainer is: the written section that explains the next task to the agent or workflow taking over from the current one.">
 <link rel="canonical" href="https://prismaticengine.com/evidence">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Prismatic Engine">
@@ -768,7 +768,7 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
 <section class="page-hero">
   <div class="container">
     <div class="hero-label">Evidence</div>
-    <h1>Prismatic advisory-only verdict meaning explainer existing page</h1>
+    <h1>Prismatic successor task explainer existing page</h1>
     <p>Your agents say they are done. Prove it. Every claim on this site is classified below, and each class means exactly what it says. Claims were exercised first-hand against the code on December 13&ndash;14, 2026, including tamper, wrong-key, and empty-evidence negative cases. Fleet coverage rows below were measured December 14&ndash;15, 2026.</p>
     <p style="margin-top:1.5rem;"><span class="market-badge" style="position:static;">LIVE</span> code exists and was executed successfully. <span class="market-badge" style="position:static;">ADVISORY</span> a real primitive exists; the surrounding system is not claimed. <span class="market-badge" style="position:static;">ROADMAP</span> documented future work; no enforcing code yet.</p>
   </div>
@@ -853,6 +853,20 @@ PYTHONPATH=src python3 -m unittest discover -s tests -v</pre></div>
   </div>
 </section>
 <div class="section-label">Advisory</div>
+<section class="scroll-reveal">
+  <div class="container">
+    <div class="section-label">Successor task explainer</div>
+    <h2 class="section-title">What a successor task explainer is</h2>
+    <p>Prismatic is a multi-agent orchestration engine. A successor task explainer is the written section that explains the next task to the agent or workflow taking over from the current one. It gives the reader a clear picture of what the successor task is before work starts, so the handoff is understood rather than guessed.</p>
+    <ul class="rule-list">
+      <li><strong>Public descriptions live features only.</strong> Shipped behavior, advisory items, and roadmap items stay in clearly separate parts, so a reader never mistakes a plan for something that already runs. Keeping those parts distinct is what makes a public claim checkable.</li>
+      <li><strong>Policy stays advisory until Michael arms binding gates.</strong> The explainer should carry that distinction rather than soften it, because a policy that is still advisory is not a guarantee. Stating the status plainly keeps the page honest about what is in force and what is not.</li>
+      <li><strong>NOT MEASURED is never zero.</strong> Where a value has not been measured, the explainer says NOT MEASURED. That marker never reads as zero, and it is not a number to fill in later. A missing measurement stays visible as missing, never as a zero.</li>
+    </ul>
+    <p style="margin-top:1.5rem;">This explainer is advisory-only. No binding mode, provider integration, or public release is implied. See the <a href="/evidence">verified working section</a> for live claims and the <a href="/how-it-works">how it works page</a> for the full pipeline.</p>
+  </div>
+</section>
+
     <h2 class="section-title">Real primitive, system not claimed</h2>
 <ul class="rule-list">
 <li><strong>Dedupe keys</strong> are derived and stable on re-emission; there is no ingest store that collapses duplicates.</li>
