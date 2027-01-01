@@ -781,6 +781,19 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
   </div>
 </section><section class="scroll-reveal">
   <div class="container">
+    <div class="section-label">Safety mechanism</div>
+    <h2 class="section-title">Failed write stops.</h2>
+    <p class="section-subtitle">When agents work in parallel, they sometimes write to the same files or system resources. A failed write stop is a safety mechanism that halts an agent's execution when it encounters a write conflict or error. The stop prevents silent data loss or corrupted output from proceeding through the orchestration pipeline.</p>
+    <p style="margin-top:1.5rem;">These stops are advisory by default. They surface the problem and pause the affected agent, but they do not automatically resolve the conflict. A human operator or coordinating agent must decide whether to retry, reroute, or manually resolve the blocked operation. The system flags the conflict and waits for direction.</p>
+    <p style="margin-top:1.5rem;">A failed write stop is not a failure of Prismatic itself. It is a signal that two agents attempted to modify the same state in incompatible ways. The system detected the problem and stopped execution rather than allowing corrupted output or silent data loss. In distributed orchestration, write conflicts are inevitable. The question is not whether they will occur, but how the system responds when they do.</p>
+    <div class="note-box" style="margin-top:1.5rem;">
+      <p><strong>Shipped:</strong> In Prismatic's multi-agent orchestration, write conflicts are detected during task execution and the affected agent is stopped. Detection is part of the core orchestration runtime.</p>
+      <p style="margin-top:0.75rem;"><strong>Advisory:</strong> By default, write stops surface the conflict but require human or coordinating-agent resolution. Policy enforcement remains advisory until binding enforcement is armed through an explicit decision.</p>
+      <p style="margin-top:0.75rem;"><strong>Roadmap:</strong> Future versions may introduce smarter conflict resolution, automatic retry with backoff, or agent rerouting strategies. No specific timeline or capability guarantees are made for these features.</p>
+    </div>
+  </div>
+</section><section class="scroll-reveal">
+  <div class="container">
     <div class="section-label">Receipts</div>
     <h2 class="section-title">Two kinds of proof.</h2>
     
