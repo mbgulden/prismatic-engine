@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prismatic Known-Bad Fixture Proof: How Error Detection Is Verified</title>
+<meta name="description" content="How Prismatic validates error detection against predefined failure scenarios, demonstrating shipped capability through verifiable proof against known-bad test cases.">
+<style>
+  :root { --ink: #1a1d21; --muted: #5b6270; --line: #e3e6ea; --bg: #ffffff; --accent: #1f6feb; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 56px 24px 96px; }
+  .brand { font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 40px; }
+  h1 { font-size: 34px; line-height: 1.2; margin: 0 0 20px; letter-spacing: -.01em; }
+  h2 { font-size: 23px; margin: 44px 0 14px; }
+  p { margin: 0 0 18px; }
+  ul { margin: 0 0 18px; padding-left: 22px; }
+  li { margin: 0 0 6px; }
+  details { border-top: 1px solid var(--line); padding: 18px 0; }
+  details:first-of-type { border-top: 0; }
+  summary { cursor: pointer; font-weight: 600; }
+  details p { margin: 12px 0 0; }
+  footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <p class="brand">Prismatic</p>
+
+  <h1>Prismatic Known-Bad Fixture Proof: How Error Detection Is Verified</h1>
+
+  <p>Prismatic validates its error detection capability against predefined failure scenarios. This section explains how the system demonstrates it can correctly identify known failure cases — and why that verification matters.</p>
+
+  <p>The validation process is live and shipped. It demonstrates that when Prismatic encounters a test scenario designed to fail, the system detects that failure condition. Results are recorded for review.</p>
+
+  <h2>How the proof works</h2>
+
+  <p>The known-bad fixture approach establishes verifiable error detection through documented test scenarios:</p>
+
+  <ul>
+    <li>A test scenario with documented expected failure is processed by the system</li>
+    <li>The system checks whether it correctly identified the failure</li>
+    <li>Results are recorded for review</li>
+  </ul>
+
+  <p>When detection matches the expected failure, Prismatic has demonstrated error detection capability for that class of scenario. When detection does not match, the proof fails and flags the gap for review.</p>
+
+  <p>This approach ensures that Prismatic's error detection is verifiable against known failure cases rather than claimed without evidence.</p>
+
+  <h2>What "known-bad" means</h2>
+
+  <p>A known-bad fixture is a test case with a documented, expected failure condition. The system is told what failure should occur. When it encounters that scenario, it must detect the failure correctly.</p>
+
+  <p>This creates a verifiable baseline: the system either identifies the expected failure, or it does not. There is no ambiguity about what "correct detection" means for that scenario — the documented expectation defines it.</p>
+
+  <h2>Public claims policy</h2>
+
+  <p>Public claims describe live features only. Shipped capabilities, advisory features, and roadmap items are kept distinct in all documentation. No capability is claimed as shipped unless it is currently operational and verified.</p>
+
+  <p>The known-bad fixture proof mechanism is shipped. It is not advisory or roadmap — it is a live capability that Prismatic exercises to demonstrate verifiable error detection.</p>
+
+  <h2>Why verification matters</h2>
+
+  <p>Error detection is only useful if the system can reliably identify errors. Without verification, claims about detection capability are unproven. The known-bad fixture approach closes that gap: it demonstrates detection against documented failure scenarios.</p>
+
+  <p>This matters for anyone relying on automated analysis. A system that can be shown to detect known failure cases is a system whose detection capability has been tested against evidence, not just asserted.</p>
+
+  <h2>Frequently asked questions</h2>
+
+  <details>
+    <summary>Is the known-bad fixture proof live?</summary>
+    <p>Yes. This is a shipped capability. Prismatic currently validates its error detection against predefined failure scenarios and records results for review.</p>
+  </details>
+
+  <details>
+    <summary>What happens if detection fails?</summary>
+    <p>When detection does not match the expected failure, the proof fails and flags the gap for review. The failure itself becomes actionable: it shows where detection needs improvement.</p>
+  </details>
+
+  <details>
+    <summary>Can this approach verify all error classes?</summary>
+    <p>The known-bad fixture approach verifies detection against the documented scenarios it tests. Each scenario has its own expected failure condition, and the system must match that expectation to pass the proof.</p>
+  </details>
+
+  <details>
+    <summary>Is policy enforcement live?</summary>
+    <p>No. Policy remains advisory until Michael arms binding gates. This section describes only the current shipped capability: verification of error detection against known-bad test cases. No policy enforcement is claimed as live.</p>
+  </details>
+
+  <footer>Prismatic known-bad fixture proof explainer staging section.</footer>
+</main>
+</body>
+</html>
