@@ -835,35 +835,36 @@ PYTHONPATH=src python3 -m unittest discover -s tests -v</pre></div>
 <p class="section-subtitle" style="margin-top:1.5rem;">If a claim anywhere on this site is not backed by the LIVE list above, treat it as roadmap. That distinction is the product.</p>
   </div>
 </section>
+
 <section class="scroll-reveal">
   <div class="container">
-    <div class="section-label">Quality Assurance</div>
-    <h2 class="section-title">How we verify code before merging</h2>
-    <p class="section-subtitle">How code quality is verified before merges land</p>
+    <div class="section-label">Author Lock</div>
+    <h2 class="section-title">The author lock: an internal gate</h2>
+    <p>The author lock is an internal authoring gate in the pool driver. It is not installed by the public core and it has no visitor-facing behavior. What follows separates what the durable documents name from what they do not.</p>
     
-    <h3>The Gate Structure</h3>
-    <p>Every merge passes through multiple checkpoints before it becomes live. Quality issues are caught early through layered verification: no single check, but a chain of evidence-based decisions that prevent risky changes from slipping through.</p>
+    <h3>What the durable documents name</h3>
+    <p>Pool execution records name the author lock as one of the gates a task must clear before dispatch. Those records are internal. They do not describe a public mechanism, an API, or a surface a visitor can use.</p>
     
-    <h3>What Triggers a Merge Approval</h3>
-    <p>A merge proceeds only when all three conditions are met:</p>
-    <ul class="rule-list">
-      <li><strong>CI checks pass.</strong> Automated tests run against the proposed change. These checks validate that the code compiles, passes unit tests, and meets baseline quality standards. If CI fails, the merge stops.</li>
-      <li><strong>Prismatic verdicts (where live).</strong> For changes that touch Prismatic systems, explicit sign-off from the Prismatic review process is required. This ensures the change fits the broader system architecture and doesn't introduce regressions.</li>
-      <li><strong>Jimmy review.</strong> A human reviewer examines the change for correctness, safety, and alignment with project goals. This step catches issues that automated tools miss: edge cases, ambiguous logic, or changes that technically work but violate intent.</li>
+    <h3>What the author lock is not</h3>
+    <ul>
+      <li><strong>Not binding enforcement.</strong> Binding enforcement is not active. The foreman gate stays advisory until an owner decision.</li>
+      <li><strong>Not a public queue.</strong> The public core is the surface a visitor can clone and install. The internal fleet repo and live ops are a separate surface.</li>
+      <li><strong>Not a shipped feature.</strong> No visitor-facing author lock appears in the durable documentation set.</li>
     </ul>
     
-    <h3>The Red Smoke Signal</h3>
-    <p>No merge goes over a red smoke signal. If any monitoring or telemetry system flags a problem—elevated error rates, failed health checks, resource exhaustion—the merge pipeline halts. This isn't advisory. It's a hard stop. We don't proceed with a change while the system is telling us something is wrong.</p>
+    <h3>Why this line matters</h3>
+    <p>The public core and the internal fleet are two surfaces. Public copy must not borrow internal features as installable ones. When a term is not in the public documentation set, the honest answer is that it is internal.</p>
     
-    <h3>What's Not Enforced (And Why That Matters)</h3>
-    <p>The policy layer is currently inert. That means certain governance rules exist on paper but don't actively block merges. The foreman role is advisory, not authoritative. Advisors can flag concerns, but they don't have unilateral power to stop a merge.</p>
-    <p>Arming the T1 gate—a stricter enforcement layer—is Michael's decision, and it hasn't happened yet. Until that decision is made, the gate relies on CI, Prismatic verdicts, Jimmy review, and the red smoke signal to catch issues. This is intentional. We're not running enforcement we haven't validated.</p>
-    
-    <h3>Why This Structure Works</h3>
-    <p>Layered gates mean no single point of failure. If one check misses something, another catches it. The red smoke signal provides a safety net even if all approvals pass. And by keeping the policy layer inert until Michael arms it, we avoid false confidence—systems only block when they're ready to block.</p>
-    <p><strong>The result:</strong> merges that pass the gate are merges we've verified, not merges we hope are correct.</p>
+    <h3>Where to read next</h3>
+    <ul>
+      <li><a href="#advisory">Advisory status</a> for the status model and arming</li>
+      <li><a href="#roadmap">Not built yet</a> for the roadmap, including binding mode for the foreman gate</li>
+      <li><a href="/how-it-works">How It Works</a> for the proof model</li>
+      <li><a href="/autonomy-tiers">Autonomy Tiers</a> for the earned-autonomy framing</li>
+    </ul>
   </div>
 </section>
+
 
 </main>
 <footer>
