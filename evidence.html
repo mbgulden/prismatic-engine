@@ -835,6 +835,29 @@ PYTHONPATH=src python3 -m unittest discover -s tests -v</pre></div>
 <p class="section-subtitle" style="margin-top:1.5rem;">If a claim anywhere on this site is not backed by the LIVE list above, treat it as roadmap. That distinction is the product.</p>
   </div>
 </section>
+<section class="scroll-reveal">
+  <div class="container">
+    <div class="section-label">Reading verdicts</div>
+    <h2 class="section-title">Prismatic advisory verdict reading</h2>
+
+<p>When Prismatic processes a request, it can return an <strong>advisory verdict</strong> &mdash; a structured recommendation based on the engine's analysis of available data, constraints, and agent outputs from prior steps in the workflow chain.</p>
+
+<p>An advisory verdict differs fundamentally from a binding decision. The verdict explains what Prismatic recommends and why, but does not enforce that recommendation automatically. Advisory status remains the default policy across all operations until binding gates are armed for specific cases. This distinction keeps the system transparent: you see both the recommendation and the reasoning behind it, but you retain full control over whether to act on the suggestion or override it based on your own judgment.</p>
+
+<p>The verdict reading includes three key components:</p>
+<ul>
+<li><strong>The recommendation itself</strong> &mdash; the action or outcome Prismatic suggests as optimal given the inputs.</li>
+<li><strong>The supporting analysis</strong> &mdash; the data points, constraints, agent outputs, or measured state that informed the suggestion.</li>
+<li><strong>The confidence boundary</strong> &mdash; what the engine knows with certainty versus what remains uncertain, unmeasured, or outside its observable scope.</li>
+</ul>
+
+<p>When reading an advisory verdict, check whether the claimed capabilities are <span class="market-badge" style="position:static;">LIVE</span> features, <span class="market-badge" style="position:static;">ADVISORY</span> suggestions, or <span class="market-badge" style="position:static;">ROADMAP</span> items. Prismatic keeps these categories distinct in public claims. Live features have shipped and operate now. Advisory items describe what the engine can suggest but does not yet enforce automatically. Roadmap items are planned but not built. Unmeasured fields never read as zero &mdash; they indicate missing data, not a measured absence of the quantity in question.</p>
+
+<p>Every verdict ties back to observable evidence: file paths, command outputs, agent logs, or measured system state. Unmeasured values appear as NOT MEASURED, not as assumptions or defaults. This discipline ensures that advisory verdicts remain honest signals rather than speculative guesses dressed up as conclusions.</p>
+
+<p class="section-subtitle" style="margin-top:1.5rem;">See <a href="/how-it-works">how Prismatic works</a> to understand the review factory loop that produces verdicts, or read <a href="/autonomy-tiers">how autonomy is earned</a> to see what binding decisions require.</p>
+  </div>
+</section>
 </main>
 <footer>
   <div class="container">
