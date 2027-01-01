@@ -869,6 +869,32 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
   </div>
 </section>
 </main>
+    <div class="use-case-section">
+      <div class="section-label">Advisory Guide</div>
+      <h2 class="section-title">Reading an advisory verdict</h2>
+      <p>Prismatic Engine produces advisory verdicts derived from check evidence. This guide explains what a verdict is, the five verdict types it can take, and how to read one correctly.</p>
+      
+      <h3>What a verdict is for.</h3>
+      <p>When Prismatic Engine evaluates work through its review pipeline, it produces verdicts that indicate whether checks passed or failed. These verdicts appear in the review stage of task execution and carry specific meaning based on the check evidence. A verdict is advisory: it tells you what the system derived from the checks, and you decide how to act on it. Binding enforcement is not live.</p>
+      
+      <h3>The five verdict types.</h3>
+      <p>CLEAN means all required checks passed and the evidence is complete. REPAIR means specific checks failed and actionable corrections are needed. REJECT means a required check failed and the work cannot proceed without rework. ESCALATE means human review is required before the work can advance. BLOCKED means missing credentials, peer output needed first, or a capability gap prevents completion — empty or incomplete evidence always derives BLOCKED, never a pass.</p>
+      
+      <h3>Where verdicts appear.</h3>
+      <p>Verdicts surface in two places. First, in task reviews: when a task reaches review, the verdict appears in the task's event log and is derived from the checks embedded in the work. Second, at consumer gates: automated consumers read verdict status before taking action. CLEAN is the only passing verdict; REPAIR, REJECT, ESCALATE, and BLOCKED all require resolution before the work moves forward.</p>
+      
+      <h3>Reading a verdict correctly.</h3>
+      <p>Every advisory verdict includes the verdict type, the reason for the judgment, and — for REPAIR — the itemized changes the implementer must make. The verdict is derived from check evidence, never from the agent's claimed verdict. Read the verdict alongside the check results and review the evidence yourself. A CLEAN verdict means the checks passed; a REPAIR verdict means concrete next actions are required; a REJECT verdict means the work cannot proceed without rework; an ESCALATE verdict means human judgment is needed; a BLOCKED verdict means an external condition must clear first.</p>
+      
+      <h3>What is planned is not live.</h3>
+      <p>Prismatic Engine is a multi-agent orchestration engine in early access. Today it produces advisory verdicts derived from check evidence and Ed25519-signed receipts. Binding enforcement is not live. Anything described as planned is work the team intends to do, not work you can rely on yet. Read the wording closely: what is described as available is available now, and what is described as planned is not.</p>
+      
+      <h3>Keeping records.</h3>
+      <p>Keep a verdict with the work it accompanies, and file it where the people who need it will look. A record you cannot find later is hard to use, and a record without context invites misreading. Label it clearly enough that a future reader knows what it is and what it is not.</p>
+      
+      <p>That is the whole guide: an advisory verdict with its type, reason, and required changes, derived from check evidence, enforcement still off the table, and planned work still only planned. Read them that way, and a verdict stays what it is — a record of what the checks derived, useful for review, never a substitute for your own judgment.</p>
+    </div>
+
 <footer>
   <div class="container">
     <div class="footer-grid">
