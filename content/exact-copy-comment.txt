@@ -1,0 +1,33 @@
+Prismatic Advisory Receipts: How Verdicts Are Recorded
+
+For anyone who relies on automated analysis, that matters more than the answer itself. A conclusion you can trace is a conclusion you can weigh. A receipt is how Prismatic puts the reasoning where you can read it.
+
+This section explains what an advisory receipt is, how one is built from a multi-agent run, what it contains, and why it is worth keeping. It also marks the boundary clearly: today’s receipts are advisory, and binding enforcement is a planned capability rather than a live one.
+
+Prismatic operates as a multi-agent orchestration engine in early access. When you submit a review task, multiple agents examine it in parallel. Each agent forms an advisory verdict — a judgment, not a binding ruling. The system then collects those verdicts into a single advisory receipt that documents the reasoning chain.
+
+That single receipt is what you keep. Instead of reading a stream of separate answers, you get one document that shows how the individual verdicts fit together, including where they disagreed.
+
+Each advisory receipt includes:
+
+The receipt preserves the full decision trail, so you can trace any conclusion back to the specific agent reasoning that produced it. Because binding enforcement is not live, receipts serve as reference documents: a structured record of automated analysis that you can consult, share with collaborators, or file for future reference. Think of them as documented opinions from multiple perspectives on the same question.
+
+Start with the original task description so you know what was asked of the system. Then read the individual agent verdicts and the reasoning behind each one, which is where the evidence for each judgment lives. Check the consolidated summary next: it shows where the agents agreed and where they diverged, so you can see the shape of the answer before you rely on any single verdict. From there, trace any conclusion back to the specific agent reasoning that produced it, then weigh the verdicts against what you already know and decide the action yourself. The receipt supports that decision; it does not make it.
+
+In early-access advisory work, transparency is essential. When multiple agents contribute verdicts, you need a way to see exactly how each conclusion was reached. Receipts provide that visibility, and they turn each advisory session into a citable artifact rather than a transient output.
+
+That usefulness grows over time. A receipt from a December run stays available as a record of what the system knew and concluded at that point. You can compare receipts across runs, track how verdicts evolve, and build a history of advisory analysis on any task.
+
+Binding enforcement — where a receipt’s verdict would carry automatic authority — is a planned capability, not a current feature. It is not live today, and no timeline for it has been announced. Current receipts are strictly advisory. If binding enforcement arrives in a future release, it will be a deliberate design decision with its own announcement process.
+
+No. Receipts are advisory by design. They record what the agents observed and concluded, but they do not enforce anything automatically. You read the receipt, weigh the verdicts, and decide the action yourself.
+
+The original task description, the individual agent verdicts with their reasoning, and a consolidated summary of where the agents agreed or diverged. That is the full decision trail in one place.
+
+Yes. Because binding enforcement is not live, receipts are reference documents. You can consult them, share them with collaborators, or file them for future reference, and each stays with the run that produced it.
+
+Yes. Because each receipt stays available as a record, you can compare receipts across runs and track how verdicts evolve over time. That comparison is one of the practical reasons a receipt is worth keeping rather than discarding.
+
+They document what the system found and why; they do not decide the action for you. A receipt tells you what Prismatic found and why, not what you must do next.
+
+Not today. Binding enforcement is a planned capability, not a live feature, and no timeline has been announced. If it arrives, it will be a deliberate design decision with its own announcement process.
