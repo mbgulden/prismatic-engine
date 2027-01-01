@@ -806,6 +806,15 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
   </div>
 </section><section class="scroll-reveal">
   <div class="container">
+    <div class="section-label">Audit trail</div>
+    <h2 class="section-title">How the trust ledger records a run</h2>
+    <p class="section-subtitle">When a merge finishes, the ledger records it with its change class and verdict. When a merged change is rolled back, that is recorded too, along with pause resolutions, tier changes, and brake pulls, in order and append-only.</p>
+    <p class="section-subtitle">The ledger only records. It does not change merge behavior, and no entry in it sets a tier directly. The current tier is derived by replaying the recorded promotions and revocations, last event wins, and each revocation freezes promotion for seven days.</p>
+    <p class="section-subtitle">That replay is the point: a clean streak, a rollback, or a promotion freeze can be checked against the same recorded history instead of trusted from memory. Promotion between tiers stays a human decision.</p>
+    <p><a class="btn-primary" href="/how-it-works">See how it works</a> <a class="btn-ghost" href="/evidence">View evidence</a></p>
+  </div>
+</section><section class="scroll-reveal">
+  <div class="container">
     <div class="section-label">Hard limits</div>
     <h2 class="section-title">What never auto-merges.</h2>
     <p class="section-subtitle">At every tier, these stay human-only:</p>
