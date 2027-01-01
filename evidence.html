@@ -837,9 +837,8 @@ PYTHONPATH=src python3 -m unittest discover -s tests -v</pre></div>
 </section>
 <section class="scroll-reveal">
   <div class="container">
-    <div class="section-label">Explainer</div>
     <h2 class="section-title">Timeout shape</h2>
-<p class="section-subtitle" style="margin-top:0.5rem;">What a timeout shape is in multi-agent orchestration, and what it means on this fleet. Advisory only; it describes how work is bounded, not a change to live enforcement.</p>
+<p class="section-subtitle" style="margin-top:0.5rem;">What a timeout shape is in multi-agent orchestration, and why bounded work matters.</p>
 <ul class="rule-list">
 <li>A timeout shape defines the boundary between still working and stalled out when an agent takes too long. A well-formed one preserves the work done, surfaces the stall clearly, and keeps the rest of the orchestration moving.</li>
 <li>The detection window is how long the system waits before it flags an agent as unresponsive. It is tuned to the kind of work: a quick lookup should not get the same patience as a long-running build step.</li>
@@ -847,7 +846,6 @@ PYTHONPATH=src python3 -m unittest discover -s tests -v</pre></div>
 <li>Every agent maintains its own workspace and state, so one stalled agent does not block or corrupt the state of its neighbors.</li>
 <li>The most confusing failures in a multi-agent system are the silent ones. An agent that hangs looks like an agent that is still working. A timeout shape makes stalls visible, recoverable, and contained.</li>
 </ul>
-<p class="section-subtitle" style="margin-top:1.5rem;">Status on this fleet: timeout handling is described here as an operational explainer. It is advisory-only and does not change binding gates, T1, or any public surface. Scoring lands on the Monday scoreboard read named in the consumer line; the delta window is stated in the task record.</p>
   </div>
 </section>
 </main>
