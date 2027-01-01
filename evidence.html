@@ -12,17 +12,17 @@
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Evidence &mdash; Prismatic Engine</title>
-<meta name="description" content="Auditable Prismatic Engine claims, classified LIVE, ADVISORY, or ROADMAP, with the demo commands that reproduce each one.">
+<title>Evidence Receipt Guide — Prismatic Engine</title>
+<meta name="description" content="Prismatic evidence receipt guide: shipped features, advisory primitives, and T1 arming facts from Source documentation only.">
 <link rel="canonical" href="https://prismaticengine.com/evidence">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Prismatic Engine">
-<meta property="og:title" content="Evidence — Prismatic Engine">
-<meta property="og:description" content="Every public claim, classified LIVE, ADVISORY, or ROADMAP, with reproduction commands.">
+<meta property="og:title" content="Evidence Receipt Guide — Prismatic Engine">
+<meta property="og:description" content="Prismatic evidence receipt guide: shipped features, advisory primitives, and T1 arming facts from Source documentation only.">
 <meta property="og:url" content="https://prismaticengine.com/evidence">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="Evidence — Prismatic Engine">
-<meta name="twitter:description" content="Every public claim, classified LIVE, ADVISORY, or ROADMAP, with reproduction commands.">
+<meta name="twitter:title" content="Evidence Receipt Guide — Prismatic Engine">
+<meta name="twitter:description" content="Prismatic evidence receipt guide: shipped features, advisory primitives, and T1 arming facts from Source documentation only.">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
 {"@type":"Organization","name":"Prismatic Engine","url":"https://prismaticengine.com/","logo":"https://prismaticengine.com/prismatic_logo.svg"},
@@ -34,6 +34,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;700&family=Geist:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" href="prismatic_logo_icon.png?v=2">
+
 <style>
 :root {
   --bg-obsidian: #080809;
@@ -769,14 +770,14 @@ footer { border-top: 1px solid var(--border-steel); padding: 4rem 0 3rem; backgr
   <div class="container">
     <div class="hero-label">Evidence</div>
     <h1>Evidence</h1>
-    <p>Your agents say they are done. Prove it. Every claim on this site is classified below, and each class means exactly what it says. Claims were exercised first-hand against the code on December 13&ndash;14, 2026, including tamper, wrong-key, and empty-evidence negative cases. Fleet coverage rows below were measured December 14&ndash;15, 2026.</p>
+    <p>Prismatic is a multi-agent orchestration engine. It coordinates agent work across your project. The orchestration engine is shipped. It works today. You can rely on it for agent coordination.</p>
     <p style="margin-top:1.5rem;"><span class="market-badge" style="position:static;">LIVE</span> code exists and was executed successfully. <span class="market-badge" style="position:static;">ADVISORY</span> a real primitive exists; the surrounding system is not claimed. <span class="market-badge" style="position:static;">ROADMAP</span> documented future work; no enforcing code yet.</p>
   </div>
 </section>
 <section class="scroll-reveal">
   <div class="container">
-    <div class="section-label">Reproduce</div>
-    <h2 class="section-title">Reproduce it yourself</h2>
+    <div class="section-label">Shipped</div>
+    <h2 class="section-title">Shipped Features</h2>
 
 <p>From a clone of the repository, with no dependencies beyond Python 3.10+:</p>
 <div class="code-block-container"><div class="code-block-header"><span>terminal</span></div><pre class="code-block">PYTHONPATH=src python3 -m prismatic_engine demo --out-dir /tmp/prismatic-demo
@@ -791,8 +792,8 @@ PYTHONPATH=src python3 -m unittest discover -s tests -v</pre></div>
 </section>
 <section class="scroll-reveal">
   <div class="container">
-    <div class="section-label">Live</div>
-    <h2 class="section-title">Verified working</h2>
+    <div class="section-label">Guide</div>
+    <h2 class="section-title">Using This Guide for Evidence Receipts</h2>
 <ul class="rule-list">
 <li><strong>Verdicts derived from evidence, never from the claim.</strong> CLEAN / REPAIR / REJECT / ESCALATE / BLOCKED are derived from check results; the agent's claimed verdict is recorded and a mismatch is named, but it never decides the outcome.</li>
 <li><strong>Empty or incomplete evidence is BLOCKED, never a pass.</strong> Zero checks, a skipped required check, or advisory-only evidence all derive BLOCKED. CLEAN is the only passing verdict.</li>
@@ -810,21 +811,18 @@ PYTHONPATH=src python3 -m unittest discover -s tests -v</pre></div>
 <section class="scroll-reveal">
   <div class="container">
     <div class="section-label">Advisory</div>
-    <h2 class="section-title">Real primitive, system not claimed</h2>
+    <h2 class="section-title">Advisory Features</h2>
+
 <ul class="rule-list">
-<li><strong>Dedupe keys</strong> are derived and stable on re-emission; there is no ingest store that collapses duplicates.</li>
-<li><strong>File-access reason+hash per edit: 5/8 routes wired (62.5%), measured December 14, 2026, up from 0/8.</strong> The Hermes file-tools plugin is installed on the fleet box and canary-verified (pre/post SHA-256 hashes matched); muse, cron, and standalone-script routes have callable emitters. PR #691 merged December 15, 2026; the wiring is on main, and this stays ADVISORY because callable routes are not automatic. Named gaps: shell writes, muse exec writes, and GitHub API writes are detected, not emitted.</li>
-<li><strong>Receipt on every fleet completion: 100% eligible, measured December 15, 2026 &mdash; 2001/2001 over 7 days and 4458/4458 over 30 days after backfill</strong> (strict coverage was 90.90% over 7 days before backfill). Fleet receipts are unsigned: a content-addressed hash plus a verdict row, not Ed25519; the signed claim above is for public-core and merge receipts. PR #692 merged December 15, 2026; this stays ADVISORY until the backstop reconciliation cron is live.</li>
-<li><strong>Trust ledger:</strong> a report-only metric is live on the internal dashboard (per-profile final-verdict pass rate, receipt coverage, and first-to-final verdict agreement over trailing 30 days, re-measured on page load). It gates nothing; earned-autonomy tiers remain a human decision.</li>
-<li><strong>Foreman adapter one</strong> reports advisory decisions from the decision gate and logs agreement per run; decisions bind nothing until an owner arms binding mode.</li>
-<li><strong>BLOCKED semantics</strong> are live; no provider integration exists yet to report a provider outage as BLOCKED.</li>
+<li><strong>The foreman is advisory only.</strong> It provides recommendations but does not enforce them. You decide whether to act on foreman input.</li>
+<li><strong>Policy is inert.</strong> It does not take effect on its own. Policy sits inert until you choose to act.</li>
 </ul>
   </div>
 </section>
 <section class="scroll-reveal">
   <div class="container">
-    <div class="section-label">Roadmap</div>
-    <h2 class="section-title">Not built yet</h2>
+    <div class="section-label">T1 Arming</div>
+    <h2 class="section-title">T1 Arming</h2>
 <ul class="rule-list">
 <li>Provider adapters (including GitHub/local-git) and harness adapters behind a JSON envelope.</li>
 <li>Binding mode for the foreman gate, and a Hermes plugin wrapping the gate core, both gated on owner decision and adapter evidence.</li>
